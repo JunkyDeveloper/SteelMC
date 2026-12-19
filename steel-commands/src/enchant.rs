@@ -4,14 +4,6 @@ use std::borrow::Cow;
 
 use text_components::{Modifier, TextComponent, format::Color, translation::TranslatedMessage};
 
-use steel_registry::{
-    REGISTRY, TaggedRegistryExt as _,
-    enchantment::{Enchantment, EnchantmentRef},
-    equipment::EquipmentSlot,
-    vanilla_enchantment_tags::EnchantmentTag,
-};
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{ArgumentType, CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -22,6 +14,13 @@ use steel_kernel::command::{
 };
 use steel_kernel::entity::EntityCast as _;
 use steel_kernel::entity::{Living, SharedEntity};
+use steel_registry::{
+    REGISTRY, TaggedRegistryExt as _,
+    enchantment::{Enchantment, EnchantmentRef},
+    equipment::EquipmentSlot,
+    vanilla_enchantment_tags::EnchantmentTag,
+};
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("enchant"), |_| command())
@@ -208,6 +207,12 @@ fn enchantment_display_name(enchantment: EnchantmentRef, level: u32) -> TextComp
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::{
+        brigadier::{ArgumentType, CommandDispatcher, NodeId},
+        execution::{CommandSource, SteelArgumentType, SteelCommandRuntime},
+    };
+    use steel_kernel::entity::prelude::*;
+    use steel_kernel::test_support::TestLivingEntity;
     use steel_registry::{
         equipment::EquipmentSlot, init_vanilla_registry, item_stack::ItemStack,
         vanilla_enchantments, vanilla_entities, vanilla_items,
@@ -215,12 +220,6 @@ mod tests {
 
     use super::{EnchantTargetResult, enchant_main_hand};
     use crate::create_dispatcher;
-    use steel_kernel::command::{
-        brigadier::{ArgumentType, CommandDispatcher, NodeId},
-        execution::{CommandSource, SteelArgumentType, SteelCommandRuntime},
-    };
-    use steel_kernel::entity::prelude::*;
-    use steel_kernel::test_support::TestLivingEntity;
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

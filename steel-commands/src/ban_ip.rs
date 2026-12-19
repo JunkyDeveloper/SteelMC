@@ -7,12 +7,6 @@ use text_components::content::Content;
 use text_components::format::Color;
 use text_components::{Modifier, TextComponent};
 
-use steel_utils::Identifier;
-use steel_utils::translations::{
-    COMMANDS_BANIP_FAILED, COMMANDS_BANIP_INFO, COMMANDS_BANIP_INVALID, COMMANDS_BANIP_SUCCESS,
-    MULTIPLAYER_DISCONNECT_IP_BANNED,
-};
-
 use steel_kernel::command::brigadier::{ArgumentType, CommandSyntaxError};
 use steel_kernel::command::execution::{SteelArgumentType, SteelCommandContext, argument};
 use steel_kernel::command::{
@@ -23,6 +17,11 @@ use steel_kernel::command::{
 use steel_kernel::entity::EntityMethods;
 use steel_kernel::player::Player;
 use steel_kernel::player::connection::NetworkConnection;
+use steel_utils::Identifier;
+use steel_utils::translations::{
+    COMMANDS_BANIP_FAILED, COMMANDS_BANIP_INFO, COMMANDS_BANIP_INVALID, COMMANDS_BANIP_SUCCESS,
+    MULTIPLAYER_DISCONNECT_IP_BANNED,
+};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("ban-ip"), |_| command())
@@ -139,11 +138,11 @@ fn join_player_names(players: &[Arc<Player>]) -> TextComponent {
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
     use steel_registry::init_vanilla_registry;
 
     use super::*;
     use crate::create_dispatcher;
-    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

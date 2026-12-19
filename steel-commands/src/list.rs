@@ -1,12 +1,11 @@
-use steel_utils::{
-    Identifier,
-    translations::{COMMANDS_LIST_NAME_AND_ID, COMMANDS_LIST_PLAYERS},
-};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{CommandSource, SteelCommandContext, SteelCommandRuntime, literal},
     registration::CommandRegistration,
+};
+use steel_utils::{
+    Identifier,
+    translations::{COMMANDS_LIST_NAME_AND_ID, COMMANDS_LIST_PLAYERS},
 };
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {

@@ -4,13 +4,12 @@ use text_components::{
     interactivity::{ClickEvent, HoverEvent},
 };
 
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{CommandSource, SteelCommandContext, SteelCommandRuntime, literal},
     registration::CommandRegistration,
 };
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("seed"), |_| command())

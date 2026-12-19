@@ -4,9 +4,6 @@ use std::{slice, sync::Arc};
 
 use text_components::TextComponent;
 
-use steel_registry::item_stack::ItemStack;
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{ArgumentType, CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -17,6 +14,8 @@ use steel_kernel::command::{
 };
 use steel_kernel::entity::EntityMethods;
 use steel_kernel::player::Player;
+use steel_registry::item_stack::ItemStack;
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("clear"), |_| command())
@@ -143,11 +142,11 @@ const fn matches_any_item(_stack: &ItemStack) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
     use steel_registry::init_vanilla_registry;
 
     use super::*;
     use crate::create_dispatcher;
-    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

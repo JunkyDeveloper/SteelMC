@@ -4,10 +4,6 @@ use std::sync::Arc;
 
 use text_components::TextComponent;
 
-use steel_registry::vanilla_damage_types;
-use steel_utils::Identifier;
-use steel_utils::translations::{COMMANDS_DAMAGE_INVULNERABLE, COMMANDS_DAMAGE_SUCCESS};
-
 use steel_kernel::command::{
     brigadier::{ArgumentType, CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -17,6 +13,9 @@ use steel_kernel::command::{
     registration::CommandRegistration,
 };
 use steel_kernel::entity::damage::DamageSource;
+use steel_registry::vanilla_damage_types;
+use steel_utils::Identifier;
+use steel_utils::translations::{COMMANDS_DAMAGE_INVULNERABLE, COMMANDS_DAMAGE_SUCCESS};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("damage"), |_| command())

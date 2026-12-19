@@ -1,8 +1,5 @@
 //! Vanilla raw component messaging command.
 
-use steel_protocol::packets::game::CSystemChat;
-use steel_utils::Identifier;
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -11,6 +8,8 @@ use steel_kernel::command::{
     },
     registration::CommandRegistration,
 };
+use steel_protocol::packets::game::CSystemChat;
+use steel_utils::Identifier;
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("tellraw"), |_| command())
@@ -45,10 +44,10 @@ fn send_message(context: &SteelCommandContext<CommandSource>) -> Result<i32, Com
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::execution::SteelArgumentType;
     use steel_registry::init_vanilla_registry;
 
     use crate::create_dispatcher;
-    use steel_kernel::command::execution::SteelArgumentType;
 
     #[test]
     fn tellraw_graph_uses_player_targets_and_component_messages() {

@@ -82,6 +82,7 @@ impl NetworkConnection for CapturingConnection {
     }
 }
 
+#[must_use]
 pub fn test_storage_root(name: &str) -> PathBuf {
     let unique = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -298,6 +299,7 @@ pub struct TestConnectionHandles {
     pub disconnect_reason: Arc<SyncMutex<Option<TextComponent>>>,
 }
 
+#[must_use]
 pub fn test_connection() -> TestConnectionHandles {
     let sent_packets = Arc::new(SyncMutex::new(Vec::new()));
     let disconnect_reason = Arc::new(SyncMutex::new(None));
@@ -348,6 +350,7 @@ pub fn test_player_with_uuid_and_packets(
     (player, sent_packets)
 }
 
+#[must_use]
 pub fn decode_system_chat(packet: &EncodedPacket) -> TextComponent {
     let mut cursor = Cursor::new(packet.encoded_data.as_slice());
     let packet_length = VarInt::read(&mut cursor);
@@ -380,6 +383,7 @@ pub fn run_command(server: &Server, source: CommandSource, command: &str) {
     assert!(matches!(execution.run(), ExecutionStop::Completed));
 }
 
+#[must_use]
 pub fn packet_id(packet: &EncodedPacket) -> i32 {
     let mut cursor = Cursor::new(packet.encoded_data.as_slice());
     assert!(
@@ -392,6 +396,7 @@ pub fn packet_id(packet: &EncodedPacket) -> i32 {
     }
 }
 
+#[must_use]
 pub fn packet_payload(packet: &EncodedPacket, expected_id: i32) -> Vec<u8> {
     let mut cursor = Cursor::new(packet.encoded_data.as_slice());
     assert!(
@@ -414,6 +419,7 @@ pub fn packet_payloads(packets: &SyncMutex<Vec<EncodedPacket>>, expected_id: i32
         .collect()
 }
 
+#[must_use]
 pub fn decode_text_component(payload: &[u8]) -> TextComponent {
     let mut cursor = Cursor::new(payload);
     let Ok(component) = TextComponent::read(&mut cursor) else {

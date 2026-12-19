@@ -6,9 +6,6 @@ use std::{
 
 use text_components::TextComponent;
 
-use steel_registry::vanilla_menu_types;
-use steel_utils::Identifier;
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -24,6 +21,8 @@ use steel_kernel::inventory::slots::CraftingHandler;
 use steel_kernel::permission::PermissionExpr;
 use steel_kernel::player::player_inventory::{PlayerInventory, armor_equipment};
 use steel_kernel::player::{Player, PlayerSession, connection::NetworkConnection};
+use steel_registry::vanilla_menu_types;
+use steel_utils::Identifier;
 
 const INVSEE_PERMISSION: Identifier = Identifier::new_static("steel", "command.invsee");
 const MODIFY_PERMISSION: Identifier = Identifier::new_static("steel", "command.invsee.modify");

@@ -40,6 +40,7 @@ where
     }
 
     /// Returns the stable root node ID.
+    #[must_use]
     pub const fn root(&self) -> NodeId {
         NodeId::new(self.id, 0)
     }
@@ -157,6 +158,7 @@ where
     }
 
     /// Returns a node if the ID belongs to this dispatcher.
+    #[must_use]
     pub fn node(&self, id: NodeId) -> Option<&CommandNode<S, R>> {
         if id.dispatcher != self.id {
             return None;
@@ -165,6 +167,7 @@ where
     }
 
     /// Returns a node's children in registration order.
+    #[must_use]
     pub fn children(&self, id: NodeId) -> Option<&[NodeId]> {
         self.node(id).map(|node| node.children.as_slice())
     }

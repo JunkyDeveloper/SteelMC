@@ -2,8 +2,6 @@
 
 use text_components::TextComponent;
 
-use steel_utils::{BlockPos, Identifier, java::float_to_string, translations};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -13,6 +11,7 @@ use steel_kernel::command::{
     registration::CommandRegistration,
 };
 use steel_kernel::{level_data::RespawnData, world::World};
+use steel_utils::{BlockPos, Identifier, java::float_to_string, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("setworldspawn"), |_| command())
@@ -86,13 +85,13 @@ fn set_spawn(
 
 #[cfg(test)]
 mod tests {
-    use steel_registry::init_vanilla_registry;
-
-    use crate::create_dispatcher;
     use steel_kernel::command::{
         brigadier::{CommandDispatcher, NodeId},
         execution::{CommandSource, SteelArgumentType, SteelCommandRuntime},
     };
+    use steel_registry::init_vanilla_registry;
+
+    use crate::create_dispatcher;
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

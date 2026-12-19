@@ -2,15 +2,14 @@
 
 use text_components::TextComponent;
 
-use steel_registry::packets::CURRENT_MC_PROTOCOL;
-use steel_utils::{Identifier, translations, version};
-
 use steel_kernel::GIT_HASH_SHORT;
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{CommandSource, SteelCommandContext, SteelCommandRuntime, literal},
     registration::CommandRegistration,
 };
+use steel_registry::packets::CURRENT_MC_PROTOCOL;
+use steel_utils::{Identifier, translations, version};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("version"), |_| command())

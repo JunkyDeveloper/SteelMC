@@ -105,6 +105,7 @@ fn any_game_mode_allowed(mut allows_game_mode: impl FnMut(GameType) -> bool) -> 
 }
 
 /// Whether `source` may switch targets to `game_mode`.
+#[must_use]
 pub fn source_can_change_game_mode(source: &CommandSource, game_mode: GameType) -> bool {
     source.has_permission(&game_mode_permission(game_mode))
 }
@@ -126,6 +127,7 @@ fn game_mode_permission(game_mode: GameType) -> PermissionExpr {
 }
 
 /// Translation of a game mode's display name.
+#[must_use]
 pub const fn game_mode_translation(game_mode: GameType) -> &'static Translation<0> {
     match game_mode {
         GameType::Survival => &translations::GAME_MODE_SURVIVAL,

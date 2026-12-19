@@ -3,8 +3,6 @@
 use text_components::TextComponent;
 use tokio::{sync::oneshot, task::JoinHandle};
 
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -13,6 +11,7 @@ use steel_kernel::command::{
     },
     registration::CommandRegistration,
 };
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("reload"), |_| command())

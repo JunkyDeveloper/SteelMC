@@ -81,6 +81,7 @@ pub struct FixedSuggestionProvider {
 
 impl FixedSuggestionProvider {
     /// Creates a provider that suggests `suggestions`.
+    #[must_use]
     pub const fn new(suggestions: &'static [&'static str]) -> Self {
         Self { suggestions }
     }

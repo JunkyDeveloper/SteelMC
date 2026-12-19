@@ -4,8 +4,6 @@ use std::slice;
 
 use text_components::TextComponent;
 
-use steel_utils::{Identifier, translations, types::GameType};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -15,6 +13,7 @@ use steel_kernel::command::{
     game_mode::{set_game_mode, source_can_change_game_mode, visible_permission},
     registration::CommandRegistration,
 };
+use steel_utils::{Identifier, translations, types::GameType};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("gamemode"), |_| command())

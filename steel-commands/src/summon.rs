@@ -6,9 +6,6 @@ use glam::DVec3;
 use simdnbt::owned::NbtCompound;
 use text_components::{TextComponent, translation::Translation};
 
-use steel_registry::entity_type::EntityTypeRef;
-use steel_utils::{BlockPos, Identifier, translations, types::Difficulty};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -24,6 +21,8 @@ use steel_kernel::{
     entity::{AddEntityError, EntitySpawnReason, SharedEntity},
     world::World,
 };
+use steel_registry::entity_type::EntityTypeRef;
+use steel_utils::{BlockPos, Identifier, translations, types::Difficulty};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("summon"), |_| command())
@@ -117,12 +116,13 @@ fn command_failed(translation: &'static Translation<0>) -> CommandSyntaxError {
 
 #[cfg(test)]
 mod tests {
-    use crate::create_dispatcher;
     use steel_kernel::bootstrap::init_globals;
     use steel_kernel::command::{
         brigadier::{CommandDispatcher, NodeId},
         execution::{CommandSource, SteelArgumentType, SteelCommandRuntime},
     };
+
+    use crate::create_dispatcher;
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

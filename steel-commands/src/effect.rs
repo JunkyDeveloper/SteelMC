@@ -6,10 +6,6 @@ use std::slice;
 use text_components::TextComponent;
 use text_components::translation::TranslatedMessage;
 
-use steel_registry::mob_effect::MobEffectRef;
-use steel_registry::mob_effect_instance::INFINITE_EFFECT_DURATION;
-use steel_utils::{Identifier, TICKS_PER_SECOND, translations};
-
 use steel_kernel::behavior::MOB_EFFECT_BEHAVIORS;
 use steel_kernel::command::brigadier::CommandSyntaxError;
 use steel_kernel::command::execution::{SteelCommandContext, argument};
@@ -22,6 +18,9 @@ use steel_kernel::entity::EntityCast as _;
 use steel_kernel::entity::{
     Living, MAX_EFFECT_AMPLIFIER, MIN_EFFECT_AMPLIFIER, MobEffectInstance, SharedEntity,
 };
+use steel_registry::mob_effect::MobEffectRef;
+use steel_registry::mob_effect_instance::INFINITE_EFFECT_DURATION;
+use steel_utils::{Identifier, TICKS_PER_SECOND, translations};
 
 const BASE_DURATION: i32 = 600;
 const BASE_AMPLIFIER: i32 = 0;
@@ -304,11 +303,11 @@ fn create_effect_component(effect: MobEffectRef) -> TextComponent {
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
     use steel_registry::init_vanilla_registry;
 
     use super::*;
     use crate::create_dispatcher;
-    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

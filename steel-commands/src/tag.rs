@@ -4,8 +4,6 @@ use std::collections::BTreeSet;
 
 use text_components::{Modifier, TextComponent, format::Color};
 
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{ArgumentType, CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -14,6 +12,7 @@ use steel_kernel::command::{
     },
     registration::CommandRegistration,
 };
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("tag"), |_| command())

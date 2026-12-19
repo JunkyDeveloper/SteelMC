@@ -28,6 +28,7 @@ impl ChainModifiers {
     }
 
     /// Returns whether the chain runs inside `return run`.
+    #[must_use]
     pub const fn is_return(self) -> bool {
         self.0 & Self::RETURN != 0
     }
@@ -37,6 +38,7 @@ impl ChainModifiers {
     }
 
     /// Marks the chain as running inside `return run`.
+    #[must_use]
     pub const fn with_return(self) -> Self {
         Self(self.0 | Self::RETURN)
     }

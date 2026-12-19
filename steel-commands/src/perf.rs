@@ -1,12 +1,11 @@
 use text_components::TextComponent;
 
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{CommandSource, SteelCommandContext, SteelCommandRuntime, literal},
     registration::CommandRegistration,
 };
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("perf"), |_| command())
@@ -48,13 +47,13 @@ fn stop_profiling(context: &SteelCommandContext<CommandSource>) -> Result<i32, C
 
 #[cfg(test)]
 mod tests {
-    use steel_registry::init_vanilla_registry;
-
-    use crate::create_dispatcher;
     use steel_kernel::command::{
         brigadier::{CommandDispatcher, NodeId},
         execution::{CommandSource, SteelCommandRuntime},
     };
+    use steel_registry::init_vanilla_registry;
+
+    use crate::create_dispatcher;
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

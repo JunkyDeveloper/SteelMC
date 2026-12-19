@@ -6,12 +6,6 @@ use text_components::content::Content;
 use tokio::{sync::oneshot, task::JoinHandle};
 use uuid::Uuid;
 
-use steel_utils::translations::MULTIPLAYER_DISCONNECT_BANNED_REASON_DEFAULT;
-use steel_utils::{
-    Identifier,
-    translations::{COMMANDS_BAN_FAILED, COMMANDS_BAN_SUCCESS, MULTIPLAYER_DISCONNECT_BANNED},
-};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -20,6 +14,11 @@ use steel_kernel::command::{
         SteelCommandRuntime, argument, literal,
     },
     registration::CommandRegistration,
+};
+use steel_utils::translations::MULTIPLAYER_DISCONNECT_BANNED_REASON_DEFAULT;
+use steel_utils::{
+    Identifier,
+    translations::{COMMANDS_BAN_FAILED, COMMANDS_BAN_SUCCESS, MULTIPLAYER_DISCONNECT_BANNED},
 };
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
@@ -199,11 +198,11 @@ fn parse_reason(
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
     use steel_registry::init_vanilla_registry;
 
     use super::*;
     use crate::create_dispatcher;
-    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

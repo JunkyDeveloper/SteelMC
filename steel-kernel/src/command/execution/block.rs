@@ -37,6 +37,7 @@ pub struct BlockInput {
 
 impl BlockInput {
     /// Creates an input for `state` without property or block-entity data.
+    #[must_use]
     pub const fn from_state(state: BlockStateId) -> Self {
         Self {
             state,
@@ -46,6 +47,7 @@ impl BlockInput {
     }
 
     /// Returns the parsed block state.
+    #[must_use]
     pub const fn state(&self) -> BlockStateId {
         self.state
     }
@@ -101,6 +103,7 @@ impl BlockInput {
 }
 
 /// Block-update flags for command placement, vanilla's `2 | (strict ? 816 : 256)`.
+#[must_use]
 pub fn placement_flags(strict: bool) -> UpdateFlags {
     let mut flags = UpdateFlags::UPDATE_CLIENTS | UpdateFlags::UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
     if strict {

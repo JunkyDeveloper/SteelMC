@@ -2,9 +2,6 @@
 
 use text_components::TextComponent;
 
-use steel_utils::translations;
-
-use crate::summon;
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandRedirectTarget, CommandSyntaxError},
     execution::{
@@ -14,6 +11,9 @@ use steel_kernel::command::{
 };
 use steel_kernel::entity::prelude::*;
 use steel_kernel::entity::{EntityAnchor, SharedEntity};
+use steel_utils::translations;
+
+use crate::summon;
 
 type Builder = CommandNodeBuilder<CommandSource, SteelCommandRuntime>;
 

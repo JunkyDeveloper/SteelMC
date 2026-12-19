@@ -128,6 +128,7 @@ fn ground_navigation_surface_y(mob: &Mob<'_>, world: &World, can_float: bool) ->
 
 impl Mob<'_> {
     /// Returns the controlled vehicle if it is a mob that pathfinds.
+    #[must_use]
     pub fn controlled_pathfinder_vehicle(&self) -> Option<SharedEntity> {
         let vehicle = self.controlled_mob_vehicle()?;
         Mob::of(vehicle.as_ref())?
@@ -136,11 +137,13 @@ impl Mob<'_> {
     }
 
     /// Returns whether this mob may recompute its path this tick.
+    #[must_use]
     pub fn can_update_path(&self) -> bool {
         self.on_ground() || self.is_in_water() || self.is_in_lava() || self.is_passenger()
     }
 
     /// Returns whether navigation accepts targets below a fluid surface.
+    #[must_use]
     pub fn can_path_to_targets_below_surface(&self) -> bool {
         if let Some(vehicle) = self.controlled_pathfinder_vehicle()
             && let Some(pathfinder) = Mob::of(vehicle.as_ref())
@@ -155,6 +158,7 @@ impl Mob<'_> {
     }
 
     /// Returns whether a path to `target` ends close enough to reach it.
+    #[must_use]
     pub fn can_reach_living_target(&self, target: &Living<'_>) -> bool {
         let target_pos = target.block_position();
         self.create_path_to(target_pos, 0)
@@ -162,12 +166,14 @@ impl Mob<'_> {
     }
 
     /// Returns whether the block below `pos` can be stood on.
+    #[must_use]
     pub fn is_stable_destination(&self, pos: BlockPos) -> bool {
         self.level()
             .is_some_and(|world| world.get_block_state(pos.below()).is_solid_render())
     }
 
     /// Creates a path to `target`, stopping within `reach_range` blocks.
+    #[must_use]
     pub fn create_path_to(&self, target: BlockPos, reach_range: i32) -> Option<Path> {
         if let Some(vehicle) = self.controlled_pathfinder_vehicle()
             && let Some(pathfinder) = Mob::of(vehicle.as_ref())
@@ -204,6 +210,7 @@ impl Mob<'_> {
     /// Starts moving to `target` with a reach range of one block.
     ///
     /// Returns whether a path was found.
+    #[must_use]
     pub fn move_to_pos(&self, target: DVec3, speed_modifier: f64) -> bool {
         self.move_to_pos_with_reach(target, 1, speed_modifier)
     }
@@ -211,6 +218,7 @@ impl Mob<'_> {
     /// Starts moving to `target`, stopping within `reach_range` blocks.
     ///
     /// Returns whether a path was found.
+    #[must_use]
     pub fn move_to_pos_with_reach(
         &self,
         target: DVec3,
@@ -256,6 +264,7 @@ impl Mob<'_> {
     /// Starts following `path`; `None` stops navigation.
     ///
     /// Returns whether navigation accepted the path.
+    #[must_use]
     pub fn move_to_path(&self, path: Option<Path>, speed_modifier: f64) -> bool {
         if let Some(vehicle) = self.controlled_pathfinder_vehicle()
             && let Some(pathfinder) = Mob::of(vehicle.as_ref())
@@ -277,6 +286,7 @@ impl Mob<'_> {
     }
 
     /// Returns whether navigation has an unfinished path.
+    #[must_use]
     pub fn is_path_finding(&self) -> bool {
         if let Some(vehicle) = self.controlled_pathfinder_vehicle()
             && let Some(pathfinder) = Mob::of(vehicle.as_ref())
@@ -288,6 +298,7 @@ impl Mob<'_> {
     }
 
     /// Returns whether a panic goal is running.
+    #[must_use]
     pub fn is_panicking(&self) -> bool {
         self.mob_base().goal_selector().has_running_panic_goal()
     }

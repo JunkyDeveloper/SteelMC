@@ -12,6 +12,7 @@ use crate::player::{ClientInformation, GameProfile, Player, PlayerConnection, Pl
 use crate::server::Server;
 use crate::world::World;
 
+#[must_use]
 pub fn test_runtime_config(max_players: u32) -> Arc<RuntimeConfig> {
     Arc::new(RuntimeConfig {
         max_players,
@@ -60,6 +61,7 @@ impl TestPlayerBuilder {
         }
     }
 
+    #[must_use]
     pub fn uuid(mut self, uuid: Uuid) -> Self {
         self.profile = GameProfile::new(
             uuid,
@@ -75,6 +77,7 @@ impl TestPlayerBuilder {
         self
     }
 
+    #[must_use]
     pub fn detached_config(mut self, config: Arc<RuntimeConfig>) -> Self {
         self.context = TestPlayerContext::Detached(config);
         self
@@ -88,11 +91,13 @@ impl TestPlayerBuilder {
         self
     }
 
+    #[must_use]
     pub fn client_information(mut self, client_information: ClientInformation) -> Self {
         self.client_information = client_information;
         self
     }
 
+    #[must_use]
     pub fn build(self) -> Arc<Player> {
         let (server, config) = match self.context {
             TestPlayerContext::Detached(config) => (Weak::new(), config),

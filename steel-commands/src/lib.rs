@@ -158,10 +158,6 @@ fn register_builtin_commands(
 
 #[cfg(test)]
 mod tests {
-    use steel_registry::init_vanilla_registry;
-    use steel_utils::Identifier;
-
-    use super::{create_dispatcher, create_registered_dispatcher, test_permission_manager};
     use steel_kernel::command::brigadier::ArgumentType;
     use steel_kernel::command::execution::SteelArgumentType;
     use steel_kernel::command::{
@@ -169,6 +165,10 @@ mod tests {
         literal as extension_literal,
     };
     use steel_kernel::permission::{OWNERS_COLLECTION, PermissionCollections, PermissionGroupRule};
+    use steel_registry::init_vanilla_registry;
+    use steel_utils::Identifier;
+
+    use super::{create_dispatcher, create_registered_dispatcher, test_permission_manager};
 
     #[expect(
         clippy::too_many_lines,

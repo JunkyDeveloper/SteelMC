@@ -2,10 +2,6 @@ use std::sync::Arc;
 
 use text_components::TextComponent;
 
-use steel_registry::REGISTRY;
-use steel_registry::advancement::registry::{AdvancementNode, FrozenAdvancementRegistry};
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::brigadier::{
     ArgumentType, CommandNodeBuilder, CommandSyntaxError, SuggestionsBuilder,
 };
@@ -17,6 +13,9 @@ use steel_kernel::command::registration::CommandRegistration;
 use steel_kernel::entity::EntityMethods;
 use steel_kernel::player::Player;
 use steel_kernel::player::advancement::PlayerAdvancement;
+use steel_registry::REGISTRY;
+use steel_registry::advancement::registry::{AdvancementNode, FrozenAdvancementRegistry};
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("advancement"), |_| command())

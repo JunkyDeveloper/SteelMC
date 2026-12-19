@@ -1,13 +1,5 @@
 //! Vanilla ride command.
 
-use steel_utils::Identifier;
-use steel_utils::translations::{
-    COMMANDS_RIDE_ALREADY_RIDING, COMMANDS_RIDE_DISMOUNT_SUCCESS,
-    COMMANDS_RIDE_MOUNT_FAILURE_CANT_RIDE_PLAYERS, COMMANDS_RIDE_MOUNT_FAILURE_GENERIC,
-    COMMANDS_RIDE_MOUNT_FAILURE_LOOP, COMMANDS_RIDE_MOUNT_FAILURE_WRONG_DIMENSION,
-    COMMANDS_RIDE_MOUNT_SUCCESS, COMMANDS_RIDE_NOT_RIDING,
-};
-
 use steel_kernel::command::brigadier::{CommandNodeBuilder, CommandSyntaxError};
 use steel_kernel::command::execution::{
     CommandSource, SteelArgumentType, SteelCommandContext, SteelCommandRuntime, argument, literal,
@@ -15,6 +7,13 @@ use steel_kernel::command::execution::{
 use steel_kernel::command::registration::CommandRegistration;
 use steel_kernel::entity::{EntityCast, EntityRiding};
 use steel_kernel::player::Player;
+use steel_utils::Identifier;
+use steel_utils::translations::{
+    COMMANDS_RIDE_ALREADY_RIDING, COMMANDS_RIDE_DISMOUNT_SUCCESS,
+    COMMANDS_RIDE_MOUNT_FAILURE_CANT_RIDE_PLAYERS, COMMANDS_RIDE_MOUNT_FAILURE_GENERIC,
+    COMMANDS_RIDE_MOUNT_FAILURE_LOOP, COMMANDS_RIDE_MOUNT_FAILURE_WRONG_DIMENSION,
+    COMMANDS_RIDE_MOUNT_SUCCESS, COMMANDS_RIDE_NOT_RIDING,
+};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("ride"), |_| command())
@@ -108,13 +107,13 @@ fn dismount(ctx: &SteelCommandContext<CommandSource>) -> Result<i32, CommandSynt
 
 #[cfg(test)]
 mod tests {
-    use steel_registry::init_vanilla_registry;
-
-    use crate::create_dispatcher;
     use steel_kernel::command::{
         brigadier::{CommandDispatcher, NodeId},
         execution::{CommandSource, SteelArgumentType, SteelCommandRuntime},
     };
+    use steel_registry::init_vanilla_registry;
+
+    use crate::create_dispatcher;
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

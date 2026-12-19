@@ -54,6 +54,7 @@ impl CommandResultCallback {
     }
 
     /// Combines two callbacks so both run, `first` before `second`.
+    #[must_use]
     pub fn chain(first: Self, second: Self) -> Self {
         match (first.callback, second.callback) {
             (None, None) => Self::empty(),
@@ -452,26 +453,31 @@ impl CommandSource {
     }
 
     /// Returns who issued the command.
+    #[must_use]
     pub const fn sender(&self) -> &CommandSender {
         &self.sender
     }
 
     /// Returns the executing player, if the executor is an online player.
+    #[must_use]
     pub const fn player(&self) -> Option<&Arc<Player>> {
         self.player.as_ref()
     }
 
     /// Returns the executing entity, if any.
+    #[must_use]
     pub const fn entity(&self) -> Option<&SharedEntity> {
         self.entity.as_ref()
     }
 
     /// Returns the world the command runs in.
+    #[must_use]
     pub const fn world(&self) -> &Arc<World> {
         &self.world
     }
 
     /// Returns the server.
+    #[must_use]
     pub const fn server(&self) -> &Arc<Server> {
         &self.server
     }
@@ -480,11 +486,13 @@ impl CommandSource {
     ///
     /// Player-originated command chains remain confined to their initial
     /// domain. Console and Rcon sources are unrestricted.
+    #[must_use]
     pub fn allows_execution_domain(&self, domain: &str) -> bool {
         self.authorization.allows_execution_domain(domain)
     }
 
     /// Returns the execution position.
+    #[must_use]
     pub const fn position(&self) -> DVec3 {
         self.position
     }
@@ -494,6 +502,7 @@ impl CommandSource {
     }
 
     /// Returns the anchor (`eyes` or `feet`) used for relative coordinates.
+    #[must_use]
     pub const fn anchor(&self) -> EntityAnchor {
         self.anchor
     }
@@ -534,6 +543,7 @@ impl CommandSource {
     }
 
     /// Returns a copy of this source at `position`.
+    #[must_use]
     pub fn with_position(&self, position: DVec3) -> Self {
         let mut source = self.clone();
         source.position = position;
@@ -541,6 +551,7 @@ impl CommandSource {
     }
 
     /// Returns a copy of this source with `rotation` as (yaw, pitch).
+    #[must_use]
     pub fn with_rotation(&self, rotation: (f32, f32)) -> Self {
         let mut source = self.clone();
         source.rotation = normalize_rotation(rotation);
@@ -548,6 +559,7 @@ impl CommandSource {
     }
 
     /// Returns a copy of this source using `anchor`.
+    #[must_use]
     pub fn with_anchor(&self, anchor: EntityAnchor) -> Self {
         let mut source = self.clone();
         source.anchor = anchor;
@@ -555,6 +567,7 @@ impl CommandSource {
     }
 
     /// Returns a copy of this source rotated to face `target`.
+    #[must_use]
     pub fn facing_position(&self, target: DVec3) -> Self {
         let delta = target - self.anchor_position();
         let horizontal = delta.x.hypot(delta.z);
@@ -678,6 +691,7 @@ impl CommandSource {
     }
 
     /// Binds the chat type `registry_id` to this source's display name.
+    #[must_use]
     pub fn bind_chat_type(&self, registry_id: i32) -> ChatTypeBound {
         let sender_name = self.entity().map_or_else(
             || TextComponent::plain(self.sender.to_string()),

@@ -4,8 +4,6 @@ use std::sync::Arc;
 
 use text_components::TextComponent;
 
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -16,6 +14,7 @@ use steel_kernel::command::{
 };
 use steel_kernel::entity::EntityMethods;
 use steel_kernel::player::Player;
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("title"), |_| command())
@@ -202,11 +201,11 @@ impl TitleOperation {
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
+    use steel_kernel::command::execution::{CommandSource, SteelArgumentType, SteelCommandRuntime};
     use steel_registry::init_vanilla_registry;
 
     use crate::create_dispatcher;
-    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
-    use steel_kernel::command::execution::{CommandSource, SteelArgumentType, SteelCommandRuntime};
 
     fn child(
         dispatcher: &CommandDispatcher<CommandSource, SteelCommandRuntime>,

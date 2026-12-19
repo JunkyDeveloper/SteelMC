@@ -18,6 +18,7 @@ pub enum StructureOrTagKey {
 
 impl StructureOrTagKey {
     /// Resolves to the matching structures, or `None` for an unknown key or tag.
+    #[must_use]
     pub fn resolve(&self) -> Option<Vec<StructureRef>> {
         match self {
             Self::Structure(key) => REGISTRY
@@ -29,6 +30,7 @@ impl StructureOrTagKey {
     }
 
     /// Formats as the structure key or `#tag`.
+    #[must_use]
     pub fn as_printable(&self) -> String {
         match self {
             Self::Structure(key) => key.to_string(),
@@ -37,6 +39,7 @@ impl StructureOrTagKey {
     }
 
     /// Formats for locate feedback; tags also name the structure found.
+    #[must_use]
     pub fn found_name(&self, found_structure: &Identifier) -> String {
         match self {
             Self::Structure(key) => key.to_string(),

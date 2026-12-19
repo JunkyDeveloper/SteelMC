@@ -12,7 +12,7 @@ use crate::command::brigadier::{
 };
 
 /// A registered biome or biome tag retained by a command argument.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum BiomeOrTag {
     /// One concrete biome.
     Biome(BiomeRef),
@@ -30,6 +30,7 @@ impl BiomeOrTag {
     }
 
     /// Formats as the biome key or `#tag`.
+    #[must_use]
     pub fn as_printable(&self) -> String {
         match self {
             Self::Biome(biome) => biome.key.to_string(),

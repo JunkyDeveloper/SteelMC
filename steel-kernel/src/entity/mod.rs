@@ -885,7 +885,6 @@ macro_rules! impl_test_downcast_type {
 
 #[cfg(any(test, feature = "test-support"))]
 pub use crate::impl_test_downcast_type;
-
 pub use living_reference::LivingEntityRef;
 
 /// Shared ownership of an entity through its gameplay interface.

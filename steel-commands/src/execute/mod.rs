@@ -6,9 +6,6 @@ mod store;
 
 use text_components::TextComponent;
 
-use steel_utils::{Identifier, translations};
-
-pub(super) use condition::{ensure_region_chunks_block_ticking, loaded_block_position};
 use steel_kernel::command::storage::CommandStorage;
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError, NodeId},
@@ -16,6 +13,9 @@ use steel_kernel::command::{
     registration::CommandRegistration,
 };
 use steel_kernel::scoreboard::{Scoreboard, ScoreboardObjective};
+use steel_utils::{Identifier, translations};
+
+pub(super) use condition::{ensure_region_chunks_block_ticking, loaded_block_position};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("execute"), command)

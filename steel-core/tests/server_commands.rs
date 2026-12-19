@@ -275,10 +275,9 @@ fn title_command_delivers_vanilla_packets_to_recorded_connections() {
 
 #[test]
 fn setblock_command_places_blocks_and_keep_mode_skips_occupied_positions() {
+    use steel_core::block_entity::init_block_entities;
     use steel_registry::blocks::block_state_ext::BlockStateExt as _;
     use steel_registry::init_vanilla_registry;
-
-    use steel_core::block_entity::init_block_entities;
 
     init_vanilla_registry();
     init_behaviors();

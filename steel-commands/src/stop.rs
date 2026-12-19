@@ -1,12 +1,11 @@
 use text_components::TextComponent;
 
-use steel_utils::{Identifier, translations::COMMANDS_STOP_STOPPING};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{CommandSource, SteelCommandContext, SteelCommandRuntime, literal},
     registration::CommandRegistration,
 };
+use steel_utils::{Identifier, translations::COMMANDS_STOP_STOPPING};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("stop"), |_| command())

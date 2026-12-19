@@ -195,61 +195,73 @@ impl SteelArgumentType {
     }
 
     /// Vanilla `time` argument: a tick count with optional `d`/`s`/`t` unit, at least `minimum`.
+    #[must_use]
     pub fn time(minimum: i32) -> Self {
         Self::new(TimeParser { minimum })
     }
 
     /// Wall-clock duration argument (amount plus unit), resolved to an expiry time.
+    #[must_use]
     pub fn duration() -> Self {
         Self::new(DurationParser)
     }
 
     /// Hand swing animation argument.
+    #[must_use]
     pub fn swing_animation() -> Self {
         Self::new(SwingAnimationParser)
     }
 
     /// Vanilla `block_pos` argument: absolute, relative or local block coordinates.
+    #[must_use]
     pub fn block_pos() -> Self {
         Self::new(BlockPosParser)
     }
 
     /// Vanilla `vec3` argument; `center_integers` centers whole-number coordinates on the block.
+    #[must_use]
     pub fn vec3(center_integers: bool) -> Self {
         Self::new(Vec3Parser { center_integers })
     }
 
     /// Vanilla `vec2` argument; `center_integers` centers whole-number coordinates on the block.
+    #[must_use]
     pub fn vec2(center_integers: bool) -> Self {
         Self::new(Vec2Parser { center_integers })
     }
 
     /// Vanilla `rotation` argument: yaw and pitch.
+    #[must_use]
     pub fn rotation() -> Self {
         Self::new(RotationParser)
     }
 
     /// Vanilla `swizzle` argument: a set of axes such as `xz`.
+    #[must_use]
     pub fn swizzle() -> Self {
         Self::new(SwizzleParser)
     }
 
     /// Vanilla `heightmap` argument.
+    #[must_use]
     pub fn heightmap() -> Self {
         Self::new(HeightmapParser)
     }
 
     /// Vanilla `entity_anchor` argument: `eyes` or `feet`.
+    #[must_use]
     pub fn entity_anchor() -> Self {
         Self::new(EntityAnchorParser)
     }
 
     /// Entity scoreboard tag argument.
+    #[must_use]
     pub fn entity_tag() -> Self {
         Self::new(EntityTagParser)
     }
 
     /// Vanilla `entity` argument selecting exactly one entity.
+    #[must_use]
     pub fn entity() -> Self {
         Self::new(EntityParser {
             single: true,
@@ -258,6 +270,7 @@ impl SteelArgumentType {
     }
 
     /// Vanilla `entity` argument selecting any number of entities.
+    #[must_use]
     pub fn entities() -> Self {
         Self::new(EntityParser {
             single: false,
@@ -266,6 +279,7 @@ impl SteelArgumentType {
     }
 
     /// Vanilla `entity` argument selecting exactly one player.
+    #[must_use]
     pub fn player() -> Self {
         Self::new(EntityParser {
             single: true,
@@ -274,6 +288,7 @@ impl SteelArgumentType {
     }
 
     /// Vanilla `entity` argument selecting any number of players.
+    #[must_use]
     pub fn players() -> Self {
         Self::new(EntityParser {
             single: false,
@@ -282,11 +297,13 @@ impl SteelArgumentType {
     }
 
     /// Vanilla `score_holder` argument selecting one holder.
+    #[must_use]
     pub fn score_holder() -> Self {
         Self::new(ScoreHolderParser { multiple: false })
     }
 
     /// Game profile argument suggesting only non-operator players.
+    #[must_use]
     pub fn non_operator_profile() -> Self {
         Self::new(GameProfileParser::new(
             GameProfileSuggestionMode::NonOperators,
@@ -294,230 +311,276 @@ impl SteelArgumentType {
     }
 
     /// Vanilla `game_profile` argument suggesting all known players.
+    #[must_use]
     pub fn game_profile() -> Self {
         Self::new(GameProfileParser::new(GameProfileSuggestionMode::All))
     }
 
     /// Game profile argument suggesting only operators.
+    #[must_use]
     pub fn operator_profile() -> Self {
         Self::new(GameProfileParser::new(GameProfileSuggestionMode::Operators))
     }
 
     /// Permission rule expression, suggesting every registered permission.
+    #[must_use]
     pub fn permission_rule() -> Self {
         Self::new(PermissionRuleParser::all())
     }
 
     /// Permission rule expression, suggesting rules owned by the selected user.
+    #[must_use]
     pub fn user_permission_rule() -> Self {
         Self::new(PermissionRuleParser::user_owned())
     }
 
     /// Group rule (expression or `#collection`) to add, suggesting rules the group lacks.
+    #[must_use]
     pub fn add_group_rule() -> Self {
         Self::new(PermissionGroupRuleParser::for_add())
     }
 
     /// Group rule (expression or `#collection`) to remove, suggesting rules the group has.
+    #[must_use]
     pub fn remove_group_rule() -> Self {
         Self::new(PermissionGroupRuleParser::for_remove())
     }
 
     /// Permission metadata expression, suggesting every registered metadata key.
+    #[must_use]
     pub fn permission_metadata() -> Self {
         Self::new(PermissionMetadataParser::all())
     }
 
     /// Permission metadata expression, suggesting metadata owned by the selected user.
+    #[must_use]
     pub fn user_permission_metadata() -> Self {
         Self::new(PermissionMetadataParser::user_owned())
     }
 
     /// Permission metadata expression, suggesting metadata owned by the selected group.
+    #[must_use]
     pub fn group_permission_metadata() -> Self {
         Self::new(PermissionMetadataParser::group_owned())
     }
 
     /// Permission group name; `require_existing` rejects unknown groups.
+    #[must_use]
     pub fn permission_group(require_existing: bool) -> Self {
         Self::new(PermissionGroupParser::new(require_existing))
     }
 
     /// Existing group to add to the default groups, suggesting groups not yet default.
+    #[must_use]
     pub fn default_group_add() -> Self {
         Self::new(PermissionGroupParser::for_default_add())
     }
 
     /// Existing group to remove from the default groups, suggesting current default groups.
+    #[must_use]
     pub fn default_group_remove() -> Self {
         Self::new(PermissionGroupParser::for_default_remove())
     }
 
     /// Existing group to add to the command-block groups, suggesting groups not yet assigned.
+    #[must_use]
     pub fn command_block_group_add() -> Self {
         Self::new(PermissionGroupParser::for_command_block_add())
     }
 
     /// Existing group to remove from the command-block groups, suggesting current ones.
+    #[must_use]
     pub fn command_block_group_remove() -> Self {
         Self::new(PermissionGroupParser::for_command_block_remove())
     }
 
     /// Existing group to use as the operator group.
+    #[must_use]
     pub fn op_group_set() -> Self {
         Self::new(PermissionGroupParser::for_op())
     }
 
     /// Permission collection name.
+    #[must_use]
     pub fn permission_collection() -> Self {
         Self::new(PermissionCollectionParser)
     }
 
     /// Permission or `#collection` to add to a collection, suggesting non-members.
+    #[must_use]
     pub fn add_permission_collection_member() -> Self {
         Self::new(PermissionCollectionMemberParser::for_add())
     }
 
     /// Permission or `#collection` to remove from a collection, suggesting members.
+    #[must_use]
     pub fn remove_permission_collection_member() -> Self {
         Self::new(PermissionCollectionMemberParser::for_remove())
     }
 
     /// Vanilla `score_holder` argument selecting any number of holders.
+    #[must_use]
     pub fn score_holders() -> Self {
         Self::new(ScoreHolderParser { multiple: true })
     }
 
     /// Vanilla `objective` argument.
+    #[must_use]
     pub fn objective() -> Self {
         Self::new(ObjectiveParser)
     }
 
     /// Vanilla `int_range` argument such as `1..5`.
+    #[must_use]
     pub fn int_range() -> Self {
         Self::new(IntRangeParser)
     }
 
     /// Biome key or `#tag` argument.
+    #[must_use]
     pub fn biome_or_tag() -> Self {
         Self::new(BiomeOrTagParser)
     }
 
     /// Point-of-interest type key or `#tag` argument.
+    #[must_use]
     pub fn poi_or_tag() -> Self {
         Self::new(PoiOrTagParser)
     }
 
     /// Structure key or `#tag` argument.
+    #[must_use]
     pub fn structure_or_tag_key() -> Self {
         Self::new(StructureOrTagKeyParser)
     }
 
     /// Vanilla `block_predicate` argument.
+    #[must_use]
     pub fn block_predicate() -> Self {
         Self::new(BlockPredicateParser)
     }
 
     /// Vanilla `block_state` argument.
+    #[must_use]
     pub fn block_state() -> Self {
         Self::new(BlockStateParser)
     }
 
     /// Vanilla `gamemode` argument.
+    #[must_use]
     pub fn game_mode() -> Self {
         Self::new(GameModeParser)
     }
 
     /// Steel domain name argument.
+    #[must_use]
     pub fn domain() -> Self {
         Self::new(DomainParser)
     }
 
     /// World (dimension) argument.
+    #[must_use]
     pub fn world() -> Self {
         Self::new(WorldParser)
     }
 
     /// Entity type argument limited to summonable types.
+    #[must_use]
     pub fn summonable_entity() -> Self {
         Self::new(SummonableEntityParser)
     }
 
     /// Enchantment key argument.
+    #[must_use]
     pub fn enchantment() -> Self {
         Self::new(EnchantmentParser)
     }
 
     /// Damage type key argument.
+    #[must_use]
     pub fn damage_type() -> Self {
         Self::new(DamageTypeParser)
     }
     /// Mob effect key argument.
+    #[must_use]
     pub fn mob_effect() -> Self {
         Self::new(MobEffectParser)
     }
 
     /// Vanilla `item_stack` argument with components.
+    #[must_use]
     pub fn item_stack() -> Self {
         Self::new(ItemStackParser)
     }
 
     /// Vanilla `item_predicate` argument.
+    #[must_use]
     pub fn item_predicate() -> Self {
         Self::new(ItemPredicateParser)
     }
 
     /// Vanilla `component` argument: a text component in SNBT.
+    #[must_use]
     pub fn component() -> Self {
         Self::new(ComponentParser)
     }
 
     /// Vanilla `nbt_compound_tag` argument.
+    #[must_use]
     pub fn compound_tag() -> Self {
         Self::new(CompoundTagParser)
     }
 
     /// Vanilla `nbt_path` argument.
+    #[must_use]
     pub fn nbt_path() -> Self {
         Self::new(NbtPathParser)
     }
 
     /// Command storage key argument.
+    #[must_use]
     pub fn storage_key() -> Self {
         Self::new(StorageKeyParser)
     }
 
     /// Sound event key argument.
+    #[must_use]
     pub fn sound() -> Self {
         Self::new(SoundParser)
     }
 
     /// Advancement key argument.
+    #[must_use]
     pub fn advancement() -> Self {
         Self::new(AdvancementParser)
     }
 
     /// World clock key argument.
+    #[must_use]
     pub fn world_clock() -> Self {
         Self::new(WorldClockParser)
     }
 
     /// Creates a greedy `minecraft:message` argument parser
+    #[must_use]
     pub fn message() -> Self {
         Self::new(MessageParser)
     }
 
     /// Timeline key argument; `clock_argument` names a sibling clock argument that filters suggestions.
+    #[must_use]
     pub fn timeline(clock_argument: Option<&'static str>) -> Self {
         Self::new(TimelineParser { clock_argument })
     }
 
     /// Time marker argument; `clock_argument` names a sibling clock argument that filters suggestions.
+    #[must_use]
     pub fn time_marker(clock_argument: Option<&'static str>) -> Self {
         Self::new(TimeMarkerParser { clock_argument })
     }
 
     /// Returns the vanilla command-tree parser representation.
+    #[must_use]
     pub fn protocol_argument(&self) -> (ProtocolArgumentType, Option<ProtocolSuggestionType>) {
         self.0.protocol_argument_erased()
     }

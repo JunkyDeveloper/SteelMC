@@ -4,13 +4,6 @@ use std::sync::Arc;
 
 use text_components::TextComponent;
 
-use steel_registry::{
-    data_components::vanilla_components::{CUSTOM_NAME, ENCHANTMENT_GLINT_OVERRIDE},
-    vanilla_dimension_types, vanilla_items, vanilla_menu_types,
-};
-use steel_utils::Identifier;
-
-use super::position::{ensure_spawnable_position, finite_rotation, wrap_rotation};
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -27,6 +20,13 @@ use steel_kernel::{
     server::Server,
     world::World,
 };
+use steel_registry::{
+    data_components::vanilla_components::{CUSTOM_NAME, ENCHANTMENT_GLINT_OVERRIDE},
+    vanilla_dimension_types, vanilla_items, vanilla_menu_types,
+};
+use steel_utils::Identifier;
+
+use super::position::{ensure_spawnable_position, finite_rotation, wrap_rotation};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::from_steel("domain"), |_| command())
@@ -302,13 +302,13 @@ impl MenuKind for DomainMenuKind {
 
 #[cfg(test)]
 mod tests {
-    use steel_registry::init_vanilla_registry;
-
-    use crate::create_dispatcher;
     use steel_kernel::command::{
         brigadier::{CommandDispatcher, NodeId},
         execution::{CommandSource, SteelArgumentType, SteelCommandRuntime},
     };
+    use steel_registry::init_vanilla_registry;
+
+    use crate::create_dispatcher;
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

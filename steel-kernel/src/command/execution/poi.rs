@@ -12,7 +12,7 @@ use crate::command::brigadier::{
 };
 
 /// A POI type or tag resolved from a command argument.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PoiOrTag {
     /// One concrete point-of-interest type.
     Poi(PoiTypeRef),
@@ -22,6 +22,7 @@ pub enum PoiOrTag {
 
 impl PoiOrTag {
     /// Returns whether `poi_type` is this type or carries this tag.
+    #[must_use]
     pub fn matches(&self, poi_type: PoiTypeRef) -> bool {
         match self {
             Self::Poi(expected) => expected.key == poi_type.key,
@@ -30,6 +31,7 @@ impl PoiOrTag {
     }
 
     /// Formats as the type key or `#tag`.
+    #[must_use]
     pub fn as_printable(&self) -> String {
         match self {
             Self::Poi(poi_type) => poi_type.key.to_string(),
@@ -38,6 +40,7 @@ impl PoiOrTag {
     }
 
     /// Formats for locate feedback; tags also name the type found.
+    #[must_use]
     pub fn found_name(&self, found_poi: PoiTypeRef) -> String {
         match self {
             Self::Poi(_) => self.as_printable(),

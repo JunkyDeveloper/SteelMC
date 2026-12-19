@@ -5,14 +5,6 @@ use std::sync::Arc;
 use simdnbt::owned::NbtTag;
 use text_components::TextComponent;
 
-use steel_registry::{blocks::block_state_ext::BlockStateExt as _, vanilla_blocks};
-use steel_utils::{
-    BlockPos, BoundingBox, ChunkPos, SectionPos,
-    nbt::{NbtPath, compare_nbt_compounds},
-    translations,
-};
-
-use super::{objective, source_command_storage, source_scoreboard};
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandRedirectTarget, CommandSyntaxError},
     execution::{
@@ -22,6 +14,14 @@ use steel_kernel::command::{
 };
 use steel_kernel::entity::prelude::*;
 use steel_kernel::{block_entity::SharedBlockEntity, command::missing_argument, world::World};
+use steel_registry::{blocks::block_state_ext::BlockStateExt as _, vanilla_blocks};
+use steel_utils::{
+    BlockPos, BoundingBox, ChunkPos, SectionPos,
+    nbt::{NbtPath, compare_nbt_compounds},
+    translations,
+};
+
+use super::{objective, source_command_storage, source_scoreboard};
 
 type Builder = CommandNodeBuilder<CommandSource, SteelCommandRuntime>;
 
@@ -628,11 +628,11 @@ mod tests {
 
     use simdnbt::owned::{NbtCompound, NbtList, NbtTag};
 
+    use steel_kernel::block_entity::entities::UnimplementedBlockEntity;
     use steel_registry::{init_vanilla_registry, vanilla_block_entity_types, vanilla_blocks};
     use steel_utils::nbt::parse_nbt_path;
 
     use super::*;
-    use steel_kernel::block_entity::entities::UnimplementedBlockEntity;
 
     fn unimplemented_block_entity(
         value: i32,

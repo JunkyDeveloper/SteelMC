@@ -2,11 +2,6 @@
 
 use text_components::TextComponent;
 
-use steel_registry::blocks::block_state_ext::BlockStateExt;
-use steel_utils::Identifier;
-use steel_utils::translations::{COMMANDS_SETBLOCK_FAILED, COMMANDS_SETBLOCK_SUCCESS};
-
-use super::execute::loaded_block_position;
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -15,6 +10,11 @@ use steel_kernel::command::{
     },
     registration::CommandRegistration,
 };
+use steel_registry::blocks::block_state_ext::BlockStateExt;
+use steel_utils::Identifier;
+use steel_utils::translations::{COMMANDS_SETBLOCK_FAILED, COMMANDS_SETBLOCK_SUCCESS};
+
+use super::execute::loaded_block_position;
 
 /// How the block should be placed
 enum SetBlockMode {

@@ -10,9 +10,6 @@ use text_components::{
 };
 use tokio::{sync::oneshot, task::JoinHandle};
 
-use steel_registry::poi::PoiTypeRef;
-use steel_utils::{BlockPos, Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -34,6 +31,8 @@ use steel_kernel::{
         structure::{StructureLocateCandidate, StructureLocatePlan, squared_distance},
     },
 };
+use steel_registry::poi::PoiTypeRef;
+use steel_utils::{BlockPos, Identifier, translations};
 
 const MAX_STRUCTURE_SEARCH_RADIUS: i32 = 100;
 const MAX_BIOME_SEARCH_RADIUS: i32 = 6400;
@@ -582,14 +581,14 @@ fn locate_coordinates_component(pos: BlockPos, include_y: bool) -> TextComponent
 
 #[cfg(test)]
 mod tests {
-    use steel_registry::init_vanilla_registry;
-
-    use super::*;
-    use crate::create_dispatcher;
     use steel_kernel::command::{
         brigadier::{CommandDispatcher, NodeId},
         execution::SteelCommandRuntime,
     };
+    use steel_registry::init_vanilla_registry;
+
+    use super::*;
+    use crate::create_dispatcher;
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

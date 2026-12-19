@@ -5,10 +5,6 @@ use std::{slice, sync::Arc};
 use glam::DVec3;
 use text_components::TextComponent;
 
-use steel_protocol::packets::game::RelativeMovement;
-use steel_utils::{Identifier, translations};
-
-use super::position::{ensure_spawnable_position, finite_rotation, wrap_rotation};
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -24,6 +20,10 @@ use steel_kernel::{
     portal::{TeleportPostTransition, TeleportTransition},
     world::World,
 };
+use steel_protocol::packets::game::RelativeMovement;
+use steel_utils::{Identifier, translations};
+
+use super::position::{ensure_spawnable_position, finite_rotation, wrap_rotation};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("teleport"), |_| command()).alias("tp")
@@ -452,15 +452,15 @@ fn target_count(targets: &[SharedEntity]) -> Result<i32, CommandSyntaxError> {
 mod tests {
     use glam::DVec3;
 
+    use steel_kernel::command::{
+        brigadier::{CommandDispatcher, NodeId},
+        execution::{CommandSource, SteelArgumentType, SteelCommandRuntime},
+    };
     use steel_protocol::packets::game::RelativeMovement;
     use steel_registry::init_vanilla_registry;
 
     use super::{ensure_same_domain, packet_position, packet_rotation, teleport_relatives};
     use crate::create_dispatcher;
-    use steel_kernel::command::{
-        brigadier::{CommandDispatcher, NodeId},
-        execution::{CommandSource, SteelArgumentType, SteelCommandRuntime},
-    };
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

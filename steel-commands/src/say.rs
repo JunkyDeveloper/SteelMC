@@ -1,8 +1,5 @@
 //! Vanilla say command.
 
-use steel_registry::{RegistryEntry, vanilla_chat_types};
-use steel_utils::Identifier;
-
 use steel_kernel::command::{
     brigadier::CommandNodeBuilder,
     execution::{
@@ -12,6 +9,8 @@ use steel_kernel::command::{
     registration::CommandRegistration,
 };
 use steel_kernel::player::chat::OutgoingChatMessage;
+use steel_registry::{RegistryEntry, vanilla_chat_types};
+use steel_utils::Identifier;
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("say"), |_| command())

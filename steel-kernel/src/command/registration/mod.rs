@@ -95,6 +95,7 @@ where
     }
 
     /// Adds a permission to this command's collection.
+    #[must_use]
     pub fn collection_permission(mut self, permission: Identifier) -> Self {
         self.collection_members
             .push((None, PermissionGroupRule::permission(permission)));
@@ -236,18 +237,21 @@ where
 {
     /// Returns the built command graph.
     #[cfg(any(test, feature = "test-support"))]
+    #[must_use]
     pub const fn dispatcher(&self) -> &CommandDispatcher<S, SteelCommandRuntime> {
         &self.dispatcher
     }
 
     /// Takes the built command graph, dropping the registration metadata.
     #[cfg(any(test, feature = "test-support"))]
+    #[must_use]
     pub fn into_dispatcher(self) -> CommandDispatcher<S, SteelCommandRuntime> {
         self.dispatcher
     }
 
     /// Returns the permission keys declared by the registered commands.
     #[cfg(any(test, feature = "test-support"))]
+    #[must_use]
     pub fn permissions(&self) -> &[Identifier] {
         &self.permissions
     }

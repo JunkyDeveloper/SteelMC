@@ -3,8 +3,6 @@
 use text_components::TextComponent;
 use text_components::content::Content;
 
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -14,6 +12,7 @@ use steel_kernel::command::{
     registration::CommandRegistration,
 };
 use steel_kernel::entity::EntityMethods;
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("kick"), |_| command())
@@ -62,11 +61,11 @@ fn kick_players(ctx: &SteelCommandContext<CommandSource>) -> Result<i32, Command
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
     use steel_registry::init_vanilla_registry;
 
     use super::*;
     use crate::create_dispatcher;
-    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

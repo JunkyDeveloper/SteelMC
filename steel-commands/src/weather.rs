@@ -2,8 +2,6 @@
 
 use text_components::TextComponent;
 
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -12,6 +10,7 @@ use steel_kernel::command::{
     },
     registration::CommandRegistration,
 };
+use steel_utils::{Identifier, translations};
 
 const DEFAULT_DURATION: i32 = -1;
 

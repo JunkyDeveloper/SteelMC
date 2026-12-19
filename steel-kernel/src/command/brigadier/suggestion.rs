@@ -271,6 +271,7 @@ impl<'input> SuggestionsBuilder<'input> {
     }
 
     /// Returns the suffix being replaced.
+    #[must_use]
     pub fn remaining(&self) -> &'input str {
         &self.input[self.byte_start..]
     }

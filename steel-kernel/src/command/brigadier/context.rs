@@ -92,6 +92,7 @@ impl<'context, S, V> ArgumentSuggestionContext<'context, S, V> {
     }
 
     /// Returns the source requesting suggestions.
+    #[must_use]
     pub const fn source(&self) -> &S {
         self.source
     }
@@ -366,6 +367,7 @@ where
     R: CommandRuntime<S>,
 {
     /// Returns the source used for this execution stage.
+    #[must_use]
     pub fn source(&self) -> &S {
         &self.source
     }

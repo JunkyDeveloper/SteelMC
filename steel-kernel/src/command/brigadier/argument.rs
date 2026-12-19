@@ -80,41 +80,49 @@ pub enum ArgumentType {
 
 impl ArgumentType {
     /// Creates a boolean argument parser.
+    #[must_use]
     pub const fn bool() -> Self {
         Self::Bool
     }
 
     /// Creates a bounded integer argument parser.
+    #[must_use]
     pub const fn integer(minimum: i32, maximum: i32) -> Self {
         Self::Integer { minimum, maximum }
     }
 
     /// Creates a bounded long argument parser.
+    #[must_use]
     pub const fn long(minimum: i64, maximum: i64) -> Self {
         Self::Long { minimum, maximum }
     }
 
     /// Creates a bounded float argument parser.
+    #[must_use]
     pub const fn float(minimum: f32, maximum: f32) -> Self {
         Self::Float { minimum, maximum }
     }
 
     /// Creates a bounded double argument parser.
+    #[must_use]
     pub const fn double(minimum: f64, maximum: f64) -> Self {
         Self::Double { minimum, maximum }
     }
 
     /// Creates a single-word string argument parser.
+    #[must_use]
     pub const fn word() -> Self {
         Self::String(StringType::Word)
     }
 
     /// Creates a quoted or unquoted phrase argument parser.
+    #[must_use]
     pub const fn string() -> Self {
         Self::String(StringType::QuotablePhrase)
     }
 
     /// Creates an argument parser that consumes the remaining input.
+    #[must_use]
     pub const fn greedy_string() -> Self {
         Self::String(StringType::GreedyPhrase)
     }

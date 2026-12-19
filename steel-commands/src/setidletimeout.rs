@@ -4,16 +4,15 @@ use std::sync::atomic::Ordering;
 
 use text_components::TextComponent;
 
-use steel_utils::Identifier;
-use steel_utils::translations::{
-    COMMANDS_SETIDLETIMEOUT_SUCCESS, COMMANDS_SETIDLETIMEOUT_SUCCESS_DISABLED,
-};
-
 use steel_kernel::command::brigadier::{ArgumentType, CommandNodeBuilder, CommandSyntaxError};
 use steel_kernel::command::execution::{
     CommandSource, SteelCommandContext, SteelCommandRuntime, argument, literal,
 };
 use steel_kernel::command::registration::CommandRegistration;
+use steel_utils::Identifier;
+use steel_utils::translations::{
+    COMMANDS_SETIDLETIMEOUT_SUCCESS, COMMANDS_SETIDLETIMEOUT_SUCCESS_DISABLED,
+};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("setidletimeout"), |_| command())

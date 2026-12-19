@@ -591,6 +591,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether this mob has a saddle equipped.
+    #[must_use]
     pub fn is_saddled(&self) -> bool {
         let mut is_saddled = false;
         self.with_equipment_slot(EquipmentSlot::Saddle, &mut |item_stack| {
@@ -623,6 +624,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns the experience dropped when this mob is killed by a player.
+    #[must_use]
     pub fn xp_reward(&self) -> i32 {
         self.mob_base().xp_reward()
     }
@@ -633,6 +635,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns this mob's current attack target, if it's still a valid one.
+    #[must_use]
     pub fn target(&self) -> Option<SharedEntity> {
         self.mob_base()
             .target(|target| self.is_valid_target(target))
@@ -641,12 +644,14 @@ impl<'a> Mob<'a> {
     /// Sets vanilla `Mob.target`.
     ///
     /// Returns `false` when the supplied entity is not a living entity.
+    #[must_use]
     pub fn set_target(&self, target: Option<&SharedEntity>) -> bool {
         self.mob_base()
             .set_target(target, |target| self.is_valid_target(target))
     }
 
     /// Returns whether `target` may be targeted: creative and spectator players never are.
+    #[must_use]
     pub fn is_valid_target(&self, target: &Living<'_>) -> bool {
         if target
             .cast::<Player>()
@@ -660,6 +665,7 @@ impl<'a> Mob<'a> {
 
     /// Returns whether this mob may attack the target; excludes ghasts, which
     /// mobs never target directly.
+    #[must_use]
     pub fn can_attack(&self, target: &Living<'_>) -> bool {
         target.entity_type() != &vanilla_entities::GHAST && self.living.can_attack(target)
     }
@@ -693,6 +699,7 @@ impl<'a> Mob<'a> {
     /// The callback finalizes mob-specific state. Returns `None` without changing
     /// the source if it is removed or world, difficulty, factory, mob-type, or
     /// insertion checks fail.
+    #[must_use]
     pub fn convert_to(
         &self,
         entity_type: EntityTypeRef,
@@ -801,11 +808,13 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether this mob must persist for reasons other than its persistence flag (riding or leashed).
+    #[must_use]
     pub fn requires_custom_persistence(&self) -> bool {
         self.is_passenger() || self.leashable.is_leashed()
     }
 
     /// Returns whether this mob has its persistence flag set.
+    #[must_use]
     pub fn is_persistence_required(&self) -> bool {
         self.mob_base().state.lock().persistence_required
     }
@@ -816,6 +825,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether this mob is allowed to pick up dropped items.
+    #[must_use]
     pub fn can_pick_up_loot(&self) -> bool {
         self.mob_base().state.lock().can_pick_up_loot
     }
@@ -826,6 +836,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns the drop chance of the item in `slot`.
+    #[must_use]
     pub fn equipment_drop_chance(&self, slot: EquipmentSlot) -> f32 {
         self.mob_base().state.lock().drop_chances.by_equipment(slot)
     }
@@ -840,6 +851,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether the item in `slot` keeps its durability when dropped.
+    #[must_use]
     pub fn is_equipment_drop_preserved(&self, slot: EquipmentSlot) -> bool {
         self.mob_base().state.lock().drop_chances.is_preserved(slot)
     }
@@ -855,6 +867,7 @@ impl<'a> Mob<'a> {
 
     /// Vanilla `Mob.wantsToPickUp`: whether this mob wants to collect the item it
     /// just walked over. Defaults to whatever the mob is willing to hold.
+    #[must_use]
     pub fn wants_to_pick_up(&self, item_stack: &ItemStack) -> bool {
         self.can_hold_item(item_stack)
     }
@@ -896,6 +909,7 @@ impl<'a> Mob<'a> {
     /// target slot already holds worse gear, and drop the replaced piece by its
     /// drop chance. Returns the stack that was equipped, or empty when nothing
     /// was taken.
+    #[must_use]
     pub fn equip_item_if_possible(&self, mut item_stack: ItemStack) -> ItemStack {
         let mut slot = self.equipment_slot_for_item(&item_stack);
         if !self.is_equippable_in_slot(&item_stack, slot) {
@@ -934,6 +948,7 @@ impl<'a> Mob<'a> {
     /// Vanilla `LivingEntity.getEquipmentSlotForItem`: the slot an item wants to
     /// occupy, falling back to the main hand when it is not equippable or the mob
     /// cannot use that slot.
+    #[must_use]
     pub fn equipment_slot_for_item(&self, item_stack: &ItemStack) -> EquipmentSlot {
         match item_stack.get_equippable() {
             Some(equippable) if self.can_use_slot(equippable.slot) => equippable.slot,
@@ -942,6 +957,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns a copy of whatever this mob currently holds in `slot`.
+    #[must_use]
     pub fn equipment_in_slot(&self, slot: EquipmentSlot) -> ItemStack {
         let equipment = self.living_base().equipment().lock();
         let stack = equipment.get_ref(slot);
@@ -950,6 +966,7 @@ impl<'a> Mob<'a> {
 
     /// Vanilla `Mob.canReplaceCurrentItem`: whether the freshly picked-up item
     /// should displace what is already in `slot`.
+    #[must_use]
     pub fn can_replace_current_item(
         &self,
         new_item_stack: &ItemStack,
@@ -973,6 +990,7 @@ impl<'a> Mob<'a> {
         clippy::float_cmp,
         reason = "vanilla compares approximate attribute values for exact equality"
     )]
+    #[must_use]
     pub fn compare_armor(
         &self,
         new_item_stack: &ItemStack,
@@ -1016,6 +1034,7 @@ impl<'a> Mob<'a> {
         clippy::float_cmp,
         reason = "vanilla compares approximate attribute values for exact equality"
     )]
+    #[must_use]
     pub fn compare_weapons(
         &self,
         new_item_stack: &ItemStack,
@@ -1058,6 +1077,7 @@ impl<'a> Mob<'a> {
     /// mob would have in `slot` while wearing `item_stack`, taking the mob's base
     /// value (zero when it lacks the attribute) and folding in the item's
     /// attribute modifiers.
+    #[must_use]
     pub fn approximate_attribute_with(
         &self,
         item_stack: &ItemStack,
@@ -1272,6 +1292,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns the custom death loot table, if its key resolves to a known table.
+    #[must_use]
     pub fn custom_death_loot_table(&self) -> Option<LootTableRef> {
         self.mob_base()
             .state
@@ -1282,11 +1303,13 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether a custom death loot table key is set.
+    #[must_use]
     pub fn has_custom_death_loot_table(&self) -> bool {
         self.mob_base().state.lock().death_loot_table.is_some()
     }
 
     /// Returns the seed used when rolling the custom death loot table.
+    #[must_use]
     pub fn death_loot_table_seed(&self) -> i64 {
         self.mob_base().state.lock().death_loot_table_seed
     }
@@ -1297,11 +1320,13 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether this mob's block position is inside its home restriction.
+    #[must_use]
     pub fn is_within_home(&self) -> bool {
         self.is_within_home_pos(self.block_position())
     }
 
     /// Returns whether `pos` is inside this mob's home restriction; always true without a home.
+    #[must_use]
     pub fn is_within_home_pos(&self, pos: BlockPos) -> bool {
         let home = self.mob_base().state.lock().home_restriction;
         home.radius == -1
@@ -1309,6 +1334,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether `pos` is inside this mob's home restriction, measured from the home block's center.
+    #[must_use]
     pub fn is_within_home_vec(&self, pos: DVec3) -> bool {
         let home = self.mob_base().state.lock().home_restriction;
         home.radius == -1
@@ -1321,11 +1347,13 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns the center of this mob's home restriction.
+    #[must_use]
     pub fn home_position(&self) -> BlockPos {
         self.mob_base().state.lock().home_restriction.position
     }
 
     /// Returns the radius of this mob's home restriction, or `-1` without a home.
+    #[must_use]
     pub fn home_radius(&self) -> i32 {
         self.mob_base().state.lock().home_restriction.radius
     }
@@ -1336,6 +1364,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether this mob has a home restriction.
+    #[must_use]
     pub fn has_home(&self) -> bool {
         self.home_radius() != -1
     }
@@ -1380,12 +1409,14 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns the squared distance to the nearest player in this mob's world.
+    #[must_use]
     pub fn nearest_player_distance_sqr(&self) -> Option<f64> {
         let world = self.level()?;
         world.nearest_player_distance_sqr(self.position())
     }
 
     /// Returns this mob's pathfinding cost override for `path_type`.
+    #[must_use]
     pub fn pathfinding_malus(&self, path_type: PathType) -> f32 {
         self.mob_base().pathfinding_malus().lock().get(path_type)
     }
@@ -1399,6 +1430,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether this mob's AI is disabled.
+    #[must_use]
     pub fn is_no_ai(&self) -> bool {
         self.mob_flags() & MOB_FLAG_NO_AI != 0
     }
@@ -1409,6 +1441,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether this mob's main hand is its left hand.
+    #[must_use]
     pub fn is_left_handed(&self) -> bool {
         self.mob_flags() & MOB_FLAG_LEFT_HANDED != 0
     }
@@ -1419,6 +1452,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether this mob is flagged as aggressive.
+    #[must_use]
     pub fn is_aggressive(&self) -> bool {
         self.mob_flags() & MOB_FLAG_AGGRESSIVE != 0
     }
@@ -1495,6 +1529,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether `target` is within this mob's melee attack range.
+    #[must_use]
     pub fn is_within_melee_attack_range(&self, target: &Living<'_>) -> bool {
         // TODO: Use the held item's ATTACK_RANGE component once it has typed component data.
         let max_range = default_attack_reach();
@@ -1510,6 +1545,7 @@ impl<'a> Mob<'a> {
 
     /// Returns the bounding box used for melee range checks, expanded
     /// horizontally and extended to cover a ridden vehicle.
+    #[must_use]
     pub fn attack_bounding_box(&self, horizontal_expansion: f64) -> WorldAabb {
         let own_aabb = self.bounding_box();
         let base = if let Some(vehicle) = self.vehicle() {
@@ -1542,6 +1578,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns the mob vehicle this mob is controlling, if any.
+    #[must_use]
     pub fn controlled_mob_vehicle(&self) -> Option<SharedEntity> {
         let vehicle = self.vehicle()?;
         if vehicle
@@ -1588,6 +1625,7 @@ impl<'a> Mob<'a> {
 
     /// Rolls the daylight-burning chance when `MONSTERS_BURN` is enabled.
     /// Water, rain, and powder snow prevent burning.
+    #[must_use]
     pub fn is_sun_burn_tick(&self) -> bool {
         let Some(world) = self.level() else {
             return false;
@@ -1773,6 +1811,7 @@ impl<'a> Mob<'a> {
     }
 
     /// Returns whether a strafe offset of (`dx`, `dz`) lands on walkable ground.
+    #[must_use]
     pub fn is_strafe_walkable(&self, dx: f32, dz: f32) -> bool {
         let Some(world) = self.level() else {
             return true;

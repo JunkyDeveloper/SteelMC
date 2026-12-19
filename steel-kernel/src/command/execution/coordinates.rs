@@ -22,6 +22,7 @@ pub enum Coordinates {
 
 impl Coordinates {
     /// Resolves this expression against the current command source.
+    #[must_use]
     pub fn position(self, source: &CommandSource) -> DVec3 {
         match self {
             Self::World(coordinates) => coordinates.position(source.position()),
@@ -32,6 +33,7 @@ impl Coordinates {
     }
 
     /// Resolves this expression as a `(yaw, pitch)` rotation.
+    #[must_use]
     pub fn rotation(self, source: &CommandSource) -> (f32, f32) {
         match self {
             Self::World(coordinates) => coordinates.rotation(source.rotation()),
@@ -40,11 +42,13 @@ impl Coordinates {
     }
 
     /// Resolves this expression to the containing block position.
+    #[must_use]
     pub fn block_pos(self, source: &CommandSource) -> BlockPos {
         BlockPos::from(self.position(source))
     }
 
     /// Returns whether the X component used relative or local syntax.
+    #[must_use]
     pub const fn is_x_relative(self) -> bool {
         match self {
             Self::World(coordinates) => coordinates.x.is_relative(),
@@ -53,6 +57,7 @@ impl Coordinates {
     }
 
     /// Returns whether the Y component used relative or local syntax.
+    #[must_use]
     pub const fn is_y_relative(self) -> bool {
         match self {
             Self::World(coordinates) => coordinates.y.is_relative(),
@@ -61,6 +66,7 @@ impl Coordinates {
     }
 
     /// Returns whether the Z component used relative or local syntax.
+    #[must_use]
     pub const fn is_z_relative(self) -> bool {
         match self {
             Self::World(coordinates) => coordinates.z.is_relative(),

@@ -2,8 +2,6 @@
 
 use text_components::{TextComponent, translation::Translation};
 
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{ArgumentType, CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -13,6 +11,7 @@ use steel_kernel::command::{
     registration::CommandRegistration,
 };
 use steel_kernel::world::{MAX_CENTER_COORDINATE, MAX_SIZE, WorldBorderError};
+use steel_utils::{Identifier, translations};
 
 const MIN_SIZE: f64 = 1.0;
 
@@ -303,12 +302,13 @@ fn internal_border_error(error: WorldBorderError) -> CommandSyntaxError {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        MAX_CENTER_COORDINATE, MAX_SIZE, added_lerp_time, format_ticks_to_seconds, size_command,
-    };
     use steel_kernel::command::{
         brigadier::{ArgumentType, CommandDispatcher},
         execution::{CommandSource, SteelArgumentType, SteelCommandRuntime},
+    };
+
+    use super::{
+        MAX_CENTER_COORDINATE, MAX_SIZE, added_lerp_time, format_ticks_to_seconds, size_command,
     };
 
     #[test]

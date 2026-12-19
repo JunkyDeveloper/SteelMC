@@ -1,7 +1,5 @@
 use text_components::TextComponent;
 
-use steel_utils::{Identifier, TICKS_PER_SECOND, translations};
-
 use steel_kernel::command::execution::FixedSuggestionProvider;
 use steel_kernel::command::{
     brigadier::{
@@ -14,6 +12,7 @@ use steel_kernel::command::{
     },
     registration::CommandRegistration,
 };
+use steel_utils::{Identifier, TICKS_PER_SECOND, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("tick"), |_| command())
@@ -332,13 +331,13 @@ fn stop_sprint(context: &SteelCommandContext<CommandSource>) -> Result<i32, Comm
 
 #[cfg(test)]
 mod tests {
-    use steel_registry::init_vanilla_registry;
-
-    use crate::create_dispatcher;
     use steel_kernel::command::{
         brigadier::{ArgumentType, CommandDispatcher, NodeId},
         execution::{CommandSource, SteelArgumentType, SteelCommandRuntime},
     };
+    use steel_registry::init_vanilla_registry;
+
+    use crate::create_dispatcher;
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

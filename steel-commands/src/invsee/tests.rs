@@ -8,15 +8,6 @@ use std::{
 
 use text_components::TextComponent;
 
-use steel_protocol::packet_traits::{CompressionInfo, EncodedPacket};
-use steel_registry::packets::play::C_SET_PLAYER_INVENTORY;
-use steel_registry::{item_stack::ItemStack, vanilla_items, vanilla_menu_types};
-use steel_utils::codec::VarInt;
-use steel_utils::locks::{Shared, SyncMutex};
-use steel_utils::serial::ReadFrom as _;
-use steel_utils::types::GameType;
-
-use super::*;
 use steel_kernel::{
     behavior::init_behaviors,
     inventory::{
@@ -31,6 +22,15 @@ use steel_kernel::{
         fresh_test_world_in_domain, place_player_in_world, test_runtime_config, test_world,
     },
 };
+use steel_protocol::packet_traits::{CompressionInfo, EncodedPacket};
+use steel_registry::packets::play::C_SET_PLAYER_INVENTORY;
+use steel_registry::{item_stack::ItemStack, vanilla_items, vanilla_menu_types};
+use steel_utils::codec::VarInt;
+use steel_utils::locks::{Shared, SyncMutex};
+use steel_utils::serial::ReadFrom as _;
+use steel_utils::types::GameType;
+
+use super::*;
 
 const TARGET_HOTBAR_START: usize = 27;
 const TARGET_ARMOR_START: usize = 36;

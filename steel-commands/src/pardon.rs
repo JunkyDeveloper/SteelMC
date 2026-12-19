@@ -3,9 +3,6 @@
 use text_components::TextComponent;
 use tokio::{sync::oneshot, task::JoinHandle};
 
-use steel_utils::Identifier;
-use steel_utils::translations::{COMMANDS_PARDON_FAILED, COMMANDS_PARDON_SUCCESS};
-
 use steel_kernel::command::CommandSuspensionOrder;
 use steel_kernel::command::brigadier::{CommandSyntaxError, SuggestionsBuilder};
 use steel_kernel::command::execution::{
@@ -17,6 +14,8 @@ use steel_kernel::command::{
     execution::{CommandSource, SteelArgumentType, SteelCommandRuntime, argument, literal},
     registration::CommandRegistration,
 };
+use steel_utils::Identifier;
+use steel_utils::translations::{COMMANDS_PARDON_FAILED, COMMANDS_PARDON_SUCCESS};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("pardon"), |_| command())
@@ -128,11 +127,11 @@ impl CommandResultSuspension for PardonCommandSuspension {
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
+    use steel_kernel::command::execution::{CommandSource, SteelArgumentType, SteelCommandRuntime};
     use steel_registry::init_vanilla_registry;
 
     use crate::create_dispatcher;
-    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
-    use steel_kernel::command::execution::{CommandSource, SteelArgumentType, SteelCommandRuntime};
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

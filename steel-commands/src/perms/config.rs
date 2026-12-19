@@ -2,13 +2,12 @@
 
 use std::cmp::PartialEq;
 
-use steel_utils::Identifier;
-
 use steel_kernel::permission::{
     PermissionCollectionMember, PermissionCollectionsConfig, PermissionGroupConfig,
     PermissionGroupRule, PermissionGroupsConfig, PermissionMetadataExpression,
     PermissionMetadataRuleConfig, PermissionMetadataValue, PermissionState,
 };
+use steel_utils::Identifier;
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub(super) enum PermissionGroupEditError {

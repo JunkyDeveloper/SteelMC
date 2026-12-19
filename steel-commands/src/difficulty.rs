@@ -1,12 +1,11 @@
 use text_components::{TextComponent, translation::Translation};
 
-use steel_utils::{Identifier, translations, types::Difficulty};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{CommandSource, SteelCommandContext, SteelCommandRuntime, literal},
     registration::CommandRegistration,
 };
+use steel_utils::{Identifier, translations, types::Difficulty};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("difficulty"), |_| command())

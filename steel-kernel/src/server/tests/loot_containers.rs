@@ -1,29 +1,27 @@
 use std::{
-    future::Future,
     mem,
-    pin::pin,
     sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},
     },
-    task::{Context, Poll, Waker},
+    task::Poll,
 };
 
 use tokio::runtime::Builder;
 
 use steel_registry::{
-    RegistryExt, blocks::block_state_ext::BlockStateExt,
-    data_components::vanilla_components::SeededContainerLoot, vanilla_blocks, vanilla_items,
+    RegistryExt,
+    data_components::vanilla_components::SeededContainerLoot, vanilla_blocks,
 };
-use steel_utils::{BlockPos, ChunkPos, Downcast as _, Identifier, WorldAabb, types::UpdateFlags};
+use steel_utils::{BlockPos, ChunkPos, Identifier, types::UpdateFlags};
 
 use super::{
-    CommandSender, CommandSource, run_command, test_connection, test_player_with_connection,
+    test_connection, test_player_with_connection,
     test_server,
 };
 use crate::{
     bootstrap::init_globals,
-    entity::{EntityMethods as _, entities::ItemEntity},
+    entity::EntityMethods as _,
     inventory::lock::ContainerLockGuard,
     loot::{LOOT_TABLES, OperationError},
     permission::PermissionSubjectIndex,

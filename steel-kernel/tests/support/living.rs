@@ -30,6 +30,7 @@ pub struct TestLivingEntity {
 
 impl TestLivingEntity {
     /// Creates an entity in [`test_world`] with full health.
+    #[must_use]
     pub fn new(id: i32, entity_type: EntityTypeRef) -> Self {
         Self {
             base: EntityBase::new(
@@ -100,7 +101,7 @@ impl TestLivingEntity {
         clippy::unused_self,
         reason = "kept as a method of the view for callers; the body does not need the entity"
     )]
-    fn living_get_absorption_amount(&self) -> f32 {
+    const fn living_get_absorption_amount(&self) -> f32 {
         0.0
     }
 
@@ -108,7 +109,7 @@ impl TestLivingEntity {
         clippy::unused_self,
         reason = "kept as a method of the view for callers; the body does not need the entity"
     )]
-    fn living_set_absorption_amount(&self, _amount: f32) {}
+    const fn living_set_absorption_amount(&self, _amount: f32) {}
 
     fn living_on_equipped_item_broken(&self, _item: ItemRef, slot: EquipmentSlot) {
         self.broken_slots.lock().push(slot);

@@ -3,9 +3,6 @@
 use text_components::Modifier;
 use text_components::format::Color;
 
-use steel_registry::{RegistryEntry, vanilla_chat_types};
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::brigadier::CommandSyntaxError;
 use steel_kernel::command::execution::SteelCommandContext;
 use steel_kernel::command::{
@@ -15,6 +12,8 @@ use steel_kernel::command::{
 };
 use steel_kernel::entity::EntityMethods as _;
 use steel_kernel::player::chat::OutgoingChatMessage;
+use steel_registry::{RegistryEntry, vanilla_chat_types};
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("msg"), |_| command())
@@ -65,11 +64,11 @@ fn send_message(ctx: &SteelCommandContext<CommandSource>) -> Result<i32, Command
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
     use steel_registry::init_vanilla_registry;
 
     use super::*;
     use crate::create_dispatcher;
-    use steel_kernel::command::brigadier::{CommandDispatcher, NodeId};
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

@@ -8,9 +8,6 @@ use text_components::format::Color;
 use text_components::{Modifier, TextComponent};
 use tokio::{sync::oneshot, task::JoinHandle};
 
-use steel_utils::Identifier;
-
-use crate::perms::config::ConfigOperation;
 use steel_kernel::command::{
     brigadier::{ArgumentType, CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -27,6 +24,9 @@ use steel_kernel::permission::{
     PermissionMetadataEntry, PermissionMetadataExpression, PermissionMetadataValue,
     PermissionResolutionSource, PermissionRuleExpression, PermissionState, PermissionSubjectState,
 };
+use steel_utils::Identifier;
+
+use crate::perms::config::ConfigOperation;
 
 #[cfg(test)]
 pub(super) const MANAGE_ALL_PERMISSION: &str = "steel:permission.manage.*";
@@ -1916,15 +1916,6 @@ impl CommandResultSuspension for PermsCommandSuspension {
 mod tests {
     use text_components::format::Color;
 
-    use steel_registry::init_vanilla_registry;
-    use steel_utils::Identifier;
-
-    use super::{
-        GROUP_ALL_PERMISSION, MANAGE_ALL_PERMISSION, METADATA_PERMISSION, PERMS_COLLECTION,
-        config_precedence_notice, is_configured_collection, require_collection_member_management,
-    };
-    use crate::perms::config::ConfigOperation;
-    use crate::{create_dispatcher, test_permission_manager};
     use steel_kernel::command::{
         CommandRegistry,
         brigadier::{CommandDispatcher, CommandSyntaxError, NodeId},
@@ -1938,6 +1929,15 @@ mod tests {
         PermissionCollection, PermissionCollectionsConfig, PermissionExpr, PermissionGroupRule,
         PermissionKey, PermissionSet, PermissionState,
     };
+    use steel_registry::init_vanilla_registry;
+    use steel_utils::Identifier;
+
+    use super::{
+        GROUP_ALL_PERMISSION, MANAGE_ALL_PERMISSION, METADATA_PERMISSION, PERMS_COLLECTION,
+        config_precedence_notice, is_configured_collection, require_collection_member_management,
+    };
+    use crate::perms::config::ConfigOperation;
+    use crate::{create_dispatcher, test_permission_manager};
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

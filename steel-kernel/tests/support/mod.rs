@@ -72,6 +72,7 @@ pub struct TestEntity {
 }
 
 impl TestEntity {
+    #[must_use]
     pub fn new(id: i32, position: DVec3, world: Weak<World>, entity_type: EntityTypeRef) -> Self {
         Self {
             base: EntityBase::new(
@@ -85,6 +86,7 @@ impl TestEntity {
         }
     }
 
+    #[must_use]
     pub fn shared(
         id: i32,
         position: DVec3,
@@ -121,6 +123,7 @@ pub fn enchanted_item(item: ItemRef, enchantment: Identifier, level: u32) -> Ite
     with_enchantment(ItemStack::new(item), enchantment, level)
 }
 
+#[must_use]
 pub fn with_enchantment(mut stack: ItemStack, enchantment: Identifier, level: u32) -> ItemStack {
     let mut enchantments = stack.get_enchantments().cloned().unwrap_or_default();
     enchantments.set(enchantment, level);
@@ -141,18 +144,21 @@ pub fn dropped_items(world: &World, center: DVec3) -> Vec<SharedEntity> {
     )
 }
 
+#[must_use]
 pub fn fresh_test_world(key: &'static str) -> TestWorld {
     create_test_world(key)
 }
 
 /// A fresh test world with the full chunk at (0, 0) ready, where most
 /// entity tests place their entities.
+#[must_use]
 pub fn fresh_loaded_test_world(key: &'static str) -> TestWorld {
     let fixture = fresh_test_world(key);
     insert_ready_full_chunk(&fixture.world, ChunkPos::new(0, 0));
     fixture
 }
 
+#[must_use]
 pub fn fresh_disk_test_world(key: &'static str, path: String) -> Arc<World> {
     create_test_world_with_storage(
         Identifier::vanilla_static(key),
@@ -164,10 +170,12 @@ pub fn fresh_disk_test_world(key: &'static str, path: String) -> Arc<World> {
     )
 }
 
+#[must_use]
 pub fn fresh_test_world_in_domain(domain: &'static str, key: &'static str) -> TestWorld {
     create_test_world_with_key(Identifier::new_static(domain, key), Difficulty::Normal)
 }
 
+#[must_use]
 pub fn fresh_test_world_with_dimension_type(
     domain: &'static str,
     key: &'static str,
@@ -342,6 +350,7 @@ fn create_static_test_world(key: &'static str, difficulty: Difficulty) -> Arc<Wo
     )
 }
 
+#[must_use]
 pub fn create_test_world_with_time_source(
     key: Identifier,
     difficulty: Difficulty,
@@ -690,6 +699,7 @@ impl Deref for TestDomain {
 }
 
 /// Explicit isolated domain binding, including worlds constructed with the production role.
+#[must_use]
 pub fn test_domain(domain: &'static str, names: &[&'static str]) -> TestDomain {
     let primary_name = names.first().expect("test domain needs a primary");
     let primary_fixture = fresh_test_world_in_domain(domain, primary_name);

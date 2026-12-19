@@ -4,13 +4,6 @@ use std::sync::Arc;
 
 use text_components::TextComponent;
 
-use steel_registry::{
-    blocks::block_state_ext::BlockStateExt as _, vanilla_blocks,
-    vanilla_game_rules::MAX_BLOCK_MODIFICATIONS,
-};
-use steel_utils::{BlockPos, BoundingBox, Identifier, translations};
-
-use super::execute::{ensure_region_chunks_block_ticking, loaded_block_position};
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -20,6 +13,13 @@ use steel_kernel::command::{
     registration::CommandRegistration,
 };
 use steel_kernel::world::World;
+use steel_registry::{
+    blocks::block_state_ext::BlockStateExt as _, vanilla_blocks,
+    vanilla_game_rules::MAX_BLOCK_MODIFICATIONS,
+};
+use steel_utils::{BlockPos, BoundingBox, Identifier, translations};
+
+use super::execute::{ensure_region_chunks_block_ticking, loaded_block_position};
 
 type Builder = CommandNodeBuilder<CommandSource, SteelCommandRuntime>;
 
@@ -245,11 +245,6 @@ fn area_too_large(limit: i32, area: i64) -> CommandSyntaxError {
 
 #[cfg(test)]
 mod tests {
-    use steel_registry::{init_vanilla_registry, vanilla_game_rules};
-    use steel_utils::{ChunkPos, Downcast as _, WorldAabb, types::UpdateFlags};
-
-    use super::*;
-    use crate::create_dispatcher;
     use steel_kernel::test_support::fresh_loaded_test_world;
     use steel_kernel::{
         behavior::init_behaviors,
@@ -263,6 +258,11 @@ mod tests {
             TestWorld, fresh_test_world, insert_ready_full_chunk, insert_unready_full_chunk,
         },
     };
+    use steel_registry::{init_vanilla_registry, vanilla_game_rules};
+    use steel_utils::{ChunkPos, Downcast as _, WorldAabb, types::UpdateFlags};
+
+    use super::*;
+    use crate::create_dispatcher;
 
     type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
 

@@ -102,6 +102,7 @@ const fn client_permission_event_for_capabilities(
 }
 
 /// Creates a [`CommandSyntaxError`] for a missing argument.
+#[must_use]
 pub fn missing_argument(name: &str) -> CommandSyntaxError {
     CommandSyntaxError::dynamic(format!(
         "Parsed value for {name} is missing from the command context"

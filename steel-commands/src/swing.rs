@@ -4,9 +4,6 @@ use std::slice;
 
 use text_components::TextComponent;
 
-use steel_registry::data_components::vanilla_components::SwingAnimation;
-use steel_utils::{Identifier, translations, types::InteractionHand};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -18,6 +15,8 @@ use steel_kernel::command::{
 use steel_kernel::entity::EntityCast as _;
 use steel_kernel::entity::Living;
 use steel_kernel::entity::SharedEntity;
+use steel_registry::data_components::vanilla_components::SwingAnimation;
+use steel_utils::{Identifier, translations, types::InteractionHand};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("swing"), |_| command())

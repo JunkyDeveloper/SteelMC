@@ -5,8 +5,6 @@ use std::{convert::Infallible, sync::Arc};
 use text_components::TextComponent;
 use tokio::{sync::oneshot, task::JoinHandle};
 
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -17,6 +15,7 @@ use steel_kernel::command::{
     registration::CommandRegistration,
 };
 use steel_kernel::{permission::PermissionSubjectState, server::Server};
+use steel_utils::{Identifier, translations};
 
 pub(super) fn op_registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("op"), |_| op_command())
@@ -197,6 +196,7 @@ impl CommandResultSuspension for OperatorCommandSuspension {
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::execution::SteelArgumentType;
     use steel_protocol::packets::game::{
         ArgumentType as ProtocolArgumentType, SuggestionType as ProtocolSuggestionType,
     };
@@ -204,7 +204,6 @@ mod tests {
 
     use super::{OperatorAction, update_groups};
     use crate::create_dispatcher;
-    use steel_kernel::command::execution::SteelArgumentType;
 
     #[test]
     fn operator_group_updates_are_idempotent_and_preserve_other_groups() {

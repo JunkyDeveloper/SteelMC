@@ -4,8 +4,6 @@ use std::slice;
 
 use text_components::TextComponent;
 
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -15,6 +13,7 @@ use steel_kernel::command::{
     registration::CommandRegistration,
 };
 use steel_kernel::entity::SharedEntity;
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("kill"), |_| command())
@@ -68,10 +67,10 @@ fn kill_entities(
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::execution::SteelArgumentType;
     use steel_registry::init_vanilla_registry;
 
     use crate::create_dispatcher;
-    use steel_kernel::command::execution::SteelArgumentType;
 
     #[test]
     fn kill_graph_supports_self_and_multiple_entity_targets() {

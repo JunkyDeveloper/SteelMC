@@ -2,8 +2,6 @@
 
 use std::sync::Arc;
 
-use steel_utils::Identifier;
-
 use steel_kernel::command::{
     brigadier::{ArgumentType, CommandNodeBuilder, NodeId},
     execution::{
@@ -13,6 +11,7 @@ use steel_kernel::command::{
     },
     registration::CommandRegistration,
 };
+use steel_utils::Identifier;
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("return"), command)
@@ -94,10 +93,10 @@ impl CustomModifierExecutor<CommandSource> for ReturnRun {
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::{brigadier::ArgumentType, execution::SteelArgumentType};
     use steel_registry::init_vanilla_registry;
 
     use crate::create_dispatcher;
-    use steel_kernel::command::{brigadier::ArgumentType, execution::SteelArgumentType};
 
     #[test]
     fn return_graph_matches_vanillas_three_forms() {

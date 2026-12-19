@@ -2,9 +2,6 @@ use std::sync::Arc;
 
 use text_components::TextComponent;
 
-use steel_protocol::packets::common::CTransfer;
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::entity::EntityMethods;
 use steel_kernel::{
     command::{
@@ -14,6 +11,8 @@ use steel_kernel::{
     },
     player::Player,
 };
+use steel_protocol::packets::common::CTransfer;
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("transfer"), |_| command())

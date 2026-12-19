@@ -2,8 +2,6 @@
 
 use text_components::TextComponent;
 
-use steel_utils::{Identifier, translations};
-
 use steel_kernel::command::{
     brigadier::{CommandNodeBuilder, CommandSyntaxError},
     execution::{
@@ -13,6 +11,7 @@ use steel_kernel::command::{
     game_mode::game_mode_translation,
     registration::CommandRegistration,
 };
+use steel_utils::{Identifier, translations};
 
 pub(super) fn registration() -> CommandRegistration<CommandSource> {
     CommandRegistration::new(Identifier::vanilla_static("defaultgamemode"), |_| command())
@@ -73,10 +72,10 @@ fn apply_default_game_mode(
 
 #[cfg(test)]
 mod tests {
+    use steel_kernel::command::execution::SteelArgumentType;
     use steel_registry::init_vanilla_registry;
 
     use crate::create_dispatcher;
-    use steel_kernel::command::execution::SteelArgumentType;
 
     #[test]
     fn defaultgamemode_graph_matches_shape() {

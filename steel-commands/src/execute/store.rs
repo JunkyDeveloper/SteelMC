@@ -7,15 +7,6 @@ use simdnbt::{
     owned::{NbtCompound, NbtTag},
 };
 
-use steel_utils::{
-    Identifier,
-    nbt::{NbtPath, NbtPathMutationError},
-};
-
-use super::{
-    condition::{invalid_block_data_source, loaded_block_position},
-    objective, source_command_storage, source_scoreboard,
-};
 use steel_kernel::command::{
     brigadier::{ArgumentType, CommandNodeBuilder, CommandRedirectTarget, CommandSyntaxError},
     execution::{
@@ -25,6 +16,15 @@ use steel_kernel::command::{
 };
 use steel_kernel::scoreboard::{ScoreHolder, Scoreboard, ScoreboardError, ScoreboardObjective};
 use steel_kernel::{block_entity::SharedBlockEntity, command::storage::CommandStorage};
+use steel_utils::{
+    Identifier,
+    nbt::{NbtPath, NbtPathMutationError},
+};
+
+use super::{
+    condition::{invalid_block_data_source, loaded_block_position},
+    objective, source_command_storage, source_scoreboard,
+};
 
 type Builder = CommandNodeBuilder<CommandSource, SteelCommandRuntime>;
 
