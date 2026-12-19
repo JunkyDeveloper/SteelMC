@@ -111,7 +111,7 @@ impl Server {
     }
 
     /// Broadcasts a sprint completion report to all players.
-    pub(crate) fn broadcast_sprint_report(&self, report: &SprintReport) {
+    pub fn broadcast_sprint_report(&self, report: &SprintReport) {
         let message: TextComponent = translations::COMMANDS_TICK_SPRINT_REPORT
             .message([
                 TextComponent::from(format!("{}", report.ticks_per_second)),

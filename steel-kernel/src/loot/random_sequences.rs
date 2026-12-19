@@ -63,8 +63,8 @@ pub(crate) struct RandomSequences {
 }
 
 impl RandomSequences {
-    #[cfg(test)]
-    pub(crate) fn new_for_test(seed: i64) -> Self {
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn new_for_test(seed: i64) -> Self {
         Self::from_persistent(seed, PersistentRandomSequences::default())
             .expect("empty sequence data is valid")
     }

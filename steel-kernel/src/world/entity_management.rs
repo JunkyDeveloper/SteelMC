@@ -294,7 +294,7 @@ impl World {
 
     /// Adds a fresh vehicle/passenger tree only after every member has passed
     /// chunk and identity validation.
-    pub(crate) fn try_add_fresh_entity_with_passengers(
+    pub fn try_add_fresh_entity_with_passengers(
         self: &Arc<Self>,
         root: SharedEntity,
     ) -> Result<(), AddEntityError> {

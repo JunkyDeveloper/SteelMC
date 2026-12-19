@@ -622,10 +622,12 @@ impl<'a> Mob<'a> {
         }
     }
 
+    /// Returns the experience dropped when this mob is killed by a player.
     pub fn xp_reward(&self) -> i32 {
         self.mob_base().xp_reward()
     }
 
+    /// Sets the experience dropped when this mob is killed by a player.
     pub fn set_xp_reward(&self, xp_reward: i32) {
         self.mob_base().set_xp_reward(xp_reward);
     }
@@ -644,6 +646,7 @@ impl<'a> Mob<'a> {
             .set_target(target, |target| self.is_valid_target(target))
     }
 
+    /// Returns whether `target` may be targeted: creative and spectator players never are.
     pub fn is_valid_target(&self, target: &Living<'_>) -> bool {
         if target
             .cast::<Player>()
@@ -661,10 +664,12 @@ impl<'a> Mob<'a> {
         target.entity_type() != &vanilla_entities::GHAST && self.living.can_attack(target)
     }
 
+    /// Plays this mob's ambient sound.
     pub fn play_ambient_sound(&self) {
         self.make_sound(self.ambient_sound());
     }
 
+    /// Restarts the ambient sound countdown from this mob's ambient sound interval.
     pub fn reset_ambient_sound_time(&self) {
         self.mob_base()
             .set_ambient_sound_time(-self.ambient_sound_interval());
@@ -717,6 +722,7 @@ impl<'a> Mob<'a> {
             .is_valid_spawn(state, level, below, entity_type)
     }
 
+    /// Returns whether this mob's bounding box is free of liquid and of other entities that block building.
     pub fn check_spawn_obstruction(&self, world: &Arc<World>) -> bool {
         let aabb = self.bounding_box();
         if world.contains_any_liquid(aabb) {
@@ -794,14 +800,17 @@ impl<'a> Mob<'a> {
         // TODO: Apply USE_REMAINDER components once item use-remainder support exists.
     }
 
+    /// Returns whether this mob must persist for reasons other than its persistence flag (riding or leashed).
     pub fn requires_custom_persistence(&self) -> bool {
         self.is_passenger() || self.leashable.is_leashed()
     }
 
+    /// Returns whether this mob has its persistence flag set.
     pub fn is_persistence_required(&self) -> bool {
         self.mob_base().state.lock().persistence_required
     }
 
+    /// Sets this mob's persistence flag so it never despawns.
     pub fn set_persistence_required(&self) {
         self.mob_base().state.lock().persistence_required = true;
     }
@@ -811,14 +820,17 @@ impl<'a> Mob<'a> {
         self.mob_base().state.lock().can_pick_up_loot
     }
 
+    /// Sets whether this mob may pick up item entities.
     pub fn set_can_pick_up_loot(&self, can_pick_up_loot: bool) {
         self.mob_base().state.lock().can_pick_up_loot = can_pick_up_loot;
     }
 
+    /// Returns the drop chance of the item in `slot`.
     pub fn equipment_drop_chance(&self, slot: EquipmentSlot) -> f32 {
         self.mob_base().state.lock().drop_chances.by_equipment(slot)
     }
 
+    /// Sets the drop chance of the item in `slot`.
     pub fn set_equipment_drop_chance(&self, slot: EquipmentSlot, chance: f32) {
         self.mob_base()
             .state
@@ -827,10 +839,12 @@ impl<'a> Mob<'a> {
             .set_equipment_chance(slot, chance);
     }
 
+    /// Returns whether the item in `slot` keeps its durability when dropped.
     pub fn is_equipment_drop_preserved(&self, slot: EquipmentSlot) -> bool {
         self.mob_base().state.lock().drop_chances.is_preserved(slot)
     }
 
+    /// Makes the item in `slot` always drop, keeping its durability.
     pub fn set_guaranteed_drop(&self, slot: EquipmentSlot) {
         self.mob_base()
             .state
@@ -1119,6 +1133,7 @@ impl<'a> Mob<'a> {
         }
     }
 
+    /// Drops this mob's equipment according to its per-slot drop chances.
     pub fn drop_custom_death_loot_mob(&self, _source: &DamageSource, killed_by_player: bool) {
         if self.level().is_none() {
             return;
@@ -1172,6 +1187,7 @@ impl<'a> Mob<'a> {
         }
     }
 
+    /// Writes the mob-level save data (equipment, loot, persistence, leash, home) into `nbt`.
     pub fn save_mob(&self, nbt: &mut NbtCompound) {
         self.save_equipment(nbt);
         nbt.insert("CanPickUpLoot", i8::from(self.can_pick_up_loot()));
@@ -1210,6 +1226,7 @@ impl<'a> Mob<'a> {
         }
     }
 
+    /// Reads the mob-level save data written by [`Self::save_mob`].
     pub fn load_mob(&self, nbt: BorrowedNbtCompoundView<'_, '_>) {
         self.load_equipment(nbt);
         self.set_can_pick_up_loot(
@@ -1244,14 +1261,17 @@ impl<'a> Mob<'a> {
         self.set_no_ai(nbt.byte_value("NoAI").is_some_and(|value| value != 0));
     }
 
+    /// Sets the custom death loot table key, or clears it with `None`.
     pub fn set_death_loot_table(&self, loot_table: Option<Identifier>) {
         self.mob_base().state.lock().death_loot_table = loot_table;
     }
 
+    /// Sets the seed used when rolling the custom death loot table.
     pub fn set_death_loot_table_seed(&self, seed: i64) {
         self.mob_base().state.lock().death_loot_table_seed = seed;
     }
 
+    /// Returns the custom death loot table, if its key resolves to a known table.
     pub fn custom_death_loot_table(&self) -> Option<LootTableRef> {
         self.mob_base()
             .state
@@ -1261,50 +1281,61 @@ impl<'a> Mob<'a> {
             .and_then(|key| LOOT_TABLES.by_key(key))
     }
 
+    /// Returns whether a custom death loot table key is set.
     pub fn has_custom_death_loot_table(&self) -> bool {
         self.mob_base().state.lock().death_loot_table.is_some()
     }
 
+    /// Returns the seed used when rolling the custom death loot table.
     pub fn death_loot_table_seed(&self) -> i64 {
         self.mob_base().state.lock().death_loot_table_seed
     }
 
+    /// Clears the custom death loot table key.
     pub fn clear_custom_death_loot_table(&self) {
         self.mob_base().state.lock().death_loot_table = None;
     }
 
+    /// Returns whether this mob's block position is inside its home restriction.
     pub fn is_within_home(&self) -> bool {
         self.is_within_home_pos(self.block_position())
     }
 
+    /// Returns whether `pos` is inside this mob's home restriction; always true without a home.
     pub fn is_within_home_pos(&self, pos: BlockPos) -> bool {
         let home = self.mob_base().state.lock().home_restriction;
         home.radius == -1
             || block_pos_distance_sqr(home.position, pos) < home_radius_sqr(home.radius)
     }
 
+    /// Returns whether `pos` is inside this mob's home restriction, measured from the home block's center.
     pub fn is_within_home_vec(&self, pos: DVec3) -> bool {
         let home = self.mob_base().state.lock().home_restriction;
         home.radius == -1
             || block_center_distance_sqr(home.position, pos) < home_radius_sqr(home.radius)
     }
 
+    /// Restricts this mob to `radius` blocks around `position`.
     pub fn set_home_to(&self, position: BlockPos, radius: i32) {
         self.mob_base().state.lock().home_restriction = MobHomeRestriction { position, radius };
     }
 
+    /// Returns the center of this mob's home restriction.
     pub fn home_position(&self) -> BlockPos {
         self.mob_base().state.lock().home_restriction.position
     }
 
+    /// Returns the radius of this mob's home restriction, or `-1` without a home.
     pub fn home_radius(&self) -> i32 {
         self.mob_base().state.lock().home_restriction.radius
     }
 
+    /// Removes this mob's home restriction.
     pub fn clear_home(&self) {
         self.mob_base().state.lock().home_restriction.radius = -1;
     }
 
+    /// Returns whether this mob has a home restriction.
     pub fn has_home(&self) -> bool {
         self.home_radius() != -1
     }
@@ -1348,15 +1379,18 @@ impl<'a> Mob<'a> {
         }
     }
 
+    /// Returns the squared distance to the nearest player in this mob's world.
     pub fn nearest_player_distance_sqr(&self) -> Option<f64> {
         let world = self.level()?;
         world.nearest_player_distance_sqr(self.position())
     }
 
+    /// Returns this mob's pathfinding cost override for `path_type`.
     pub fn pathfinding_malus(&self, path_type: PathType) -> f32 {
         self.mob_base().pathfinding_malus().lock().get(path_type)
     }
 
+    /// Sets this mob's pathfinding cost override for `path_type`.
     pub fn set_pathfinding_malus(&self, path_type: PathType, malus: f32) {
         self.mob_base()
             .pathfinding_malus()
@@ -1364,22 +1398,27 @@ impl<'a> Mob<'a> {
             .set(path_type, malus);
     }
 
+    /// Returns whether this mob's AI is disabled.
     pub fn is_no_ai(&self) -> bool {
         self.mob_flags() & MOB_FLAG_NO_AI != 0
     }
 
+    /// Enables or disables this mob's AI.
     pub fn set_no_ai(&self, no_ai: bool) {
         self.set_mob_flag(MOB_FLAG_NO_AI, no_ai);
     }
 
+    /// Returns whether this mob's main hand is its left hand.
     pub fn is_left_handed(&self) -> bool {
         self.mob_flags() & MOB_FLAG_LEFT_HANDED != 0
     }
 
+    /// Sets whether this mob's main hand is its left hand.
     pub fn set_left_handed(&self, left_handed: bool) {
         self.set_mob_flag(MOB_FLAG_LEFT_HANDED, left_handed);
     }
 
+    /// Returns whether this mob is flagged as aggressive.
     pub fn is_aggressive(&self) -> bool {
         self.mob_flags() & MOB_FLAG_AGGRESSIVE != 0
     }
@@ -1490,16 +1529,19 @@ impl<'a> Mob<'a> {
         base.inflate_xyz(horizontal_expansion, 0.0, horizontal_expansion)
     }
 
+    /// Sets whether this mob is flagged as aggressive.
     pub fn set_aggressive(&self, aggressive: bool) {
         self.set_mob_flag(MOB_FLAG_AGGRESSIVE, aggressive);
     }
 
+    /// Sets or clears one bit of this mob's synced flag byte.
     pub fn set_mob_flag(&self, flag: i8, enabled: bool) {
         let flags = self.mob_flags();
         let next = if enabled { flags | flag } else { flags & !flag };
         self.set_mob_flags(next);
     }
 
+    /// Returns the mob vehicle this mob is controlling, if any.
     pub fn controlled_mob_vehicle(&self) -> Option<SharedEntity> {
         let vehicle = self.vehicle()?;
         if vehicle
@@ -1512,6 +1554,7 @@ impl<'a> Mob<'a> {
         Some(vehicle)
     }
 
+    /// Sets the move-control target, forwarding to a controlled mob vehicle.
     pub fn set_wanted_position(&self, position: DVec3, speed_modifier: f64) {
         if let Some(vehicle) = self.controlled_mob_vehicle()
             && let Some(mob) = vehicle.cast::<Mob<'_>>()
@@ -1527,6 +1570,7 @@ impl<'a> Mob<'a> {
             .set_wanted_position(position, speed_modifier);
     }
 
+    /// Requests a jump from this mob's jump control.
     pub fn jump_control_jump(&self) {
         self.mob_base().controls().lock().jump_control.jump();
     }
@@ -1610,6 +1654,7 @@ impl<'a> Mob<'a> {
         self.on_equipped_item_broken(item, slot);
     }
 
+    /// Advances navigation and applies any due path recomputation.
     pub fn tick_path_navigation(&self) {
         let Some(world) = self.level() else {
             return;
@@ -1627,6 +1672,7 @@ impl<'a> Mob<'a> {
         tick_path_navigation_target(self, &world, game_time, self.can_update_path());
     }
 
+    /// Runs this mob's move control for the current tick.
     pub fn tick_move_control(&self) {
         let move_control = {
             let mut controls = self.mob_base().controls().lock();
@@ -1662,6 +1708,7 @@ impl<'a> Mob<'a> {
         }
     }
 
+    /// Steers toward `wanted_position` at `speed_modifier` times movement speed.
     pub fn tick_move_to_control(&self, wanted_position: DVec3, speed_modifier: f64) {
         let position = self.position();
         let xd = wanted_position.x - position.x;
@@ -1693,6 +1740,7 @@ impl<'a> Mob<'a> {
         }
     }
 
+    /// Applies strafing input, cancelling directions that would walk off safe ground.
     pub fn tick_strafe_control(&self, forward: f32, right: f32) {
         let movement_speed = self
             .attributes()
@@ -1724,6 +1772,7 @@ impl<'a> Mob<'a> {
         self.mob_base().controls().lock().move_control.set_wait();
     }
 
+    /// Returns whether a strafe offset of (`dx`, `dz`) lands on walkable ground.
     pub fn is_strafe_walkable(&self, dx: f32, dz: f32) -> bool {
         let Some(world) = self.level() else {
             return true;
@@ -1738,6 +1787,7 @@ impl<'a> Mob<'a> {
         WalkPathEvaluator::path_type_static(&mut context, pos) == PathType::Walkable
     }
 
+    /// Applies jumping move-control speed, dropping to wait once grounded or in fluid.
     pub fn tick_jumping_control(&self, speed_modifier: f64) {
         let movement_speed = self
             .attributes()
@@ -1751,6 +1801,7 @@ impl<'a> Mob<'a> {
         }
     }
 
+    /// Runs this mob's look control for the current tick.
     pub fn tick_look_control(&self) {
         let look_control = {
             let mut controls = self.mob_base().controls().lock();
@@ -1787,6 +1838,7 @@ impl<'a> Mob<'a> {
         self.clamp_head_rotation_to_body_when_pathing();
     }
 
+    /// Keeps head rotation within its limit from body rotation while navigating.
     pub fn clamp_head_rotation_to_body_when_pathing(&self) {
         if self.mob_base().navigation().lock().is_done() {
             return;
@@ -1799,11 +1851,13 @@ impl<'a> Mob<'a> {
         ));
     }
 
+    /// Applies this tick's jump control request to the jumping flag.
     pub fn tick_jump_control(&self) {
         let jumping = self.mob_base().controls().lock().jump_control.tick();
         self.set_jumping(jumping);
     }
 
+    /// Enables or disables goal controls based on rider and boat state.
     pub fn update_control_flags(&self) {
         let no_controller = self
             .controlling_passenger()
@@ -1818,6 +1872,7 @@ impl<'a> Mob<'a> {
         selector.set_control(GoalControl::Look, no_controller);
     }
 
+    /// Runs this mob's body rotation control for the current tick.
     pub fn tick_body_rotation_control(&self) {
         let moving = {
             let delta = self.position() - self.old_position();

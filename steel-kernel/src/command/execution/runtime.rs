@@ -1,11 +1,3 @@
-#![cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "custom runtime variants are reserved for future keyed command integrations"
-    )
-)]
-
 use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
@@ -53,11 +45,14 @@ use crate::{
 };
 
 /// Runtime model interpreted by Steel's tick-owned command scheduler.
-pub(crate) struct SteelCommandRuntime;
+pub struct SteelCommandRuntime;
 
-pub(crate) type SteelCommandContext<S> = CommandContext<S, SteelCommandRuntime>;
-pub(crate) type SteelContextChain<S> = ContextChain<S, SteelCommandRuntime>;
-pub(crate) type SteelSuggestionContext<'context, S> =
+/// Command context of a Steel command graph.
+pub type SteelCommandContext<S> = CommandContext<S, SteelCommandRuntime>;
+/// Context chain of a Steel command graph.
+pub type SteelContextChain<S> = ContextChain<S, SteelCommandRuntime>;
+/// Suggestion context of a Steel command graph.
+pub type SteelSuggestionContext<'context, S> =
     ArgumentSuggestionContext<'context, S, SteelArgumentValue>;
 
 type StandardExecutor<S> =
@@ -69,29 +64,35 @@ type StandardModifier<S> =
     dyn Fn(&SteelCommandContext<S>) -> Result<Vec<S>, CommandSyntaxError> + Send + Sync;
 
 /// A terminal executor stored in a Steel command graph.
-pub(crate) enum SteelExecutor<S>
+pub enum SteelExecutor<S>
 where
     S: ExecutionCommandSource,
 {
+    /// Runs synchronously and returns the command result.
     Standard(Box<StandardExecutor<S>>),
+    /// Returns a suspension the scheduler polls until the result is ready.
     Suspended(Box<SuspendedExecutor<S>>),
+    /// Controls command frames directly (used by `execute`, `return`, `function`).
     Custom(Arc<dyn CustomCommandExecutor<S>>),
 }
 
 /// A redirect modifier stored in a Steel command graph.
-pub(crate) enum SteelModifier<S>
+pub enum SteelModifier<S>
 where
     S: ExecutionCommandSource,
 {
+    /// Maps one source to the sources the redirected command runs for.
     Standard(Box<StandardModifier<S>>),
+    /// Controls command frames directly while redirecting.
     Custom(Arc<dyn CustomModifierExecutor<S>>),
 }
 
 /// Special terminal behavior that controls command frames or queues more work.
-pub(crate) trait CustomCommandExecutor<S>: Send + Sync
+pub trait CustomCommandExecutor<S>: Send + Sync
 where
     S: ExecutionCommandSource,
 {
+    /// Runs the command for `source`, scheduling follow-up work through `control`.
     fn run(
         &self,
         source: Arc<S>,
@@ -102,10 +103,11 @@ where
 }
 
 /// Special redirect behavior that controls command frames or queues more work.
-pub(crate) trait CustomModifierExecutor<S>: Send + Sync
+pub trait CustomModifierExecutor<S>: Send + Sync
 where
     S: ExecutionCommandSource,
 {
+    /// Redirects `sources`, scheduling follow-up work through `control`.
     fn apply(
         &self,
         original_source: Arc<S>,
@@ -127,7 +129,7 @@ where
 }
 
 /// Creates a literal backed by Steel's runtime model.
-pub(crate) fn literal<S>(name: impl Into<Box<str>>) -> CommandNodeBuilder<S, SteelCommandRuntime>
+pub fn literal<S>(name: impl Into<Box<str>>) -> CommandNodeBuilder<S, SteelCommandRuntime>
 where
     S: ExecutionCommandSource,
 {
@@ -135,7 +137,7 @@ where
 }
 
 /// Creates an argument backed by Steel's runtime model.
-pub(crate) fn argument<S>(
+pub fn argument<S>(
     name: impl Into<Box<str>>,
     argument_type: impl Into<SteelArgumentType>,
 ) -> CommandNodeBuilder<S, SteelCommandRuntime>
@@ -151,7 +153,7 @@ where
 {
     /// Attaches an ordinary synchronous executor.
     #[must_use]
-    pub(crate) fn executes(
+    pub fn executes(
         self,
         executor: impl Fn(&SteelCommandContext<S>) -> Result<i32, CommandSyntaxError>
         + Send
@@ -163,7 +165,7 @@ where
 
     /// Attaches an ordinary executor whose command result is produced across ticks.
     #[must_use]
-    pub(crate) fn executes_suspended<T>(
+    pub fn executes_suspended<T>(
         self,
         executor: impl Fn(&SteelCommandContext<S>) -> Result<T, CommandSyntaxError>
         + Send
@@ -182,13 +184,13 @@ where
 
     /// Attaches an internal executor with frame and queue control.
     #[must_use]
-    pub(crate) fn executes_custom(self, executor: impl CustomCommandExecutor<S> + 'static) -> Self {
+    pub fn executes_custom(self, executor: impl CustomCommandExecutor<S> + 'static) -> Self {
         self.executes_with_executor(Arc::new(SteelExecutor::Custom(Arc::new(executor))))
     }
 
     /// Redirects parsing and transforms the source once before continuing.
     #[must_use]
-    pub(crate) fn redirects_with(
+    pub fn redirects_with(
         self,
         target: impl Into<CommandRedirectTarget>,
         modifier: impl Fn(&SteelCommandContext<S>) -> Result<S, CommandSyntaxError>
@@ -204,7 +206,7 @@ where
 
     /// Redirects parsing and expands one source into zero or more sources.
     #[must_use]
-    pub(crate) fn forks(
+    pub fn forks(
         self,
         target: impl Into<CommandRedirectTarget>,
         modifier: impl Fn(&SteelCommandContext<S>) -> Result<Vec<S>, CommandSyntaxError>
@@ -221,7 +223,7 @@ where
 
     /// Redirects with an internal modifier that controls frames or queued work.
     #[must_use]
-    pub(crate) fn redirects_custom(
+    pub fn redirects_custom(
         self,
         target: impl Into<CommandRedirectTarget>,
         modifier: impl CustomModifierExecutor<S> + 'static,
@@ -246,39 +248,39 @@ where
     }
 
     /// Returns a parsed Minecraft time argument in ticks.
-    pub(crate) fn time(&self, name: &str) -> Result<i32, CommandSyntaxError> {
+    pub fn time(&self, name: &str) -> Result<i32, CommandSyntaxError> {
         self.typed_argument::<TimeValue>(name).map(|value| value.0)
     }
 
     /// Returns a parsed duration
-    pub(crate) fn duration(&self, name: &str) -> Result<DateTime<Utc>, CommandSyntaxError> {
+    pub fn duration(&self, name: &str) -> Result<DateTime<Utc>, CommandSyntaxError> {
         self.typed_argument::<DurationValue>(name)
             .map(|value| value.0)
     }
 
-    pub(crate) fn swing_animation(
-        &self,
-        name: &str,
-    ) -> Result<SwingAnimationType, CommandSyntaxError> {
+    /// Returns the parsed swing animation argument `name`.
+    pub fn swing_animation(&self, name: &str) -> Result<SwingAnimationType, CommandSyntaxError> {
         self.typed_argument::<super::swing_animation::SwingAnimationValue>(name)
             .map(|value| value.0)
     }
 
     /// Returns a parsed coordinate expression without resolving it early.
-    pub(crate) fn coordinates(&self, name: &str) -> Result<Coordinates, CommandSyntaxError> {
+    pub fn coordinates(&self, name: &str) -> Result<Coordinates, CommandSyntaxError> {
         self.typed_argument::<Coordinates>(name).copied()
     }
 
     /// Returns a parsed entity position anchor.
-    pub(crate) fn entity_anchor(&self, name: &str) -> Result<EntityAnchor, CommandSyntaxError> {
+    pub fn entity_anchor(&self, name: &str) -> Result<EntityAnchor, CommandSyntaxError> {
         self.typed_argument::<EntityAnchor>(name).copied()
     }
 
-    pub(crate) fn swizzle(&self, name: &str) -> Result<CoordinateAxes, CommandSyntaxError> {
+    /// Returns the parsed swizzle argument `name`.
+    pub fn swizzle(&self, name: &str) -> Result<CoordinateAxes, CommandSyntaxError> {
         self.typed_argument::<CoordinateAxes>(name).copied()
     }
 
-    pub(crate) fn heightmap(&self, name: &str) -> Result<HeightmapType, CommandSyntaxError> {
+    /// Returns the parsed heightmap argument `name`.
+    pub fn heightmap(&self, name: &str) -> Result<HeightmapType, CommandSyntaxError> {
         self.typed_argument::<HeightmapType>(name).copied()
     }
 
@@ -289,117 +291,135 @@ where
         self.typed_argument(name)
     }
 
-    pub(crate) fn objective_name(&self, name: &str) -> Result<&str, CommandSyntaxError> {
+    /// Returns the parsed scoreboard objective name argument `name`.
+    pub fn objective_name(&self, name: &str) -> Result<&str, CommandSyntaxError> {
         self.typed_argument::<ObjectiveValue>(name)
             .map(|value| value.0.as_ref())
     }
 
-    pub(crate) fn int_range(&self, name: &str) -> Result<IntRange, CommandSyntaxError> {
+    /// Returns the parsed integer range argument `name`.
+    pub fn int_range(&self, name: &str) -> Result<IntRange, CommandSyntaxError> {
         self.typed_argument::<IntRange>(name).copied()
     }
 
-    pub(crate) fn biome_or_tag(&self, name: &str) -> Result<&BiomeOrTag, CommandSyntaxError> {
+    /// Returns the parsed biome or biome tag argument `name`.
+    pub fn biome_or_tag(&self, name: &str) -> Result<&BiomeOrTag, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
-    pub(crate) fn poi_or_tag(&self, name: &str) -> Result<&PoiOrTag, CommandSyntaxError> {
+    /// Returns the parsed point-of-interest type or tag argument `name`.
+    pub fn poi_or_tag(&self, name: &str) -> Result<&PoiOrTag, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
-    pub(crate) fn structure_or_tag_key(
+    /// Returns the parsed structure or structure tag argument `name`.
+    pub fn structure_or_tag_key(
         &self,
         name: &str,
     ) -> Result<&StructureOrTagKey, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
-    pub(crate) fn block_predicate(
-        &self,
-        name: &str,
-    ) -> Result<&BlockPredicate, CommandSyntaxError> {
+    /// Returns the parsed block predicate argument `name`.
+    pub fn block_predicate(&self, name: &str) -> Result<&BlockPredicate, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
-    pub(crate) fn block_input(&self, name: &str) -> Result<&BlockInput, CommandSyntaxError> {
+    /// Returns the parsed block state argument `name`.
+    pub fn block_input(&self, name: &str) -> Result<&BlockInput, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
     /// Returns a configured Steel domain name.
-    pub(crate) fn domain(&self, name: &str) -> Result<&str, CommandSyntaxError> {
+    pub fn domain(&self, name: &str) -> Result<&str, CommandSyntaxError> {
         self.typed_argument::<DomainValue>(name)
             .map(|value| value.0.as_ref())
     }
 
-    pub(crate) fn world_argument(&self, name: &str) -> Result<&WorldArgument, CommandSyntaxError> {
+    /// Returns the parsed world argument `name`.
+    pub fn world_argument(&self, name: &str) -> Result<&WorldArgument, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
     /// Returns a parsed vanilla game mode.
-    pub(crate) fn game_mode(&self, name: &str) -> Result<GameType, CommandSyntaxError> {
+    pub fn game_mode(&self, name: &str) -> Result<GameType, CommandSyntaxError> {
         self.typed_argument::<GameModeValue>(name)
             .map(|value| value.0)
     }
 
-    pub(crate) fn entity_type(&self, name: &str) -> Result<EntityTypeRef, CommandSyntaxError> {
+    /// Returns the parsed entity type argument `name`.
+    pub fn entity_type(&self, name: &str) -> Result<EntityTypeRef, CommandSyntaxError> {
         self.typed_argument::<EntityTypeValue>(name)
             .map(|value| value.0)
     }
 
-    pub(crate) fn enchantment(&self, name: &str) -> Result<EnchantmentRef, CommandSyntaxError> {
+    /// Returns the parsed enchantment argument `name`.
+    pub fn enchantment(&self, name: &str) -> Result<EnchantmentRef, CommandSyntaxError> {
         self.typed_argument::<EnchantmentValue>(name)
             .map(|value| value.0)
     }
 
-    pub(crate) fn damage_type(&self, name: &str) -> Result<DamageTypeRef, CommandSyntaxError> {
+    /// Returns the parsed damage type argument `name`.
+    pub fn damage_type(&self, name: &str) -> Result<DamageTypeRef, CommandSyntaxError> {
         self.typed_argument::<DamageTypeValue>(name)
             .map(|value| value.0)
     }
 
-    pub(crate) fn mob_effect(&self, name: &str) -> Result<MobEffectRef, CommandSyntaxError> {
+    /// Returns the parsed mob effect argument `name`.
+    pub fn mob_effect(&self, name: &str) -> Result<MobEffectRef, CommandSyntaxError> {
         self.typed_argument::<MobEffectValue>(name)
             .map(|value| value.0)
     }
 
-    pub(crate) fn item_stack(&self, name: &str) -> Result<&ItemStack, CommandSyntaxError> {
+    /// Returns the parsed item stack argument `name`.
+    pub fn item_stack(&self, name: &str) -> Result<&ItemStack, CommandSyntaxError> {
         self.typed_argument::<ItemStackValue>(name)
             .map(|value| &value.0)
     }
 
-    pub(crate) fn item_predicate(&self, name: &str) -> Result<&ItemPredicate, CommandSyntaxError> {
+    /// Returns the parsed item predicate argument `name`.
+    pub fn item_predicate(&self, name: &str) -> Result<&ItemPredicate, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
-    pub(crate) fn text_component(&self, name: &str) -> Result<&TextComponent, CommandSyntaxError> {
+    /// Returns the parsed text component argument `name`.
+    pub fn text_component(&self, name: &str) -> Result<&TextComponent, CommandSyntaxError> {
         self.typed_argument::<ComponentValue>(name)
             .map(|value| &value.0)
     }
 
-    pub(crate) fn compound_tag(&self, name: &str) -> Result<&NbtCompound, CommandSyntaxError> {
+    /// Returns the parsed NBT compound argument `name`.
+    pub fn compound_tag(&self, name: &str) -> Result<&NbtCompound, CommandSyntaxError> {
         self.typed_argument::<CompoundTagValue>(name)
             .map(|value| &value.0)
     }
 
-    pub(crate) fn nbt_path(&self, name: &str) -> Result<&NbtPath, CommandSyntaxError> {
+    /// Returns the parsed NBT path argument `name`.
+    pub fn nbt_path(&self, name: &str) -> Result<&NbtPath, CommandSyntaxError> {
         self.typed_argument::<NbtPathValue>(name)
             .map(|value| &value.0)
     }
 
-    pub(crate) fn identifier(&self, name: &str) -> Result<&Identifier, CommandSyntaxError> {
+    /// Returns the parsed identifier argument `name`.
+    pub fn identifier(&self, name: &str) -> Result<&Identifier, CommandSyntaxError> {
         self.typed_argument::<IdentifierValue>(name)
             .map(|value| &value.0)
     }
 
-    pub(crate) fn world_clock(&self, name: &str) -> Result<WorldClockRef, CommandSyntaxError> {
+    /// Returns the parsed world clock argument `name`.
+    pub fn world_clock(&self, name: &str) -> Result<WorldClockRef, CommandSyntaxError> {
         self.typed_argument::<WorldClockValue>(name)
             .map(|value| value.0)
     }
 
-    pub(crate) fn timeline(&self, name: &str) -> Result<TimelineRef, CommandSyntaxError> {
+    /// Returns the parsed timeline argument `name`.
+    pub fn timeline(&self, name: &str) -> Result<TimelineRef, CommandSyntaxError> {
         self.typed_argument::<TimelineValue>(name)
             .map(|value| value.0)
     }
 
-    pub(crate) fn advancement(&self, name: &str) -> Result<Identifier, CommandSyntaxError> {
+    /// Returns the parsed advancement key argument `name`.
+    pub fn advancement(&self, name: &str) -> Result<Identifier, CommandSyntaxError> {
         self.typed_argument::<AdvancementValue>(name)
             .map(|value| value.0.clone())
     }
@@ -411,56 +431,61 @@ where
         self.typed_argument(name)
     }
 
-    pub(crate) fn game_profile_argument(
+    /// Returns the parsed game profile argument `name`.
+    pub fn game_profile_argument(
         &self,
         name: &str,
     ) -> Result<&GameProfileArgument, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
-    pub(crate) fn permission_rule_expression(
+    /// Returns the parsed permission rule expression argument `name`.
+    pub fn permission_rule_expression(
         &self,
         name: &str,
     ) -> Result<&PermissionRuleExpression, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
-    pub(crate) fn permission_metadata_expression(
+    /// Returns the parsed permission metadata expression argument `name`.
+    pub fn permission_metadata_expression(
         &self,
         name: &str,
     ) -> Result<&PermissionMetadataExpression, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
-    pub(crate) fn permission_group(
-        &self,
-        name: &str,
-    ) -> Result<&PermissionGroupName, CommandSyntaxError> {
+    /// Returns the parsed permission group argument `name`.
+    pub fn permission_group(&self, name: &str) -> Result<&PermissionGroupName, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
-    pub(crate) fn permission_group_rule(
+    /// Returns the parsed group permission rule argument `name`.
+    pub fn permission_group_rule(
         &self,
         name: &str,
     ) -> Result<&PermissionGroupRule, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
-    pub(crate) fn permission_collection(
+    /// Returns the parsed permission collection argument `name`.
+    pub fn permission_collection(
         &self,
         name: &str,
     ) -> Result<&PermissionCollectionName, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
-    pub(crate) fn permission_collection_member(
+    /// Returns the parsed permission collection member argument `name`.
+    pub fn permission_collection_member(
         &self,
         name: &str,
     ) -> Result<&PermissionCollectionMember, CommandSyntaxError> {
         self.typed_argument(name)
     }
 
-    pub(crate) fn message(&self, name: &str) -> Result<&Message, CommandSyntaxError> {
+    /// Returns the parsed chat message argument `name`.
+    pub fn message(&self, name: &str) -> Result<&Message, CommandSyntaxError> {
         Ok(&self.typed_argument::<MessageValue>(name)?.0)
     }
 }
@@ -473,14 +498,15 @@ impl<S> SteelSuggestionContext<'_, S> {
     }
 
     /// Returns a parsed advancement argument.
-    pub(crate) fn advancement(&self, name: &str) -> Result<Identifier, CommandSyntaxError> {
+    pub fn advancement(&self, name: &str) -> Result<Identifier, CommandSyntaxError> {
         self.typed_argument::<AdvancementValue>(name)
             .map(|value| value.0.clone())
     }
 }
 
 impl SteelCommandContext<CommandSource> {
-    pub(crate) fn score_holders(
+    /// Resolves the score holders of argument `name`; fails if none match.
+    pub fn score_holders(
         &self,
         name: &str,
         wildcard: ScoreHolderWildcard,
@@ -497,19 +523,19 @@ impl SteelCommandContext<CommandSource> {
         }
     }
 
-    pub(crate) fn score_holder(&self, name: &str) -> Result<ScoreHolder, CommandSyntaxError> {
+    /// Resolves argument `name` to the first matching score holder; fails if none match.
+    pub fn score_holder(&self, name: &str) -> Result<ScoreHolder, CommandSyntaxError> {
         let mut holders = self.score_holders(name, ScoreHolderWildcard::Empty)?;
         Ok(holders.remove(0))
     }
 
-    pub(crate) fn optional_entities(
-        &self,
-        name: &str,
-    ) -> Result<Vec<SharedEntity>, CommandSyntaxError> {
+    /// Resolves the entity selector `name`; the result may be empty.
+    pub fn optional_entities(&self, name: &str) -> Result<Vec<SharedEntity>, CommandSyntaxError> {
         self.entity_selector(name)?.find_entities(self.source())
     }
 
-    pub(crate) fn entities(&self, name: &str) -> Result<Vec<SharedEntity>, CommandSyntaxError> {
+    /// Resolves the entity selector `name`; fails if no entity matches.
+    pub fn entities(&self, name: &str) -> Result<Vec<SharedEntity>, CommandSyntaxError> {
         let entities = self.optional_entities(name)?;
         if entities.is_empty() {
             Err(CommandSyntaxError::dynamic(TextComponent::from(
@@ -520,7 +546,8 @@ impl SteelCommandContext<CommandSource> {
         }
     }
 
-    pub(crate) fn entity(&self, name: &str) -> Result<SharedEntity, CommandSyntaxError> {
+    /// Resolves the entity selector `name` to exactly one entity.
+    pub fn entity(&self, name: &str) -> Result<SharedEntity, CommandSyntaxError> {
         let mut entities = self.entities(name)?;
         if entities.len() != 1 {
             return Err(CommandSyntaxError::dynamic(TextComponent::from(
@@ -537,7 +564,8 @@ impl SteelCommandContext<CommandSource> {
         self.entity_selector(name)?.find_players(self.source())
     }
 
-    pub(crate) fn players(&self, name: &str) -> Result<Vec<Arc<Player>>, CommandSyntaxError> {
+    /// Resolves the player selector `name`; fails if no player matches.
+    pub fn players(&self, name: &str) -> Result<Vec<Arc<Player>>, CommandSyntaxError> {
         let players = self.optional_players(name)?;
         if players.is_empty() {
             Err(CommandSyntaxError::dynamic(TextComponent::from(
@@ -548,7 +576,8 @@ impl SteelCommandContext<CommandSource> {
         }
     }
 
-    pub(crate) fn player(&self, name: &str) -> Result<Arc<Player>, CommandSyntaxError> {
+    /// Resolves the player selector `name` to exactly one player.
+    pub fn player(&self, name: &str) -> Result<Arc<Player>, CommandSyntaxError> {
         let mut players = self.players(name)?;
         if players.len() != 1 {
             return Err(CommandSyntaxError::dynamic(TextComponent::from(

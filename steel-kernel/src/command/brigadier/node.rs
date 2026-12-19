@@ -14,7 +14,7 @@ type SyncSuggestionProvider<S, A> = Arc<dyn SuggestionProvider<S, A>>;
 
 /// Identifies a node in one command dispatcher.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub(crate) struct NodeId {
+pub struct NodeId {
     pub(super) dispatcher: u64,
     pub(super) index: usize,
 }
@@ -27,7 +27,7 @@ impl NodeId {
 
 /// Selects either an existing dispatcher node or the root currently being registered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub(crate) enum CommandRedirectTarget {
+pub enum CommandRedirectTarget {
     /// A dispatcher node that already exists.
     Node(NodeId),
     /// The root of the command tree containing this redirect.
@@ -42,7 +42,7 @@ impl From<NodeId> for CommandRedirectTarget {
 
 /// The externally relevant category of a command node.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum NodeKind {
+pub enum NodeKind {
     /// The dispatcher root.
     Root,
     /// A literal token.
@@ -52,7 +52,7 @@ pub(crate) enum NodeKind {
 }
 
 /// A source predicate attached to a command node.
-pub(crate) struct CommandRequirement<S> {
+pub struct CommandRequirement<S> {
     predicate: Option<RequirementPredicate<S>>,
     kind: Option<CommandRequirementKind>,
 }
@@ -348,7 +348,7 @@ where
 }
 
 /// One node stored in the dispatcher's arena.
-pub(crate) struct CommandNode<S, R = BrigadierRuntime>
+pub struct CommandNode<S, R = BrigadierRuntime>
 where
     R: CommandRuntime<S>,
 {
@@ -376,12 +376,12 @@ where
     }
 
     /// Returns the node name.
-    pub(crate) fn name(&self) -> &str {
+    pub fn name(&self) -> &str {
         self.data.name()
     }
 
     /// Returns whether this node has a command callback.
-    pub(crate) const fn is_executable(&self) -> bool {
+    pub const fn is_executable(&self) -> bool {
         self.executor.is_some()
     }
 
@@ -393,7 +393,7 @@ where
     }
 
     /// Returns this node's redirect target.
-    pub(crate) fn redirect(&self) -> Option<NodeId> {
+    pub fn redirect(&self) -> Option<NodeId> {
         self.redirect
             .as_ref()
             .map(|redirect| match redirect.target {
@@ -405,14 +405,14 @@ where
     }
 
     /// Returns whether this node's redirect forks its command source.
-    pub(crate) fn is_forked_redirect(&self) -> bool {
+    pub fn is_forked_redirect(&self) -> bool {
         self.redirect
             .as_ref()
             .is_some_and(|redirect| redirect.forks)
     }
 
     /// Returns whether this node transforms sources while redirecting.
-    pub(crate) fn has_redirect_modifier(&self) -> bool {
+    pub fn has_redirect_modifier(&self) -> bool {
         self.redirect
             .as_ref()
             .is_some_and(|redirect| redirect.modifier.is_some())
@@ -432,7 +432,7 @@ where
     }
 
     /// Returns this node's argument parser when it is an argument node.
-    pub(crate) const fn argument_type(&self) -> Option<&R::Argument> {
+    pub const fn argument_type(&self) -> Option<&R::Argument> {
         match &self.data {
             CommandNodeData::Argument(_, argument_data) => Some(argument_data.argument_type()),
             CommandNodeData::Root | CommandNodeData::Literal(_) => None,
@@ -445,7 +445,7 @@ where
     }
 
     /// Returns whether this node is guarded by authorization.
-    pub(crate) const fn is_restricted(&self) -> bool {
+    pub const fn is_restricted(&self) -> bool {
         self.requirement.is_authorization() || self.execution_requirement.is_authorization()
     }
 
@@ -594,7 +594,7 @@ where
 /// A command registration failure.
 #[derive(Debug, Error)]
 #[error("{kind}")]
-pub(crate) struct RegistrationError {
+pub struct RegistrationError {
     kind: RegistrationErrorKind,
 }
 
@@ -611,30 +611,48 @@ impl RegistrationError {
 
 /// Identifies why command registration failed.
 #[derive(Clone, Debug, Error, PartialEq, Eq)]
-pub(crate) enum RegistrationErrorKind {
+pub enum RegistrationErrorKind {
     /// Only literals may be registered directly under the root.
     #[error("only literal command nodes can be registered at the root")]
     ArgumentRoot,
     /// The two nodes sharing a name have different categories.
     #[error("command node '{name}' is already registered as {existing:?}, not {incoming:?}")]
     NodeKindCollision {
+        /// Name shared by both nodes.
         name: Box<str>,
+        /// Category of the node already registered.
         existing: NodeKind,
+        /// Category of the node being registered.
         incoming: NodeKind,
     },
     /// Argument nodes sharing a name use different parsers.
     #[error("argument node '{name}' is already registered with a different parser")]
-    ArgumentTypeCollision { name: Box<str> },
+    ArgumentTypeCollision {
+        /// Name of the conflicting argument node.
+        name: Box<str>,
+    },
     /// Nodes sharing a name use predicates with different identities.
     #[error("command node '{name}' is already registered with a different requirement")]
-    RequirementCollision { name: Box<str> },
+    RequirementCollision {
+        /// Name of the conflicting node.
+        name: Box<str>,
+    },
     /// Nodes sharing a name have different redirects.
     #[error("command node '{name}' is already registered with a different redirect")]
-    RedirectCollision { name: Box<str> },
+    RedirectCollision {
+        /// Name of the conflicting node.
+        name: Box<str>,
+    },
     /// A redirected node also has children.
     #[error("redirected command node '{name}' cannot have children")]
-    RedirectWithChildren { name: Box<str> },
+    RedirectWithChildren {
+        /// Name of the redirected node.
+        name: Box<str>,
+    },
     /// A redirect points outside its dispatcher.
     #[error("redirect target {target:?} does not belong to this dispatcher")]
-    InvalidRedirectTarget { target: NodeId },
+    InvalidRedirectTarget {
+        /// Redirect target that is not part of this dispatcher.
+        target: NodeId,
+    },
 }

@@ -13,14 +13,16 @@ use crate::command::brigadier::{
 
 /// A position or rotation expressed in world-relative or source-local coordinates.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum Coordinates {
+pub enum Coordinates {
+    /// Absolute or `~` relative coordinates.
     World(WorldCoordinates),
+    /// `^` coordinates relative to the source's rotation.
     Local(LocalCoordinates),
 }
 
 impl Coordinates {
     /// Resolves this expression against the current command source.
-    pub(crate) fn position(self, source: &CommandSource) -> DVec3 {
+    pub fn position(self, source: &CommandSource) -> DVec3 {
         match self {
             Self::World(coordinates) => coordinates.position(source.position()),
             Self::Local(coordinates) => {
@@ -30,7 +32,7 @@ impl Coordinates {
     }
 
     /// Resolves this expression as a `(yaw, pitch)` rotation.
-    pub(crate) fn rotation(self, source: &CommandSource) -> (f32, f32) {
+    pub fn rotation(self, source: &CommandSource) -> (f32, f32) {
         match self {
             Self::World(coordinates) => coordinates.rotation(source.rotation()),
             Self::Local(_) => (0.0, 0.0),
@@ -38,12 +40,12 @@ impl Coordinates {
     }
 
     /// Resolves this expression to the containing block position.
-    pub(crate) fn block_pos(self, source: &CommandSource) -> BlockPos {
+    pub fn block_pos(self, source: &CommandSource) -> BlockPos {
         BlockPos::from(self.position(source))
     }
 
     /// Returns whether the X component used relative or local syntax.
-    pub(crate) const fn is_x_relative(self) -> bool {
+    pub const fn is_x_relative(self) -> bool {
         match self {
             Self::World(coordinates) => coordinates.x.is_relative(),
             Self::Local(_) => true,
@@ -51,7 +53,7 @@ impl Coordinates {
     }
 
     /// Returns whether the Y component used relative or local syntax.
-    pub(crate) const fn is_y_relative(self) -> bool {
+    pub const fn is_y_relative(self) -> bool {
         match self {
             Self::World(coordinates) => coordinates.y.is_relative(),
             Self::Local(_) => true,
@@ -59,7 +61,7 @@ impl Coordinates {
     }
 
     /// Returns whether the Z component used relative or local syntax.
-    pub(crate) const fn is_z_relative(self) -> bool {
+    pub const fn is_z_relative(self) -> bool {
         match self {
             Self::World(coordinates) => coordinates.z.is_relative(),
             Self::Local(_) => true,
@@ -94,7 +96,7 @@ impl WorldCoordinate {
 
 /// Three world-coordinate components retained until command execution.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct WorldCoordinates {
+pub struct WorldCoordinates {
     x: WorldCoordinate,
     y: WorldCoordinate,
     z: WorldCoordinate,
@@ -123,7 +125,7 @@ impl WorldCoordinates {
 
 /// Three source-local components retained until command execution.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct LocalCoordinates {
+pub struct LocalCoordinates {
     left: f64,
     up: f64,
     forwards: f64,

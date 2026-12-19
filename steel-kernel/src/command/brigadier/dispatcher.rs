@@ -19,7 +19,7 @@ use crate::command::brigadier::node::ArgumentData;
 static NEXT_DISPATCHER_ID: AtomicU64 = AtomicU64::new(1);
 
 /// Owns a stable arena of command nodes.
-pub(crate) struct CommandDispatcher<S, R = BrigadierRuntime>
+pub struct CommandDispatcher<S, R = BrigadierRuntime>
 where
     R: CommandRuntime<S>,
 {
@@ -32,7 +32,7 @@ where
     R: CommandRuntime<S>,
 {
     /// Creates an empty dispatcher containing only its root node.
-    pub(crate) fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             id: NEXT_DISPATCHER_ID.fetch_add(1, Ordering::Relaxed),
             nodes: vec![CommandNode::root()],
@@ -40,12 +40,12 @@ where
     }
 
     /// Returns the stable root node ID.
-    pub(crate) const fn root(&self) -> NodeId {
+    pub const fn root(&self) -> NodeId {
         NodeId::new(self.id, 0)
     }
 
     /// Registers and merges a literal command tree.
-    pub(crate) fn register(
+    pub fn register(
         &mut self,
         builder: CommandNodeBuilder<S, R>,
     ) -> Result<NodeId, RegistrationError> {
@@ -157,7 +157,7 @@ where
     }
 
     /// Returns a node if the ID belongs to this dispatcher.
-    pub(crate) fn node(&self, id: NodeId) -> Option<&CommandNode<S, R>> {
+    pub fn node(&self, id: NodeId) -> Option<&CommandNode<S, R>> {
         if id.dispatcher != self.id {
             return None;
         }
@@ -165,7 +165,7 @@ where
     }
 
     /// Returns a node's children in registration order.
-    pub(crate) fn children(&self, id: NodeId) -> Option<&[NodeId]> {
+    pub fn children(&self, id: NodeId) -> Option<&[NodeId]> {
         self.node(id).map(|node| node.children.as_slice())
     }
 

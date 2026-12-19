@@ -37,12 +37,13 @@ type CommandResultCallbackFn = dyn Fn(bool, i32) + Send + Sync;
 
 /// A callback invoked after a terminal command returns or fails.
 #[derive(Clone, Default)]
-pub(crate) struct CommandResultCallback {
+pub struct CommandResultCallback {
     callback: Option<Arc<CommandResultCallbackFn>>,
 }
 
 impl CommandResultCallback {
-    pub(crate) fn new(callback: impl Fn(bool, i32) + Send + Sync + 'static) -> Self {
+    /// Wraps `callback`, called with the command's success flag and result value.
+    pub fn new(callback: impl Fn(bool, i32) + Send + Sync + 'static) -> Self {
         Self {
             callback: Some(Arc::new(callback)),
         }
@@ -52,7 +53,8 @@ impl CommandResultCallback {
         Self { callback: None }
     }
 
-    pub(crate) fn chain(first: Self, second: Self) -> Self {
+    /// Combines two callbacks so both run, `first` before `second`.
+    pub fn chain(first: Self, second: Self) -> Self {
         match (first.callback, second.callback) {
             (None, None) => Self::empty(),
             (Some(callback), None) | (None, Some(callback)) => Self {
@@ -65,7 +67,8 @@ impl CommandResultCallback {
         }
     }
 
-    pub(crate) fn on_result(&self, success: bool, result: i32) {
+    /// Reports a command's success flag and result value.
+    pub fn on_result(&self, success: bool, result: i32) {
         if let Some(callback) = &self.callback {
             callback(success, result);
         }
@@ -73,71 +76,88 @@ impl CommandResultCallback {
 }
 
 /// Read-only source data exposed to command argument parsers and suggestion providers.
-pub(crate) trait CommandArgumentSource: Send + Sync {
+pub trait CommandArgumentSource: Send + Sync {
+    /// Returns the clock used when a time argument names none.
     fn default_world_clock(&self) -> Option<WorldClockRef> {
         None
     }
 
+    /// Returns whether a domain named `domain` exists.
     fn domain_exists(&self, _domain: &str) -> bool {
         false
     }
 
+    /// Returns the domain names to suggest.
     fn domain_names(&self) -> Vec<&str> {
         Vec::new()
     }
 
+    /// Returns the world names a command may target.
     fn command_world_names(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns the world names usable as permission contexts.
     fn permission_context_world_names(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns the command storage keys to suggest.
     fn command_storage_keys(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns every known permission rule, for completion.
     fn permission_rule_suggestions(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns every known permission metadata key, for completion.
     fn permission_metadata_suggestions(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns permission rules set on the profiles in `targets`, for completion.
     fn user_permission_rule_suggestions(&self, _targets: &GameProfileArgument) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns permission metadata set on the profiles in `targets`, for completion.
     fn user_permission_metadata_suggestions(&self, _targets: &GameProfileArgument) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns permission rules set on `group`, for completion.
     fn group_permission_rule_suggestions(&self, _group: &str) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns permission metadata set on `group`, for completion.
     fn group_permission_metadata_suggestions(&self, _group: &str) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns scoreboard tags of the entities matched by `targets`, for completion.
     fn entity_tag_suggestions(&self, _targets: &EntitySelector) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns every permission group name.
     fn permission_group_names(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns the default permission groups, for completion.
     fn default_permission_group_suggestions(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns the command-block permission groups, for completion.
     fn command_block_permission_group_suggestions(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns every permission collection id.
     fn permission_collection_namespaces(&self) -> Vec<Identifier> {
         Vec::new()
     }
@@ -191,66 +211,78 @@ pub(crate) trait CommandArgumentSource: Send + Sync {
         self.permission_metadata_suggestions()
     }
 
+    /// Returns names of known non-operator players, for completion.
     fn non_operator_profile_names(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns names of all known players, for completion.
     fn all_profile_names(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns names of operators, for completion.
     fn operator_profile_names(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns online player names to suggest in entity selectors.
     fn selector_player_names(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns team names to suggest in entity selectors.
     fn selector_team_names(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns scoreboard objective names, for completion.
     fn scoreboard_objective_names(&self) -> Vec<String> {
         Vec::new()
     }
 
+    /// Returns whether this source may use `@` entity selectors.
     fn allows_entity_selectors(&self) -> bool {
         false
     }
 
+    /// Returns whether this source may use selector options such as `[type=...]`.
     fn allows_advanced_entity_selectors(&self) -> bool {
         false
     }
 }
 
 /// Source behavior required by the Steel command scheduler.
-pub(crate) trait ExecutionCommandSource:
-    CommandArgumentSource + Sized + Send + Sync + 'static
-{
+pub trait ExecutionCommandSource: CommandArgumentSource + Sized + Send + Sync + 'static {
     /// Returns whether delayed work may still execute for this exact source.
     fn execution_is_current(&self) -> bool {
         true
     }
 
+    /// Returns a copy of this source that reports results to `callback`.
     fn with_callback(&self, callback: CommandResultCallback) -> Self;
 
+    /// Returns the result callback attached to this source.
     fn callback(&self) -> CommandResultCallback;
 
+    /// Reports a failed command; `forked` is true inside a forked `execute` branch.
     fn handle_error(&self, error: &CommandSyntaxError, forked: bool);
 }
 
 /// Permission lookup required while constructing and traversing Steel command trees.
-pub(crate) trait CommandPermissionSource: ExecutionCommandSource {
+pub trait CommandPermissionSource: ExecutionCommandSource {
+    /// Resolves one exact permission, or `None` when no rule applies.
     fn permission_state(&self, permission: &PermissionExpr) -> Option<PermissionState>;
 
     /// Resolves one permission pattern, including wildcard rules.
     fn permission_pattern_state(&self, key: &PermissionKey) -> Option<PermissionState>;
 
+    /// Returns whether `permission` resolves to allow.
     fn has_permission(&self, permission: &PermissionExpr) -> bool {
         self.permission_state(permission) == Some(PermissionState::Allow)
     }
 
+    /// Returns whether `key`, wildcard rules included, resolves to allow.
     fn has_permission_pattern(&self, key: &PermissionKey) -> bool {
         self.permission_pattern_state(key) == Some(PermissionState::Allow)
     }
@@ -346,7 +378,7 @@ impl CommandAuthorizationContext {
 
 /// Immutable Minecraft command execution source.
 #[derive(Clone)]
-pub(crate) struct CommandSource {
+pub struct CommandSource {
     sender: CommandSender,
     player: Option<Arc<Player>>,
     entity: Option<SharedEntity>,
@@ -419,23 +451,28 @@ impl CommandSource {
         }
     }
 
-    pub(crate) const fn sender(&self) -> &CommandSender {
+    /// Returns who issued the command.
+    pub const fn sender(&self) -> &CommandSender {
         &self.sender
     }
 
-    pub(crate) const fn player(&self) -> Option<&Arc<Player>> {
+    /// Returns the executing player, if the executor is an online player.
+    pub const fn player(&self) -> Option<&Arc<Player>> {
         self.player.as_ref()
     }
 
-    pub(crate) const fn entity(&self) -> Option<&SharedEntity> {
+    /// Returns the executing entity, if any.
+    pub const fn entity(&self) -> Option<&SharedEntity> {
         self.entity.as_ref()
     }
 
-    pub(crate) const fn world(&self) -> &Arc<World> {
+    /// Returns the world the command runs in.
+    pub const fn world(&self) -> &Arc<World> {
         &self.world
     }
 
-    pub(crate) const fn server(&self) -> &Arc<Server> {
+    /// Returns the server.
+    pub const fn server(&self) -> &Arc<Server> {
         &self.server
     }
 
@@ -443,11 +480,12 @@ impl CommandSource {
     ///
     /// Player-originated command chains remain confined to their initial
     /// domain. Console and Rcon sources are unrestricted.
-    pub(crate) fn allows_execution_domain(&self, domain: &str) -> bool {
+    pub fn allows_execution_domain(&self, domain: &str) -> bool {
         self.authorization.allows_execution_domain(domain)
     }
 
-    pub(crate) const fn position(&self) -> DVec3 {
+    /// Returns the execution position.
+    pub const fn position(&self) -> DVec3 {
         self.position
     }
 
@@ -455,11 +493,13 @@ impl CommandSource {
         self.rotation
     }
 
-    pub(crate) const fn anchor(&self) -> EntityAnchor {
+    /// Returns the anchor (`eyes` or `feet`) used for relative coordinates.
+    pub const fn anchor(&self) -> EntityAnchor {
         self.anchor
     }
 
-    pub(crate) fn with_entity(&self, entity: SharedEntity) -> Self {
+    /// Returns a copy of this source executing as `entity`.
+    pub fn with_entity(&self, entity: SharedEntity) -> Self {
         let mut source = self.clone();
         source.player = entity.cast::<Player>().and_then(|entity_player| {
             self.server
@@ -473,7 +513,10 @@ impl CommandSource {
         source
     }
 
-    pub(crate) fn with_world(&self, world: Arc<World>) -> Result<Self, CommandSyntaxError> {
+    /// Returns a copy of this source running in `world`.
+    ///
+    /// Fails when the sender may not execute across domains.
+    pub fn with_world(&self, world: Arc<World>) -> Result<Self, CommandSyntaxError> {
         if !self.allows_execution_domain(world.domain()) {
             return Err(CommandSyntaxError::dynamic(
                 "Players cannot execute commands across Steel domains",
@@ -490,25 +533,29 @@ impl CommandSource {
         Ok(source)
     }
 
-    pub(crate) fn with_position(&self, position: DVec3) -> Self {
+    /// Returns a copy of this source at `position`.
+    pub fn with_position(&self, position: DVec3) -> Self {
         let mut source = self.clone();
         source.position = position;
         source
     }
 
-    pub(crate) fn with_rotation(&self, rotation: (f32, f32)) -> Self {
+    /// Returns a copy of this source with `rotation` as (yaw, pitch).
+    pub fn with_rotation(&self, rotation: (f32, f32)) -> Self {
         let mut source = self.clone();
         source.rotation = normalize_rotation(rotation);
         source
     }
 
-    pub(crate) fn with_anchor(&self, anchor: EntityAnchor) -> Self {
+    /// Returns a copy of this source using `anchor`.
+    pub fn with_anchor(&self, anchor: EntityAnchor) -> Self {
         let mut source = self.clone();
         source.anchor = anchor;
         source
     }
 
-    pub(crate) fn facing_position(&self, target: DVec3) -> Self {
+    /// Returns a copy of this source rotated to face `target`.
+    pub fn facing_position(&self, target: DVec3) -> Self {
         let delta = target - self.anchor_position();
         let horizontal = delta.x.hypot(delta.z);
         let pitch = (-trig::atan2(delta.y, horizontal) * RAD_TO_DEG_F64) as f32;
@@ -552,6 +599,7 @@ impl CommandSource {
         self
     }
 
+    /// Returns the signing metadata of the command, if it was signed.
     #[must_use]
     pub fn signing_context(&self) -> Option<&CommandSigningContext> {
         self.signing_context.as_deref()
@@ -562,13 +610,14 @@ impl CommandSource {
     /// Unlike [`Self::send_success`], this ignores the `sendCommandFeedback`
     /// game rule and never broadcasts to admins - it's for output the sender
     /// explicitly asked for (e.g. `/version`), not command-result feedback.
-    pub(crate) fn send_system_message(&self, message: &TextComponent) {
+    pub fn send_system_message(&self, message: &TextComponent) {
         if !self.silent {
             self.sender.send_message(message);
         }
     }
 
-    pub(crate) fn send_success(&self, message: &TextComponent, broadcast_to_admins: bool) {
+    /// Sends a success message unless silent, optionally echoing it to admins.
+    pub fn send_success(&self, message: &TextComponent, broadcast_to_admins: bool) {
         if self.silent {
             return;
         }
@@ -582,7 +631,8 @@ impl CommandSource {
         }
     }
 
-    pub(crate) fn send_failure(&self, message: TextComponent) {
+    /// Sends a red failure message unless silent.
+    pub fn send_failure(&self, message: TextComponent) {
         if !self.silent {
             self.sender.send_message(&message.color(Color::Red));
         }
@@ -627,6 +677,7 @@ impl CommandSource {
         }
     }
 
+    /// Binds the chat type `registry_id` to this source's display name.
     pub fn bind_chat_type(&self, registry_id: i32) -> ChatTypeBound {
         let sender_name = self.entity().map_or_else(
             || TextComponent::plain(self.sender.to_string()),

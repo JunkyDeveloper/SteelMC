@@ -61,17 +61,20 @@ impl World {
             .unwrap_or_else(|| self.default_light_value(layer))
     }
 
-    pub(crate) fn is_entity_ticking_chunk_loaded(&self, pos: BlockPos) -> bool {
+    /// Returns whether the chunk containing `pos` is loaded at entity-ticking level.
+    pub fn is_entity_ticking_chunk_loaded(&self, pos: BlockPos) -> bool {
         self.chunk_map
             .is_entity_ticking_full_chunk_loaded(Self::chunk_pos_for_block(pos))
     }
 
-    pub(crate) fn is_block_ticking_chunk_loaded(&self, pos: BlockPos) -> bool {
+    /// Returns whether the chunk containing `pos` is loaded at block-ticking level.
+    pub fn is_block_ticking_chunk_loaded(&self, pos: BlockPos) -> bool {
         self.chunk_map
             .is_block_ticking_full_chunk_loaded(Self::chunk_pos_for_block(pos))
     }
 
-    pub(crate) fn is_full_chunk_loaded_at(&self, pos: BlockPos) -> bool {
+    /// Returns whether the chunk containing `pos` is loaded as a full chunk.
+    pub fn is_full_chunk_loaded_at(&self, pos: BlockPos) -> bool {
         self.chunk_map
             .with_full_chunk(Self::chunk_pos_for_block(pos), |_| ())
             .is_some()
@@ -407,11 +410,7 @@ impl World {
     /// `/fill`, `/setblock`, and `/clone` suppress ordinary neighbor updates
     /// while mutating their regions, then replay this operation in a stable
     /// second pass.
-    pub(crate) fn update_neighbors_on_block_set(
-        self: &Arc<Self>,
-        pos: BlockPos,
-        old_state: BlockStateId,
-    ) {
+    pub fn update_neighbors_on_block_set(self: &Arc<Self>, pos: BlockPos, old_state: BlockStateId) {
         let state = self.get_block_state(pos);
         let block = state.get_block();
         if old_state.get_block() != block {
@@ -724,7 +723,7 @@ impl World {
     ///
     /// Mirrors vanilla `Level.sendBlockUpdated` for callers that changed only
     /// block-entity data.
-    pub(crate) fn send_block_updated(&self, pos: BlockPos) {
+    pub fn send_block_updated(&self, pos: BlockPos) {
         self.chunk_map.block_changed(pos);
     }
 

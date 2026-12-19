@@ -14,7 +14,7 @@ pub(crate) enum ContextChainStage {
 }
 
 /// A flattened sequence of redirect contexts followed by one executable context.
-pub(crate) struct ContextChain<S, R = BrigadierRuntime>
+pub struct ContextChain<S, R = BrigadierRuntime>
 where
     R: CommandRuntime<S>,
 {
@@ -60,12 +60,12 @@ where
     }
 
     /// Returns the parsed context at the current stage.
-    pub(crate) fn top_context(&self) -> &CommandContext<S, R> {
+    pub fn top_context(&self) -> &CommandContext<S, R> {
         &self.contexts[self.position]
     }
 
     /// Advances to the next redirect or executable stage.
-    pub(crate) fn next_stage(&self) -> Option<Self> {
+    pub fn next_stage(&self) -> Option<Self> {
         let position = self.position + 1;
         (position < self.contexts.len()).then(|| Self {
             contexts: Arc::clone(&self.contexts),

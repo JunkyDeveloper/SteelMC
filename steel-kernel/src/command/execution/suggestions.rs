@@ -61,7 +61,7 @@ pub(in crate::command::execution) fn suggest_resources<'a>(
 
 /// Suggests every value whose name matches the remaining input, keeping the
 /// values' own casing.
-pub(crate) fn suggest_list<T: AsRef<str>>(
+pub fn suggest_list<T: AsRef<str>>(
     builder: &mut SuggestionsBuilder<'_>,
     values: impl IntoIterator<Item = T>,
 ) {
@@ -75,11 +75,12 @@ pub(crate) fn suggest_list<T: AsRef<str>>(
 }
 
 /// An implementation of [`SuggestionProvider`] that suggests a constant array of suggestions.
-pub(crate) struct FixedSuggestionProvider {
+pub struct FixedSuggestionProvider {
     suggestions: &'static [&'static str],
 }
 
 impl FixedSuggestionProvider {
+    /// Creates a provider that suggests `suggestions`.
     pub const fn new(suggestions: &'static [&'static str]) -> Self {
         Self { suggestions }
     }

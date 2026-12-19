@@ -20,7 +20,7 @@ mod operation;
 mod output;
 mod params;
 mod predicates;
-pub(crate) mod random_sequences;
+pub mod random_sequences;
 mod random_stream;
 mod table;
 mod table_registry;

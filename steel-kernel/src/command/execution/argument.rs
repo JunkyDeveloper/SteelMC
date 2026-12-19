@@ -66,7 +66,7 @@ use crate::entity::{ENTITIES, EntityAnchor};
 
 /// Axes selected by vanilla's coordinate swizzle argument.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) struct CoordinateAxes(u8);
+pub struct CoordinateAxes(u8);
 
 impl CoordinateAxes {
     const X: u8 = 1;
@@ -85,7 +85,7 @@ impl CoordinateAxes {
         self.0 & Self::Z != 0
     }
 
-    pub(crate) const fn align(self, mut position: DVec3) -> DVec3 {
+    pub const fn align(self, mut position: DVec3) -> DVec3 {
         if self.x() {
             position.x = position.x.floor();
         }
@@ -100,7 +100,7 @@ impl CoordinateAxes {
 }
 
 /// Typed parser contract erased by [`SteelArgumentType`].
-pub(crate) trait SteelArgumentParser:
+pub trait SteelArgumentParser:
     DowncastType + fmt::Debug + PartialEq + Send + Sync + 'static
 {
     /// Concrete value produced by this parser.
@@ -124,6 +124,7 @@ pub(crate) trait SteelArgumentParser:
     /// Returns the vanilla command-tree parser representation.
     fn protocol_argument(&self) -> (ProtocolArgumentType, Option<ProtocolSuggestionType>);
 
+    /// Returns whether this argument carries a signed chat message.
     fn is_signed(&self) -> bool {
         false
     }
@@ -185,7 +186,7 @@ where
 
 /// An extensible, keyed parser stored by Steel's command runtime.
 #[derive(Clone)]
-pub(crate) struct SteelArgumentType(Arc<dyn ErasedSteelArgumentParser>);
+pub struct SteelArgumentType(Arc<dyn ErasedSteelArgumentParser>);
 
 impl SteelArgumentType {
     /// Erases a concrete parser while retaining its deterministic type key.
@@ -193,271 +194,331 @@ impl SteelArgumentType {
         Self(Arc::new(parser))
     }
 
-    pub(crate) fn time(minimum: i32) -> Self {
+    /// Vanilla `time` argument: a tick count with optional `d`/`s`/`t` unit, at least `minimum`.
+    pub fn time(minimum: i32) -> Self {
         Self::new(TimeParser { minimum })
     }
 
-    pub(crate) fn duration() -> Self {
+    /// Wall-clock duration argument (amount plus unit), resolved to an expiry time.
+    pub fn duration() -> Self {
         Self::new(DurationParser)
     }
 
-    pub(crate) fn swing_animation() -> Self {
+    /// Hand swing animation argument.
+    pub fn swing_animation() -> Self {
         Self::new(SwingAnimationParser)
     }
 
-    pub(crate) fn block_pos() -> Self {
+    /// Vanilla `block_pos` argument: absolute, relative or local block coordinates.
+    pub fn block_pos() -> Self {
         Self::new(BlockPosParser)
     }
 
-    pub(crate) fn vec3(center_integers: bool) -> Self {
+    /// Vanilla `vec3` argument; `center_integers` centers whole-number coordinates on the block.
+    pub fn vec3(center_integers: bool) -> Self {
         Self::new(Vec3Parser { center_integers })
     }
 
-    pub(crate) fn vec2(center_integers: bool) -> Self {
+    /// Vanilla `vec2` argument; `center_integers` centers whole-number coordinates on the block.
+    pub fn vec2(center_integers: bool) -> Self {
         Self::new(Vec2Parser { center_integers })
     }
 
-    pub(crate) fn rotation() -> Self {
+    /// Vanilla `rotation` argument: yaw and pitch.
+    pub fn rotation() -> Self {
         Self::new(RotationParser)
     }
 
-    pub(crate) fn swizzle() -> Self {
+    /// Vanilla `swizzle` argument: a set of axes such as `xz`.
+    pub fn swizzle() -> Self {
         Self::new(SwizzleParser)
     }
 
-    pub(crate) fn heightmap() -> Self {
+    /// Vanilla `heightmap` argument.
+    pub fn heightmap() -> Self {
         Self::new(HeightmapParser)
     }
 
-    pub(crate) fn entity_anchor() -> Self {
+    /// Vanilla `entity_anchor` argument: `eyes` or `feet`.
+    pub fn entity_anchor() -> Self {
         Self::new(EntityAnchorParser)
     }
 
-    pub(crate) fn entity_tag() -> Self {
+    /// Entity scoreboard tag argument.
+    pub fn entity_tag() -> Self {
         Self::new(EntityTagParser)
     }
 
-    pub(crate) fn entity() -> Self {
+    /// Vanilla `entity` argument selecting exactly one entity.
+    pub fn entity() -> Self {
         Self::new(EntityParser {
             single: true,
             players_only: false,
         })
     }
 
-    pub(crate) fn entities() -> Self {
+    /// Vanilla `entity` argument selecting any number of entities.
+    pub fn entities() -> Self {
         Self::new(EntityParser {
             single: false,
             players_only: false,
         })
     }
 
-    pub(crate) fn player() -> Self {
+    /// Vanilla `entity` argument selecting exactly one player.
+    pub fn player() -> Self {
         Self::new(EntityParser {
             single: true,
             players_only: true,
         })
     }
 
-    pub(crate) fn players() -> Self {
+    /// Vanilla `entity` argument selecting any number of players.
+    pub fn players() -> Self {
         Self::new(EntityParser {
             single: false,
             players_only: true,
         })
     }
 
-    pub(crate) fn score_holder() -> Self {
+    /// Vanilla `score_holder` argument selecting one holder.
+    pub fn score_holder() -> Self {
         Self::new(ScoreHolderParser { multiple: false })
     }
 
-    pub(crate) fn non_operator_profile() -> Self {
+    /// Game profile argument suggesting only non-operator players.
+    pub fn non_operator_profile() -> Self {
         Self::new(GameProfileParser::new(
             GameProfileSuggestionMode::NonOperators,
         ))
     }
 
-    pub(crate) fn game_profile() -> Self {
+    /// Vanilla `game_profile` argument suggesting all known players.
+    pub fn game_profile() -> Self {
         Self::new(GameProfileParser::new(GameProfileSuggestionMode::All))
     }
 
-    pub(crate) fn operator_profile() -> Self {
+    /// Game profile argument suggesting only operators.
+    pub fn operator_profile() -> Self {
         Self::new(GameProfileParser::new(GameProfileSuggestionMode::Operators))
     }
 
-    pub(crate) fn permission_rule() -> Self {
+    /// Permission rule expression, suggesting every registered permission.
+    pub fn permission_rule() -> Self {
         Self::new(PermissionRuleParser::all())
     }
 
-    pub(crate) fn user_permission_rule() -> Self {
+    /// Permission rule expression, suggesting rules owned by the selected user.
+    pub fn user_permission_rule() -> Self {
         Self::new(PermissionRuleParser::user_owned())
     }
 
-    pub(crate) fn add_group_rule() -> Self {
+    /// Group rule (expression or `#collection`) to add, suggesting rules the group lacks.
+    pub fn add_group_rule() -> Self {
         Self::new(PermissionGroupRuleParser::for_add())
     }
 
-    pub(crate) fn remove_group_rule() -> Self {
+    /// Group rule (expression or `#collection`) to remove, suggesting rules the group has.
+    pub fn remove_group_rule() -> Self {
         Self::new(PermissionGroupRuleParser::for_remove())
     }
 
-    pub(crate) fn permission_metadata() -> Self {
+    /// Permission metadata expression, suggesting every registered metadata key.
+    pub fn permission_metadata() -> Self {
         Self::new(PermissionMetadataParser::all())
     }
 
-    pub(crate) fn user_permission_metadata() -> Self {
+    /// Permission metadata expression, suggesting metadata owned by the selected user.
+    pub fn user_permission_metadata() -> Self {
         Self::new(PermissionMetadataParser::user_owned())
     }
 
-    pub(crate) fn group_permission_metadata() -> Self {
+    /// Permission metadata expression, suggesting metadata owned by the selected group.
+    pub fn group_permission_metadata() -> Self {
         Self::new(PermissionMetadataParser::group_owned())
     }
 
-    pub(crate) fn permission_group(require_existing: bool) -> Self {
+    /// Permission group name; `require_existing` rejects unknown groups.
+    pub fn permission_group(require_existing: bool) -> Self {
         Self::new(PermissionGroupParser::new(require_existing))
     }
 
-    pub(crate) fn default_group_add() -> Self {
+    /// Existing group to add to the default groups, suggesting groups not yet default.
+    pub fn default_group_add() -> Self {
         Self::new(PermissionGroupParser::for_default_add())
     }
 
-    pub(crate) fn default_group_remove() -> Self {
+    /// Existing group to remove from the default groups, suggesting current default groups.
+    pub fn default_group_remove() -> Self {
         Self::new(PermissionGroupParser::for_default_remove())
     }
 
-    pub(crate) fn command_block_group_add() -> Self {
+    /// Existing group to add to the command-block groups, suggesting groups not yet assigned.
+    pub fn command_block_group_add() -> Self {
         Self::new(PermissionGroupParser::for_command_block_add())
     }
 
-    pub(crate) fn command_block_group_remove() -> Self {
+    /// Existing group to remove from the command-block groups, suggesting current ones.
+    pub fn command_block_group_remove() -> Self {
         Self::new(PermissionGroupParser::for_command_block_remove())
     }
 
-    pub(crate) fn op_group_set() -> Self {
+    /// Existing group to use as the operator group.
+    pub fn op_group_set() -> Self {
         Self::new(PermissionGroupParser::for_op())
     }
 
-    pub(crate) fn permission_collection() -> Self {
+    /// Permission collection name.
+    pub fn permission_collection() -> Self {
         Self::new(PermissionCollectionParser)
     }
 
-    pub(crate) fn add_permission_collection_member() -> Self {
+    /// Permission or `#collection` to add to a collection, suggesting non-members.
+    pub fn add_permission_collection_member() -> Self {
         Self::new(PermissionCollectionMemberParser::for_add())
     }
 
-    pub(crate) fn remove_permission_collection_member() -> Self {
+    /// Permission or `#collection` to remove from a collection, suggesting members.
+    pub fn remove_permission_collection_member() -> Self {
         Self::new(PermissionCollectionMemberParser::for_remove())
     }
 
-    pub(crate) fn score_holders() -> Self {
+    /// Vanilla `score_holder` argument selecting any number of holders.
+    pub fn score_holders() -> Self {
         Self::new(ScoreHolderParser { multiple: true })
     }
 
-    pub(crate) fn objective() -> Self {
+    /// Vanilla `objective` argument.
+    pub fn objective() -> Self {
         Self::new(ObjectiveParser)
     }
 
-    pub(crate) fn int_range() -> Self {
+    /// Vanilla `int_range` argument such as `1..5`.
+    pub fn int_range() -> Self {
         Self::new(IntRangeParser)
     }
 
-    pub(crate) fn biome_or_tag() -> Self {
+    /// Biome key or `#tag` argument.
+    pub fn biome_or_tag() -> Self {
         Self::new(BiomeOrTagParser)
     }
 
-    pub(crate) fn poi_or_tag() -> Self {
+    /// Point-of-interest type key or `#tag` argument.
+    pub fn poi_or_tag() -> Self {
         Self::new(PoiOrTagParser)
     }
 
-    pub(crate) fn structure_or_tag_key() -> Self {
+    /// Structure key or `#tag` argument.
+    pub fn structure_or_tag_key() -> Self {
         Self::new(StructureOrTagKeyParser)
     }
 
-    pub(crate) fn block_predicate() -> Self {
+    /// Vanilla `block_predicate` argument.
+    pub fn block_predicate() -> Self {
         Self::new(BlockPredicateParser)
     }
 
-    pub(crate) fn block_state() -> Self {
+    /// Vanilla `block_state` argument.
+    pub fn block_state() -> Self {
         Self::new(BlockStateParser)
     }
 
-    pub(crate) fn game_mode() -> Self {
+    /// Vanilla `gamemode` argument.
+    pub fn game_mode() -> Self {
         Self::new(GameModeParser)
     }
 
-    pub(crate) fn domain() -> Self {
+    /// Steel domain name argument.
+    pub fn domain() -> Self {
         Self::new(DomainParser)
     }
 
-    pub(crate) fn world() -> Self {
+    /// World (dimension) argument.
+    pub fn world() -> Self {
         Self::new(WorldParser)
     }
 
-    pub(crate) fn summonable_entity() -> Self {
+    /// Entity type argument limited to summonable types.
+    pub fn summonable_entity() -> Self {
         Self::new(SummonableEntityParser)
     }
 
-    pub(crate) fn enchantment() -> Self {
+    /// Enchantment key argument.
+    pub fn enchantment() -> Self {
         Self::new(EnchantmentParser)
     }
 
-    pub(crate) fn damage_type() -> Self {
+    /// Damage type key argument.
+    pub fn damage_type() -> Self {
         Self::new(DamageTypeParser)
     }
-    pub(crate) fn mob_effect() -> Self {
+    /// Mob effect key argument.
+    pub fn mob_effect() -> Self {
         Self::new(MobEffectParser)
     }
 
-    pub(crate) fn item_stack() -> Self {
+    /// Vanilla `item_stack` argument with components.
+    pub fn item_stack() -> Self {
         Self::new(ItemStackParser)
     }
 
-    pub(crate) fn item_predicate() -> Self {
+    /// Vanilla `item_predicate` argument.
+    pub fn item_predicate() -> Self {
         Self::new(ItemPredicateParser)
     }
 
-    pub(crate) fn component() -> Self {
+    /// Vanilla `component` argument: a text component in SNBT.
+    pub fn component() -> Self {
         Self::new(ComponentParser)
     }
 
-    pub(crate) fn compound_tag() -> Self {
+    /// Vanilla `nbt_compound_tag` argument.
+    pub fn compound_tag() -> Self {
         Self::new(CompoundTagParser)
     }
 
-    pub(crate) fn nbt_path() -> Self {
+    /// Vanilla `nbt_path` argument.
+    pub fn nbt_path() -> Self {
         Self::new(NbtPathParser)
     }
 
-    pub(crate) fn storage_key() -> Self {
+    /// Command storage key argument.
+    pub fn storage_key() -> Self {
         Self::new(StorageKeyParser)
     }
 
-    pub(crate) fn sound() -> Self {
+    /// Sound event key argument.
+    pub fn sound() -> Self {
         Self::new(SoundParser)
     }
 
-    pub(crate) fn advancement() -> Self {
+    /// Advancement key argument.
+    pub fn advancement() -> Self {
         Self::new(AdvancementParser)
     }
 
-    pub(crate) fn world_clock() -> Self {
+    /// World clock key argument.
+    pub fn world_clock() -> Self {
         Self::new(WorldClockParser)
     }
 
     /// Creates a greedy `minecraft:message` argument parser
-    pub(crate) fn message() -> Self {
+    pub fn message() -> Self {
         Self::new(MessageParser)
     }
 
-    pub(crate) fn timeline(clock_argument: Option<&'static str>) -> Self {
+    /// Timeline key argument; `clock_argument` names a sibling clock argument that filters suggestions.
+    pub fn timeline(clock_argument: Option<&'static str>) -> Self {
         Self::new(TimelineParser { clock_argument })
     }
 
-    pub(crate) fn time_marker(clock_argument: Option<&'static str>) -> Self {
+    /// Time marker argument; `clock_argument` names a sibling clock argument that filters suggestions.
+    pub fn time_marker(clock_argument: Option<&'static str>) -> Self {
         Self::new(TimeMarkerParser { clock_argument })
     }
 
-    pub(crate) fn protocol_argument(
-        &self,
-    ) -> (ProtocolArgumentType, Option<ProtocolSuggestionType>) {
+    /// Returns the vanilla command-tree parser representation.
+    pub fn protocol_argument(&self) -> (ProtocolArgumentType, Option<ProtocolSuggestionType>) {
         self.0.protocol_argument_erased()
     }
 
@@ -495,7 +556,7 @@ impl<T> ErasedSteelArgumentValue for T where T: DowncastType + fmt::Debug + Send
 
 /// A keyed parsed value retained by Steel's command runtime.
 #[derive(Clone)]
-pub(crate) struct SteelArgumentValue(Arc<dyn ErasedSteelArgumentValue>);
+pub struct SteelArgumentValue(Arc<dyn ErasedSteelArgumentValue>);
 
 impl SteelArgumentValue {
     pub(crate) fn new(value: impl DowncastType + fmt::Debug + Send + Sync) -> Self {
@@ -530,9 +591,11 @@ impl ContainsPrimitiveArgumentValue for SteelArgumentValue {
 }
 
 /// Suggestion context exposed to erased Steel argument parsers.
-pub(crate) trait SteelArgumentSuggestionContext {
+pub trait SteelArgumentSuggestionContext {
+    /// Returns the source the suggestions are computed for.
     fn source(&self) -> &dyn CommandArgumentSource;
 
+    /// Returns the already-parsed argument named `name`.
     fn argument(&self, name: &str) -> Result<&SteelArgumentValue, CommandSyntaxError>;
 }
 

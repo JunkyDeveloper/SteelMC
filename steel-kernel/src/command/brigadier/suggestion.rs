@@ -9,19 +9,23 @@ use super::{ArgumentSuggestionContext, CommandArgumentParser, StringRange};
 
 /// A suggestion range could not be mapped to valid UTF-8 boundaries.
 #[derive(Clone, Debug, Error, PartialEq, Eq)]
-pub(crate) enum SuggestionError {
+pub enum SuggestionError {
     /// The UTF-16 range is out of bounds or splits a supplementary character.
     #[error(
         "suggestion range {range:?} is invalid for input containing {input_length} UTF-16 code units"
     )]
     InvalidRange {
+        /// Rejected UTF-16 range.
         range: StringRange,
+        /// Input length in UTF-16 code units.
         input_length: usize,
     },
     /// An expansion range does not contain the original suggestion range.
     #[error("suggestion range {outer:?} does not encompass {inner:?}")]
     NonEncompassingRange {
+        /// Expansion range that should contain `inner`.
         outer: StringRange,
+        /// Original suggestion range.
         inner: StringRange,
     },
 }
@@ -148,7 +152,7 @@ impl Suggestion {
 
 /// A sorted set of command completions sharing one replacement range.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct Suggestions {
+pub struct Suggestions {
     range: StringRange,
     suggestions: Vec<Suggestion>,
 }
@@ -267,7 +271,7 @@ impl<'input> SuggestionsBuilder<'input> {
     }
 
     /// Returns the suffix being replaced.
-    pub(crate) fn remaining(&self) -> &'input str {
+    pub fn remaining(&self) -> &'input str {
         &self.input[self.byte_start..]
     }
 
@@ -277,7 +281,7 @@ impl<'input> SuggestionsBuilder<'input> {
     }
 
     /// Adds a textual suggestion unless it is already the exact suffix.
-    pub(crate) fn suggest(&mut self, text: impl Into<Box<str>>) -> &mut Self {
+    pub fn suggest(&mut self, text: impl Into<Box<str>>) -> &mut Self {
         let text = text.into();
         if text.as_ref() != self.remaining() {
             self.suggestions.push(Suggestion::new(self.range(), text));
@@ -325,7 +329,7 @@ impl<'input> SuggestionsBuilder<'input> {
 ///
 /// Functions that have the same function signature as that of
 /// [`SuggestionProvider::list_suggestions`] also implement this trait.
-pub(crate) trait SuggestionProvider<S, A: CommandArgumentParser<S>>: Send + Sync {
+pub trait SuggestionProvider<S, A: CommandArgumentParser<S>>: Send + Sync {
     /// Adds suggestions, according to this provider, to the given builder.
     fn list_suggestions(
         &self,

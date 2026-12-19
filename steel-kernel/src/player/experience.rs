@@ -274,7 +274,7 @@ impl Player {
     }
 
     /// Gives raw experience points to this player.
-    pub(crate) fn give_experience_points(&self, points: i32) {
+    pub fn give_experience_points(&self, points: i32) {
         if points == 0 {
             return;
         }
@@ -291,7 +291,7 @@ impl Player {
     }
 
     /// Gives experience levels to this player.
-    pub(crate) fn give_experience_levels(&self, levels: i32) {
+    pub fn give_experience_levels(&self, levels: i32) {
         let level_up_sound = {
             let mut experience = self.experience.lock();
             experience.add_levels(levels);

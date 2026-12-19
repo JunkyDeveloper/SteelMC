@@ -81,7 +81,7 @@ where
 }
 
 /// Parsed state available while an argument provides completions.
-pub(crate) struct ArgumentSuggestionContext<'context, S, V> {
+pub struct ArgumentSuggestionContext<'context, S, V> {
     source: &'context S,
     arguments: &'context ParsedArguments<V>,
 }
@@ -92,7 +92,7 @@ impl<'context, S, V> ArgumentSuggestionContext<'context, S, V> {
     }
 
     /// Returns the source requesting suggestions.
-    pub(crate) const fn source(&self) -> &S {
+    pub const fn source(&self) -> &S {
         self.source
     }
 
@@ -122,7 +122,7 @@ impl ParsedCommandNode {
 }
 
 /// The successful portion of one command parse branch.
-pub(crate) struct ParsedCommandContext<S, R = BrigadierRuntime>
+pub struct ParsedCommandContext<S, R = BrigadierRuntime>
 where
     R: CommandRuntime<S>,
 {
@@ -345,7 +345,7 @@ where
 }
 
 /// Immutable parsed input supplied to commands and redirect modifiers.
-pub(crate) struct CommandContext<S, R = BrigadierRuntime>
+pub struct CommandContext<S, R = BrigadierRuntime>
 where
     R: CommandRuntime<S>,
 {
@@ -366,7 +366,7 @@ where
     R: CommandRuntime<S>,
 {
     /// Returns the source used for this execution stage.
-    pub(crate) fn source(&self) -> &S {
+    pub fn source(&self) -> &S {
         &self.source
     }
 
@@ -454,32 +454,32 @@ where
     R::ArgumentValue: ContainsPrimitiveArgumentValue,
 {
     /// Returns a parsed boolean argument.
-    pub(crate) fn boolean(&self, name: &str) -> Result<bool, CommandSyntaxError> {
+    pub fn boolean(&self, name: &str) -> Result<bool, CommandSyntaxError> {
         self.arguments.boolean(name)
     }
 
     /// Returns a parsed integer argument.
-    pub(crate) fn integer(&self, name: &str) -> Result<i32, CommandSyntaxError> {
+    pub fn integer(&self, name: &str) -> Result<i32, CommandSyntaxError> {
         self.arguments.integer(name)
     }
 
     /// Returns a parsed long argument.
-    pub(crate) fn long(&self, name: &str) -> Result<i64, CommandSyntaxError> {
+    pub fn long(&self, name: &str) -> Result<i64, CommandSyntaxError> {
         self.arguments.long(name)
     }
 
     /// Returns a parsed float argument.
-    pub(crate) fn float(&self, name: &str) -> Result<f32, CommandSyntaxError> {
+    pub fn float(&self, name: &str) -> Result<f32, CommandSyntaxError> {
         self.arguments.float(name)
     }
 
     /// Returns a parsed double argument.
-    pub(crate) fn double(&self, name: &str) -> Result<f64, CommandSyntaxError> {
+    pub fn double(&self, name: &str) -> Result<f64, CommandSyntaxError> {
         self.arguments.double(name)
     }
 
     /// Returns a parsed string argument.
-    pub(crate) fn string(&self, name: &str) -> Result<&str, CommandSyntaxError> {
+    pub fn string(&self, name: &str) -> Result<&str, CommandSyntaxError> {
         self.arguments.string(name)
     }
 }
@@ -495,7 +495,7 @@ where
 
 /// One failed candidate node from a command parse.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct ParseError {
+pub struct ParseError {
     node: NodeId,
     error: CommandSyntaxError,
 }
@@ -521,7 +521,7 @@ impl ParseError {
 }
 
 /// The best branch produced by parsing a command input.
-pub(crate) struct ParseResults<'input, S, R = BrigadierRuntime>
+pub struct ParseResults<'input, S, R = BrigadierRuntime>
 where
     R: CommandRuntime<S>,
 {

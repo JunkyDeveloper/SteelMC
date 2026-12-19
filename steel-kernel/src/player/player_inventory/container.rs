@@ -29,7 +29,7 @@ const fn slot_to_equipment(slot: usize) -> Option<EquipmentSlot> {
 /// Panics if `index` is not an equipment index. Menu sections restrict
 /// themselves to [`PlayerInventory::ARMOR_TOP_DOWN`] and
 /// [`PlayerInventory::SLOT_OFFHAND`], so this is unreachable from them.
-pub(crate) const fn armor_equipment(index: usize) -> EquipmentSlot {
+pub const fn armor_equipment(index: usize) -> EquipmentSlot {
     slot_to_equipment(index).expect("armor sections only cover armor indices")
 }
 

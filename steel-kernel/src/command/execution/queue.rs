@@ -17,7 +17,7 @@ const MAX_COMMAND_QUEUE_DEPTH: usize = 10_000_000;
 
 /// Flags accumulated while traversing a command context chain.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) struct ChainModifiers(u8);
+pub struct ChainModifiers(u8);
 
 impl ChainModifiers {
     const FORKED: u8 = 1;
@@ -27,7 +27,8 @@ impl ChainModifiers {
         self.0 & Self::FORKED != 0
     }
 
-    pub(crate) const fn is_return(self) -> bool {
+    /// Returns whether the chain runs inside `return run`.
+    pub const fn is_return(self) -> bool {
         self.0 & Self::RETURN != 0
     }
 
@@ -35,14 +36,15 @@ impl ChainModifiers {
         Self(self.0 | Self::FORKED)
     }
 
-    pub(crate) const fn with_return(self) -> Self {
+    /// Marks the chain as running inside `return run`.
+    pub const fn with_return(self) -> Self {
         Self(self.0 | Self::RETURN)
     }
 }
 
 /// Why a command queue stopped running.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum ExecutionStop {
+pub enum ExecutionStop {
     Completed,
     Suspended,
     CommandLimit,
@@ -50,7 +52,7 @@ pub(crate) enum ExecutionStop {
 }
 
 #[derive(Clone)]
-pub(crate) struct Frame {
+pub struct Frame {
     depth: usize,
     return_value_consumer: CommandResultCallback,
     discard: FrameDiscard,
@@ -76,7 +78,7 @@ impl Frame {
     }
 }
 
-pub(crate) trait EntryAction<S>: Send + 'static
+pub trait EntryAction<S>: Send + 'static
 where
     S: ExecutionCommandSource,
 {
@@ -90,8 +92,10 @@ where
 }
 
 /// Poll result for a normal command whose result is produced across ticks.
-pub(crate) enum CommandResultSuspensionPoll {
+pub enum CommandResultSuspensionPoll {
+    /// The result is not ready yet.
     Pending,
+    /// The command finished with this result.
     Ready(Result<i32, CommandSyntaxError>),
 }
 
@@ -106,18 +110,21 @@ pub enum CommandSuspensionOrder {
 }
 
 /// Cross-tick work that retains ordinary command result and error semantics.
-pub(crate) trait CommandResultSuspension: Send + 'static {
+pub trait CommandResultSuspension: Send + 'static {
+    /// Returns which later commands wait for this suspension.
     fn order(&self) -> CommandSuspensionOrder {
         CommandSuspensionOrder::Source
     }
 
+    /// Polls for the command result once per tick.
     fn poll(&mut self) -> CommandResultSuspensionPoll;
 
+    /// Called when the command is cancelled before completion.
     fn cancel(&mut self) {}
 }
 
 /// Poll result for work that suspended a command execution.
-pub(crate) enum CommandSuspensionPoll<S>
+pub enum CommandSuspensionPoll<S>
 where
     S: ExecutionCommandSource,
 {
@@ -135,7 +142,7 @@ where
 }
 
 /// Cross-tick work that eventually produces the next action for the same command frame.
-pub(crate) trait CommandSuspension<S>: Send + 'static
+pub trait CommandSuspension<S>: Send + 'static
 where
     S: ExecutionCommandSource,
 {
@@ -189,7 +196,7 @@ where
 }
 
 /// Vanilla-style command action queue retained only while explicitly suspended.
-pub(crate) struct CommandExecutionContext<S>
+pub struct CommandExecutionContext<S>
 where
     S: ExecutionCommandSource,
 {
@@ -436,7 +443,7 @@ where
 }
 
 /// Queue and frame operations available only to custom internal executors.
-pub(crate) struct ExecutionControl<'context, S>
+pub struct ExecutionControl<'context, S>
 where
     S: ExecutionCommandSource,
 {
@@ -470,7 +477,8 @@ where
         });
     }
 
-    pub(crate) fn queue_contexts(
+    /// Queues `chain` to run for each of `sources` in this frame.
+    pub fn queue_contexts(
         &mut self,
         chain: SteelContextChain<S>,
         original_source: Arc<S>,
@@ -488,20 +496,24 @@ where
         );
     }
 
-    pub(crate) fn discard_frame(&mut self) {
+    /// Discards the remaining work of this frame.
+    pub fn discard_frame(&mut self) {
         self.context.discard(&self.frame);
     }
 
-    pub(crate) fn queue_fallthrough(&mut self) {
+    /// Queues a failure return for this frame, run after the work already queued.
+    pub fn queue_fallthrough(&mut self) {
         self.queue_next(FallthroughAction);
     }
 
-    pub(crate) fn return_success(&mut self, result: i32) {
+    /// Reports `result` as this frame's return value and discards the frame.
+    pub fn return_success(&mut self, result: i32) {
         self.frame.return_success(result);
         self.context.discard(&self.frame);
     }
 
-    pub(crate) fn return_failure(&mut self) {
+    /// Reports failure as this frame's return value and discards the frame.
+    pub fn return_failure(&mut self) {
         self.frame.return_failure();
         self.context.discard(&self.frame);
     }

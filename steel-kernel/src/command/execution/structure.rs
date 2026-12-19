@@ -9,13 +9,16 @@ use crate::command::brigadier::{CommandSyntaxError, StringReader, SuggestionsBui
 
 /// A structure resource key or tag key retained until command execution.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum StructureOrTagKey {
+pub enum StructureOrTagKey {
+    /// One concrete structure key.
     Structure(Identifier),
+    /// A structure tag key.
     Tag(Identifier),
 }
 
 impl StructureOrTagKey {
-    pub(crate) fn resolve(&self) -> Option<Vec<StructureRef>> {
+    /// Resolves to the matching structures, or `None` for an unknown key or tag.
+    pub fn resolve(&self) -> Option<Vec<StructureRef>> {
         match self {
             Self::Structure(key) => REGISTRY
                 .structures
@@ -25,14 +28,16 @@ impl StructureOrTagKey {
         }
     }
 
-    pub(crate) fn as_printable(&self) -> String {
+    /// Formats as the structure key or `#tag`.
+    pub fn as_printable(&self) -> String {
         match self {
             Self::Structure(key) => key.to_string(),
             Self::Tag(key) => format!("#{key}"),
         }
     }
 
-    pub(crate) fn found_name(&self, found_structure: &Identifier) -> String {
+    /// Formats for locate feedback; tags also name the structure found.
+    pub fn found_name(&self, found_structure: &Identifier) -> String {
         match self {
             Self::Structure(key) => key.to_string(),
             Self::Tag(key) => format!("#{key} ({found_structure})"),

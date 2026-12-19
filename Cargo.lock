@@ -1471,6 +1471,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "linkme"
+version = "0.3.40"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a32418c0e069ee13344374f84c2bb831175c60d6c4d0441a61a8797ced9c2387"
+dependencies = [
+ "linkme-impl",
+]
+
+[[package]]
+name = "linkme-impl"
+version = "0.3.40"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "727a35e5aafc17c085ffc275143ba03972fc5678d0736301cf8bb477e6b35d2e"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "linux-raw-sys"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2898,6 +2918,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "steel-commands"
+version = "0.17.3+mc26.3"
+dependencies = [
+ "chrono",
+ "glam",
+ "linkme",
+ "rand 0.10.5",
+ "simdnbt",
+ "steel-kernel",
+ "steel-math",
+ "steel-protocol",
+ "steel-registry",
+ "steel-utils",
+ "text_components",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "steel-core"
 version = "0.17.3+mc26.3"
 dependencies = [
@@ -2909,6 +2950,7 @@ dependencies = [
  "rustc-hash 2.1.5",
  "serde",
  "serde_json",
+ "steel-commands",
  "steel-kernel",
  "steel-protocol",
  "steel-registry",
@@ -2917,6 +2959,7 @@ dependencies = [
  "text_components",
  "tokio",
  "toml",
+ "uuid",
 ]
 
 [[package]]
@@ -2969,6 +3012,7 @@ dependencies = [
  "glam",
  "glob",
  "heck",
+ "linkme",
  "log",
  "md5",
  "parking_lot 0.13.0",

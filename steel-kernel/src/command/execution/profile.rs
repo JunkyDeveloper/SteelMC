@@ -19,14 +19,14 @@ use crate::command::brigadier::{
 
 /// Resolved game profile used by permission administration commands.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct ResolvedGameProfile {
-    pub(crate) uuid: Uuid,
-    pub(crate) name: String,
+pub struct ResolvedGameProfile {
+    pub uuid: Uuid,
+    pub name: String,
 }
 
 /// Parsed vanilla game-profile argument.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) enum GameProfileArgument {
+pub enum GameProfileArgument {
     /// Online players selected through an entity selector.
     Selector(Box<EntitySelector>),
     /// A direct profile name or UUID string.
@@ -34,7 +34,8 @@ pub(crate) enum GameProfileArgument {
 }
 
 impl GameProfileArgument {
-    pub(crate) async fn resolve(
+    /// Resolves to game profiles: online players for selectors, or a lookup by name or UUID.
+    pub async fn resolve(
         self,
         source: &CommandSource,
     ) -> Result<Vec<ResolvedGameProfile>, CommandSyntaxError> {

@@ -43,10 +43,10 @@ unsafe impl DowncastType for PermissionGroupRule {
 
 /// Validated permission group name.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct PermissionGroupName(Box<str>);
+pub struct PermissionGroupName(Box<str>);
 
 impl PermissionGroupName {
-    pub(crate) fn as_str(&self) -> &str {
+    pub fn as_str(&self) -> &str {
         &self.0
     }
 }
@@ -58,10 +58,10 @@ unsafe impl DowncastType for PermissionGroupName {
 
 /// Validated permission collection id.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct PermissionCollectionName(Identifier);
+pub struct PermissionCollectionName(Identifier);
 
 impl PermissionCollectionName {
-    pub(crate) const fn as_identifier(&self) -> &Identifier {
+    pub const fn as_identifier(&self) -> &Identifier {
         &self.0
     }
 }

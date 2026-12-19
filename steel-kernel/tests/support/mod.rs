@@ -52,26 +52,27 @@ use crate::world::{
 use crate::worldgen::{ChunkGeneratorType, EmptyChunkGenerator};
 
 mod connection;
+mod living;
 mod player;
+pub mod server;
 
-pub(crate) use connection::TestConnection;
-pub(crate) use player::{TestPlayerBuilder, test_runtime_config};
+pub use connection::TestConnection;
+pub use living::TestLivingEntity;
+pub use player::{
+    TestPlayerBuilder, begin_domain_switch, finish_domain_switch, force_game_mode,
+    place_player_in_world, test_runtime_config,
+};
 
 /// Edge length of the cube searched for dropped items in tests.
-pub(crate) const DROPPED_ITEM_SEARCH_SIZE: f64 = 3.0;
+pub const DROPPED_ITEM_SEARCH_SIZE: f64 = 3.0;
 
-pub(crate) struct TestEntity {
+pub struct TestEntity {
     base: EntityBase,
     entity_type: EntityTypeRef,
 }
 
 impl TestEntity {
-    pub(crate) fn new(
-        id: i32,
-        position: DVec3,
-        world: Weak<World>,
-        entity_type: EntityTypeRef,
-    ) -> Self {
+    pub fn new(id: i32, position: DVec3, world: Weak<World>, entity_type: EntityTypeRef) -> Self {
         Self {
             base: EntityBase::new(
                 id,
@@ -84,7 +85,7 @@ impl TestEntity {
         }
     }
 
-    pub(crate) fn shared(
+    pub fn shared(
         id: i32,
         position: DVec3,
         world: Weak<World>,
@@ -111,20 +112,16 @@ impl EntityTable for TestEntity {
     const ENTITY: EntityProps<Self> = EntityProps::new();
 }
 
-pub(crate) fn test_world() -> &'static Arc<World> {
+pub fn test_world() -> &'static Arc<World> {
     static WORLD: OnceLock<Arc<World>> = OnceLock::new();
     WORLD.get_or_init(|| create_static_test_world("test", Difficulty::Normal))
 }
 
-pub(crate) fn enchanted_item(item: ItemRef, enchantment: Identifier, level: u32) -> ItemStack {
+pub fn enchanted_item(item: ItemRef, enchantment: Identifier, level: u32) -> ItemStack {
     with_enchantment(ItemStack::new(item), enchantment, level)
 }
 
-pub(crate) fn with_enchantment(
-    mut stack: ItemStack,
-    enchantment: Identifier,
-    level: u32,
-) -> ItemStack {
+pub fn with_enchantment(mut stack: ItemStack, enchantment: Identifier, level: u32) -> ItemStack {
     let mut enchantments = stack.get_enchantments().cloned().unwrap_or_default();
     enchantments.set(enchantment, level);
     stack.set(ENCHANTMENTS, enchantments);
@@ -132,7 +129,7 @@ pub(crate) fn with_enchantment(
 }
 
 /// Returns the dropped item entities within [`DROPPED_ITEM_SEARCH_SIZE`] of `center`.
-pub(crate) fn dropped_items(world: &World, center: DVec3) -> Vec<SharedEntity> {
+pub fn dropped_items(world: &World, center: DVec3) -> Vec<SharedEntity> {
     world.get_entities_in_aabb_matching(
         &WorldAabb::of_size(
             center,
@@ -144,19 +141,19 @@ pub(crate) fn dropped_items(world: &World, center: DVec3) -> Vec<SharedEntity> {
     )
 }
 
-pub(crate) fn fresh_test_world(key: &'static str) -> TestWorld {
+pub fn fresh_test_world(key: &'static str) -> TestWorld {
     create_test_world(key)
 }
 
 /// A fresh test world with the full chunk at (0, 0) ready, where most
 /// entity tests place their entities.
-pub(crate) fn fresh_loaded_test_world(key: &'static str) -> TestWorld {
+pub fn fresh_loaded_test_world(key: &'static str) -> TestWorld {
     let fixture = fresh_test_world(key);
     insert_ready_full_chunk(&fixture.world, ChunkPos::new(0, 0));
     fixture
 }
 
-pub(crate) fn fresh_disk_test_world(key: &'static str, path: String) -> Arc<World> {
+pub fn fresh_disk_test_world(key: &'static str, path: String) -> Arc<World> {
     create_test_world_with_storage(
         Identifier::vanilla_static(key),
         Difficulty::Normal,
@@ -167,11 +164,11 @@ pub(crate) fn fresh_disk_test_world(key: &'static str, path: String) -> Arc<Worl
     )
 }
 
-pub(crate) fn fresh_test_world_in_domain(domain: &'static str, key: &'static str) -> TestWorld {
+pub fn fresh_test_world_in_domain(domain: &'static str, key: &'static str) -> TestWorld {
     create_test_world_with_key(Identifier::new_static(domain, key), Difficulty::Normal)
 }
 
-pub(crate) fn fresh_test_world_with_dimension_type(
+pub fn fresh_test_world_with_dimension_type(
     domain: &'static str,
     key: &'static str,
     dimension_type: DimensionTypeRef,
@@ -185,7 +182,7 @@ pub(crate) fn fresh_test_world_with_dimension_type(
 
 /// Loads `nbt` into `entity` as its saved additional data, through the
 /// borrowed NBT view a chunk load reads.
-pub(crate) fn load_additional(entity: &dyn Entity, nbt: &NbtCompound) {
+pub fn load_additional(entity: &dyn Entity, nbt: &NbtCompound) {
     let mut bytes = Vec::new();
     nbt.write(&mut bytes);
     let borrowed = read_compound(&mut Cursor::new(&bytes))
@@ -193,15 +190,15 @@ pub(crate) fn load_additional(entity: &dyn Entity, nbt: &NbtCompound) {
     entity.load_additional((&borrowed).into());
 }
 
-pub(crate) fn insert_ready_full_chunk(world: &Arc<World>, pos: ChunkPos) -> Arc<ChunkHolder> {
+pub fn insert_ready_full_chunk(world: &Arc<World>, pos: ChunkPos) -> Arc<ChunkHolder> {
     insert_full_chunk(world, pos, true)
 }
 
-pub(crate) fn insert_unready_full_chunk(world: &Arc<World>, pos: ChunkPos) -> Arc<ChunkHolder> {
+pub fn insert_unready_full_chunk(world: &Arc<World>, pos: ChunkPos) -> Arc<ChunkHolder> {
     insert_full_chunk(world, pos, false)
 }
 
-pub(crate) fn insert_full_chunk(
+pub fn insert_full_chunk(
     world: &Arc<World>,
     pos: ChunkPos,
     block_ticking_ready: bool,
@@ -244,7 +241,7 @@ pub(crate) fn insert_full_chunk(
     holder
 }
 
-pub(crate) fn cross_world_damage_test_world() -> &'static Arc<World> {
+pub fn cross_world_damage_test_world() -> &'static Arc<World> {
     static WORLD: OnceLock<Arc<World>> = OnceLock::new();
     WORLD.get_or_init(|| {
         let world = create_static_test_world("test_cross_world_damage", Difficulty::Normal);
@@ -253,12 +250,12 @@ pub(crate) fn cross_world_damage_test_world() -> &'static Arc<World> {
     })
 }
 
-pub(crate) fn hard_damage_test_world() -> &'static Arc<World> {
+pub fn hard_damage_test_world() -> &'static Arc<World> {
     static WORLD: OnceLock<Arc<World>> = OnceLock::new();
     WORLD.get_or_init(|| create_static_test_world("test_hard_damage", Difficulty::Hard))
 }
 
-pub(crate) fn world_border_projectile_test_world() -> &'static Arc<World> {
+pub fn world_border_projectile_test_world() -> &'static Arc<World> {
     static WORLD: OnceLock<Arc<World>> = OnceLock::new();
     WORLD.get_or_init(|| {
         let world = create_static_test_world("test_world_border_projectile", Difficulty::Normal);
@@ -325,8 +322,8 @@ fn create_test_world_with_key_and_dimension_type(
 /// Owns damage history for test worlds constructed without a server.
 /// Keep the fixture alive while using its world handles.
 #[derive(Clone)]
-pub(crate) struct TestWorld {
-    pub(crate) world: Arc<World>,
+pub struct TestWorld {
+    pub world: Arc<World>,
     history: Arc<DamageHistory>,
 }
 
@@ -345,7 +342,7 @@ fn create_static_test_world(key: &'static str, difficulty: Difficulty) -> Arc<Wo
     )
 }
 
-pub(crate) fn create_test_world_with_time_source(
+pub fn create_test_world_with_time_source(
     key: Identifier,
     difficulty: Difficulty,
     dimension_type: DimensionTypeRef,
@@ -370,7 +367,7 @@ pub(crate) fn create_test_world_with_time_source(
     TestWorld { world, history }
 }
 
-pub(crate) fn create_test_world_with_damage_history(
+pub fn create_test_world_with_damage_history(
     key: Identifier,
     difficulty: Difficulty,
     dimension_type: DimensionTypeRef,
@@ -458,55 +455,55 @@ fn create_test_world_with_storage(
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct PlacedBlockState {
-    pub(crate) pos: BlockPos,
-    pub(crate) state: BlockStateId,
-    pub(crate) flags: UpdateFlags,
+pub struct PlacedBlockState {
+    pub pos: BlockPos,
+    pub state: BlockStateId,
+    pub flags: UpdateFlags,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct ScheduledBlockTick {
-    pub(crate) pos: BlockPos,
-    pub(crate) block: BlockRef,
-    pub(crate) delay: i32,
+pub struct ScheduledBlockTick {
+    pub pos: BlockPos,
+    pub block: BlockRef,
+    pub delay: i32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct ScheduledFluidTick {
-    pub(crate) pos: BlockPos,
-    pub(crate) fluid: FluidRef,
-    pub(crate) delay: i32,
+pub struct ScheduledFluidTick {
+    pub pos: BlockPos,
+    pub fluid: FluidRef,
+    pub delay: i32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) struct PlayedBlockSound {
-    pub(crate) sound: SoundEventRef,
-    pub(crate) pos: BlockPos,
-    pub(crate) volume: f32,
-    pub(crate) pitch: f32,
-    pub(crate) exclude: Option<i32>,
+pub struct PlayedBlockSound {
+    pub sound: SoundEventRef,
+    pub pos: BlockPos,
+    pub volume: f32,
+    pub pitch: f32,
+    pub exclude: Option<i32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct RecordedGameEvent {
-    pub(crate) event: GameEventRef,
-    pub(crate) pos: BlockPos,
-    pub(crate) source_entity_id: Option<i32>,
-    pub(crate) affected_state: Option<BlockStateId>,
+pub struct RecordedGameEvent {
+    pub event: GameEventRef,
+    pub pos: BlockPos,
+    pub source_entity_id: Option<i32>,
+    pub affected_state: Option<BlockStateId>,
 }
 
-pub(crate) struct TestLevel {
+pub struct TestLevel {
     blocks: RefCell<Vec<(BlockPos, BlockStateId)>>,
     default_block_state: RefCell<Option<BlockStateId>>,
     raw_brightness: Cell<u8>,
     min_y: Cell<i32>,
     height: Cell<i32>,
     fluid_tick_delay: Cell<i32>,
-    pub(crate) placed_blocks: RefCell<Vec<PlacedBlockState>>,
-    pub(crate) scheduled_block_ticks: RefCell<Vec<ScheduledBlockTick>>,
-    pub(crate) scheduled_fluid_ticks: RefCell<Vec<ScheduledFluidTick>>,
-    pub(crate) block_sounds: RefCell<Vec<PlayedBlockSound>>,
-    pub(crate) game_events: RefCell<Vec<RecordedGameEvent>>,
+    pub placed_blocks: RefCell<Vec<PlacedBlockState>>,
+    pub scheduled_block_ticks: RefCell<Vec<ScheduledBlockTick>>,
+    pub scheduled_fluid_ticks: RefCell<Vec<ScheduledFluidTick>>,
+    pub block_sounds: RefCell<Vec<PlayedBlockSound>>,
+    pub game_events: RefCell<Vec<RecordedGameEvent>>,
 }
 
 impl Default for TestLevel {
@@ -528,32 +525,32 @@ impl Default for TestLevel {
 }
 
 impl TestLevel {
-    pub(crate) fn with_default_block_state(self, state: BlockStateId) -> Self {
+    pub fn with_default_block_state(self, state: BlockStateId) -> Self {
         *self.default_block_state.borrow_mut() = Some(state);
         self
     }
 
-    pub(crate) fn with_block(self, pos: BlockPos, state: BlockStateId) -> Self {
+    pub fn with_block(self, pos: BlockPos, state: BlockStateId) -> Self {
         self.set_test_block(pos, state);
         self
     }
 
-    pub(crate) fn with_raw_brightness(self, raw_brightness: u8) -> Self {
+    pub fn with_raw_brightness(self, raw_brightness: u8) -> Self {
         self.raw_brightness.set(raw_brightness);
         self
     }
 
-    pub(crate) fn with_min_y(self, min_y: i32) -> Self {
+    pub fn with_min_y(self, min_y: i32) -> Self {
         self.min_y.set(min_y);
         self
     }
 
-    pub(crate) fn with_height(self, height: i32) -> Self {
+    pub fn with_height(self, height: i32) -> Self {
         self.height.set(height);
         self
     }
 
-    pub(crate) fn set_test_block(&self, pos: BlockPos, state: BlockStateId) {
+    pub fn set_test_block(&self, pos: BlockPos, state: BlockStateId) {
         let mut blocks = self.blocks.borrow_mut();
         if let Some((_, existing)) = blocks.iter_mut().find(|(block_pos, _)| *block_pos == pos) {
             *existing = state;
@@ -562,14 +559,14 @@ impl TestLevel {
         }
     }
 
-    pub(crate) fn last_placed_state(&self) -> Option<BlockStateId> {
+    pub fn last_placed_state(&self) -> Option<BlockStateId> {
         self.placed_blocks
             .borrow()
             .last()
             .map(|placed| placed.state)
     }
 
-    pub(crate) fn scheduled_water_tick(&self) -> bool {
+    pub fn scheduled_water_tick(&self) -> bool {
         self.scheduled_fluid_ticks
             .borrow()
             .iter()
@@ -679,7 +676,7 @@ impl LevelAccessor for TestLevel {
     }
 }
 
-pub(crate) struct TestDomain {
+pub struct TestDomain {
     worlds: WorldMap,
     _history: Arc<DamageHistory>,
 }
@@ -693,7 +690,7 @@ impl Deref for TestDomain {
 }
 
 /// Explicit isolated domain binding, including worlds constructed with the production role.
-pub(crate) fn test_domain(domain: &'static str, names: &[&'static str]) -> TestDomain {
+pub fn test_domain(domain: &'static str, names: &[&'static str]) -> TestDomain {
     let primary_name = names.first().expect("test domain needs a primary");
     let primary_fixture = fresh_test_world_in_domain(domain, primary_name);
     let primary = &primary_fixture.world;
@@ -727,7 +724,7 @@ pub(crate) fn test_domain(domain: &'static str, names: &[&'static str]) -> TestD
 }
 
 /// Advances through the same owner operation used before production worker dispatch.
-pub(crate) fn advance_test_game_time_to(world: &World, target: i64) {
+pub fn advance_test_game_time_to(world: &World, target: i64) {
     let mut level_data = world.level_data.write();
     assert!(
         level_data.owns_game_time(),
@@ -742,14 +739,14 @@ pub(crate) fn advance_test_game_time_to(world: &World, target: i64) {
     }
 }
 
-pub(crate) fn tick_test_world(world: &Arc<World>, tick_count: u64, runs_normally: bool) {
+pub fn tick_test_world(world: &Arc<World>, tick_count: u64, runs_normally: bool) {
     if runs_normally {
         advance_test_game_time_to(world, world.game_time() + 1);
     }
     world.tick_game(tick_count, runs_normally);
 }
 
-pub(crate) fn fresh_test_derived_world(primary: &Arc<World>, name: &'static str) -> TestWorld {
+pub fn fresh_test_derived_world(primary: &Arc<World>, name: &'static str) -> TestWorld {
     create_test_world_with_time_source(
         Identifier::new(primary.domain().to_owned(), name.to_owned()),
         Difficulty::Normal,
@@ -760,7 +757,7 @@ pub(crate) fn fresh_test_derived_world(primary: &Arc<World>, name: &'static str)
 
 /// Generated synced data for a test entity, with `health` stored where the
 /// living view reads it.
-pub(crate) fn synced_with_health<D: VanillaEntityData>(mut data: D, health: f32) -> D {
+pub fn synced_with_health<D: VanillaEntityData>(mut data: D, health: f32) -> D {
     if let Some(living) = data.living_entity_layer_mut() {
         living.health.set(health);
     }
@@ -768,7 +765,7 @@ pub(crate) fn synced_with_health<D: VanillaEntityData>(mut data: D, health: f32)
 }
 
 /// Uses the block at `pos` with an empty main hand, clicking its top face center.
-pub(crate) fn use_block(world: &Arc<World>, pos: BlockPos, player: &Player) {
+pub fn use_block(world: &Arc<World>, pos: BlockPos, player: &Player) {
     use steel_utils::{Direction, types::InteractionHand};
 
     use crate::behavior::{BLOCK_BEHAVIORS, BlockHitResult, InventoryAccess};

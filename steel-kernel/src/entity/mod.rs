@@ -82,8 +82,8 @@ use crate::world::{ClipBlockShape, ClipFluid, Explosion, LevelReader, World};
 use crate::{enchantment_helper, entity::damage::DamageSource, player::Player};
 pub use container_user::ContainerUser;
 use entities::ExperienceOrbEntity;
-pub(crate) use layer::living_entity::component::MAX_EFFECT_AMPLIFIER;
-pub(crate) use layer::living_entity::component::MIN_EFFECT_AMPLIFIER;
+pub use layer::living_entity::component::MAX_EFFECT_AMPLIFIER;
+pub use layer::living_entity::component::MIN_EFFECT_AMPLIFIER;
 
 pub(crate) const ENTITY_LOAD_MAX_HORIZONTAL_POSITION: f64 = 3.000_051_2E7;
 pub(crate) const ENTITY_LOAD_MAX_VERTICAL_POSITION: f64 = 2.0E7;
@@ -804,7 +804,8 @@ pub mod prelude {
     };
 }
 pub use living_entity::{Living, LivingMethods, LivingProps, LivingTable};
-pub(crate) use mob::{Mob, MobBase, MobMethods, MobProps, MobSpawnState, MobTable};
+pub use mob::Mob;
+pub(crate) use mob::{MobBase, MobMethods, MobProps, MobSpawnState, MobTable};
 pub(crate) use monster::Enemy;
 pub use projectile::{
     AbstractWindCharge, EntityHitResult, HurtingProjectileBase, INITIAL_ACCELERATION_POWER,
@@ -856,17 +857,20 @@ pub use registry::{ENTITIES, EntityLoadRequest, EntityRegistry, init_entities};
 pub(crate) use registry::{EntityFactory, SpawnRule};
 pub use shearable::Shearable;
 pub(crate) use spawn::{
-    AgeableMobGroupData, EntitySpawnError, EntitySpawnPlacement, EntitySpawnReason,
-    EntitySpawnRequest, SpawnGroupData, add_spawned_entity, apply_implicit_item_stack_components,
-    apply_item_stack_components, create_entity_instance, load_entity_recursive_owned, spawn_entity,
+    AgeableMobGroupData, EntitySpawnError, EntitySpawnPlacement, EntitySpawnRequest,
+    SpawnGroupData, add_spawned_entity, apply_implicit_item_stack_components,
+    apply_item_stack_components, create_entity_instance, spawn_entity,
 };
+pub use spawn::{EntitySpawnReason, LoadedEntity, load_entity_recursive_owned};
 pub(crate) use spawn_placements::SpawnPlacements;
 pub(crate) use storage::{EntityStorage, EntityStorageAddResult};
 pub use synced_data::EntitySyncedData;
 pub(crate) use ticking::{snapshot_old_pos_and_rot_for_tick, tick_vehicle_passengers_if};
 pub use tracker::{EntityChangeSenders, EntityTracker};
 
-#[cfg(test)]
+/// Implements a test-only [`steel_utils::DowncastType`] keyed by the caller's module path.
+#[cfg(any(test, feature = "test-support"))]
+#[macro_export]
 macro_rules! impl_test_downcast_type {
     ($type:ty) => {
         // SAFETY: A fully qualified test module path plus its local type name is
@@ -879,8 +883,8 @@ macro_rules! impl_test_downcast_type {
     };
 }
 
-#[cfg(test)]
-pub(crate) use impl_test_downcast_type;
+#[cfg(any(test, feature = "test-support"))]
+pub use crate::impl_test_downcast_type;
 
 pub use living_reference::LivingEntityRef;
 
@@ -965,7 +969,10 @@ pub(crate) fn start_riding_entities(
     false
 }
 
-pub(crate) fn change_entity_world(
+/// Moves `entity` into the transition's target world within the same domain.
+///
+/// Returns the entity in the target world, or `None` if it was removed or the move failed.
+pub fn change_entity_world(
     entity: SharedEntity,
     teleport_transition: &TeleportTransition,
 ) -> Option<SharedEntity> {

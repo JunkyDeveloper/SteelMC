@@ -6,7 +6,7 @@ use super::{
 };
 
 /// A parser and parsed-value representation stored by one command runtime.
-pub(crate) trait CommandArgumentParser<S>: PartialEq + Send + Sync + 'static {
+pub trait CommandArgumentParser<S>: PartialEq + Send + Sync + 'static {
     /// The value retained in the parsed command context.
     type Value: Clone + Send + Sync + 'static;
 
@@ -32,67 +32,90 @@ pub(crate) trait CommandArgumentParser<S>: PartialEq + Send + Sync + 'static {
 
 /// The parsing mode for a string argument.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum StringType {
+pub enum StringType {
+    /// A single unquoted word.
     Word,
+    /// A single word, or a quoted string that may contain spaces.
     QuotablePhrase,
+    /// The remaining input, taken verbatim.
     GreedyPhrase,
 }
 
 /// A built-in Brigadier argument parser configuration.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) enum ArgumentType {
+pub enum ArgumentType {
     /// A lowercase boolean.
     Bool,
     /// A bounded signed 32-bit integer.
-    Integer { minimum: i32, maximum: i32 },
+    Integer {
+        /// Smallest accepted value.
+        minimum: i32,
+        /// Largest accepted value.
+        maximum: i32,
+    },
     /// A bounded signed 64-bit integer.
-    Long { minimum: i64, maximum: i64 },
+    Long {
+        /// Smallest accepted value.
+        minimum: i64,
+        /// Largest accepted value.
+        maximum: i64,
+    },
     /// A bounded 32-bit floating-point number.
-    Float { minimum: f32, maximum: f32 },
+    Float {
+        /// Smallest accepted value.
+        minimum: f32,
+        /// Largest accepted value.
+        maximum: f32,
+    },
     /// A bounded 64-bit floating-point number.
-    Double { minimum: f64, maximum: f64 },
+    Double {
+        /// Smallest accepted value.
+        minimum: f64,
+        /// Largest accepted value.
+        maximum: f64,
+    },
     /// A word, quotable phrase, or greedy phrase.
     String(StringType),
 }
 
 impl ArgumentType {
     /// Creates a boolean argument parser.
-    pub(crate) const fn bool() -> Self {
+    pub const fn bool() -> Self {
         Self::Bool
     }
 
     /// Creates a bounded integer argument parser.
-    pub(crate) const fn integer(minimum: i32, maximum: i32) -> Self {
+    pub const fn integer(minimum: i32, maximum: i32) -> Self {
         Self::Integer { minimum, maximum }
     }
 
     /// Creates a bounded long argument parser.
-    pub(crate) const fn long(minimum: i64, maximum: i64) -> Self {
+    pub const fn long(minimum: i64, maximum: i64) -> Self {
         Self::Long { minimum, maximum }
     }
 
     /// Creates a bounded float argument parser.
-    pub(crate) const fn float(minimum: f32, maximum: f32) -> Self {
+    pub const fn float(minimum: f32, maximum: f32) -> Self {
         Self::Float { minimum, maximum }
     }
 
     /// Creates a bounded double argument parser.
-    pub(crate) const fn double(minimum: f64, maximum: f64) -> Self {
+    pub const fn double(minimum: f64, maximum: f64) -> Self {
         Self::Double { minimum, maximum }
     }
 
     /// Creates a single-word string argument parser.
-    pub(crate) const fn word() -> Self {
+    pub const fn word() -> Self {
         Self::String(StringType::Word)
     }
 
     /// Creates a quoted or unquoted phrase argument parser.
-    pub(crate) const fn string() -> Self {
+    pub const fn string() -> Self {
         Self::String(StringType::QuotablePhrase)
     }
 
     /// Creates an argument parser that consumes the remaining input.
-    pub(crate) const fn greedy_string() -> Self {
+    pub const fn greedy_string() -> Self {
         Self::String(StringType::GreedyPhrase)
     }
 
@@ -228,18 +251,25 @@ impl<S> CommandArgumentParser<S> for ArgumentType {
     }
 }
 
+/// A value parsed by one of the built-in [`ArgumentType`] parsers.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) enum PrimitiveArgumentValue {
+pub enum PrimitiveArgumentValue {
+    /// Parsed [`ArgumentType::Bool`] value.
     Bool(bool),
+    /// Parsed [`ArgumentType::Integer`] value.
     Integer(i32),
+    /// Parsed [`ArgumentType::Long`] value.
     Long(i64),
+    /// Parsed [`ArgumentType::Float`] value.
     Float(f32),
+    /// Parsed [`ArgumentType::Double`] value.
     Double(f64),
+    /// Parsed [`ArgumentType::String`] value.
     String(Box<str>),
 }
 
 /// Provides primitive Brigadier accessors for a runtime's parsed value.
-pub(crate) trait ContainsPrimitiveArgumentValue {
+pub trait ContainsPrimitiveArgumentValue {
     /// Returns the primitive value when this runtime value contains one.
     fn primitive_value(&self, name: &str) -> Result<&PrimitiveArgumentValue, CommandSyntaxError>;
 }

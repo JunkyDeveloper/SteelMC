@@ -14,7 +14,7 @@ use super::{
 use crate::command::brigadier::node::ArgumentData;
 
 /// Builds one literal or argument command node and its descendants.
-pub(crate) struct CommandNodeBuilder<S, R = BrigadierRuntime>
+pub struct CommandNodeBuilder<S, R = BrigadierRuntime>
 where
     R: CommandRuntime<S>,
 {
@@ -27,7 +27,7 @@ where
 }
 
 /// Requirements for traversing a scoped route and executing its current node.
-pub(crate) struct CommandRequirementRoute<S> {
+pub struct CommandRequirementRoute<S> {
     traversal: CommandRequirement<S>,
     execution: CommandRequirement<S>,
 }
@@ -127,10 +127,7 @@ where
     /// Add a custom [`SuggestionProvider`] to the corresponding argument
     /// does nothing if the node isn't an argument
     #[must_use]
-    pub(crate) fn suggests(
-        self,
-        suggestion: impl SuggestionProvider<S, R::Argument> + 'static,
-    ) -> Self {
+    pub fn suggests(self, suggestion: impl SuggestionProvider<S, R::Argument> + 'static) -> Self {
         self.suggests_arc(Arc::new(suggestion))
     }
 
@@ -170,7 +167,7 @@ where
 
     /// Adds a child while preserving registration order.
     #[must_use]
-    pub(crate) fn then(mut self, child: Self) -> Self {
+    pub fn then(mut self, child: Self) -> Self {
         self.children.push(child);
         self
     }
@@ -333,7 +330,7 @@ where
 
     /// Redirects parsing to an existing node without transforming the source.
     #[must_use]
-    pub(crate) fn redirects(mut self, target: impl Into<CommandRedirectTarget>) -> Self {
+    pub fn redirects(mut self, target: impl Into<CommandRedirectTarget>) -> Self {
         self.redirect = Some(CommandRedirect::identity(target.into()));
         self
     }

@@ -174,7 +174,7 @@ pub struct Player {
     /// The player's connection (abstracted for testing).
     pub connection: Arc<PlayerConnection>,
     /// Stable connection session shared by every incarnation of this player.
-    pub(crate) session: Arc<PlayerSession>,
+    pub session: Arc<PlayerSession>,
 
     /// The world the player is in.
     world: Arc<ArcSwap<World>>,

@@ -12,6 +12,8 @@ stand-alone = []
 slow_chunk_gen = []
 test-framework = []
 benchmark-support = []
+# Exposes `test_support` to content crate tests.
+test-support = []
 # `ChunkMap::generate_region` for external tools; the server never calls it.
 region-generation = []
 
@@ -76,6 +78,7 @@ flate2.workspace = true
 
 # Utilities
 enum_dispatch.workspace = true
+linkme.workspace = true
 text_components.workspace = true
 simdnbt.workspace = true
 tracing.workspace = true

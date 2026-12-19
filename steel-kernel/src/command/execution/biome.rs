@@ -13,27 +13,32 @@ use crate::command::brigadier::{
 
 /// A registered biome or biome tag retained by a command argument.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) enum BiomeOrTag {
+pub enum BiomeOrTag {
+    /// One concrete biome.
     Biome(BiomeRef),
+    /// A biome tag.
     Tag(Identifier),
 }
 
 impl BiomeOrTag {
-    pub(crate) fn matches(&self, biome: BiomeRef) -> bool {
+    /// Returns whether `biome` is this biome or carries this tag.
+    pub fn matches(&self, biome: BiomeRef) -> bool {
         match self {
             Self::Biome(expected) => *expected == biome,
             Self::Tag(tag) => biome.has_tag(tag),
         }
     }
 
-    pub(crate) fn as_printable(&self) -> String {
+    /// Formats as the biome key or `#tag`.
+    pub fn as_printable(&self) -> String {
         match self {
             Self::Biome(biome) => biome.key.to_string(),
             Self::Tag(tag) => format!("#{tag}"),
         }
     }
 
-    pub(crate) fn found_name(&self, found_biome: BiomeRef) -> String {
+    /// Formats for locate feedback; tags also name the biome found.
+    pub fn found_name(&self, found_biome: BiomeRef) -> String {
         match self {
             Self::Biome(_) => self.as_printable(),
             Self::Tag(tag) => format!("#{tag} ({})", found_biome.key),

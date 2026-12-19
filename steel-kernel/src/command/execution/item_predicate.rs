@@ -23,7 +23,7 @@ use crate::command::brigadier::{
 
 /// A fully decoded item predicate retained until command execution.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct ItemPredicate {
+pub struct ItemPredicate {
     target: ItemPredicateTarget,
     conditions: Vec<ItemPredicateCondition>,
 }
@@ -55,7 +55,7 @@ enum ItemPredicateTerm {
 
 impl ItemPredicate {
     #[must_use]
-    pub(crate) fn matches(&self, stack: &ItemStack) -> bool {
+    pub fn matches(&self, stack: &ItemStack) -> bool {
         self.target.matches(stack)
             && self
                 .conditions

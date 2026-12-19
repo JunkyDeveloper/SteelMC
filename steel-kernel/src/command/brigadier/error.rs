@@ -10,7 +10,7 @@ const CONTEXT_AMOUNT: usize = 10;
 
 /// Identifies a Brigadier parsing or command execution error.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) enum CommandSyntaxErrorKind {
+pub enum CommandSyntaxErrorKind {
     /// No executable command matched the input.
     UnknownCommand,
     /// A command matched, but trailing input did not.
@@ -48,21 +48,61 @@ pub(crate) enum CommandSyntaxErrorKind {
     /// A literal node did not match its configured text.
     LiteralIncorrect(Box<str>),
     /// An integer was below its configured minimum.
-    IntegerTooLow { found: i32, minimum: i32 },
+    IntegerTooLow {
+        /// Parsed value.
+        found: i32,
+        /// Smallest accepted value.
+        minimum: i32,
+    },
     /// An integer was above its configured maximum.
-    IntegerTooHigh { found: i32, maximum: i32 },
+    IntegerTooHigh {
+        /// Parsed value.
+        found: i32,
+        /// Largest accepted value.
+        maximum: i32,
+    },
     /// A long was below its configured minimum.
-    LongTooLow { found: i64, minimum: i64 },
+    LongTooLow {
+        /// Parsed value.
+        found: i64,
+        /// Smallest accepted value.
+        minimum: i64,
+    },
     /// A long was above its configured maximum.
-    LongTooHigh { found: i64, maximum: i64 },
+    LongTooHigh {
+        /// Parsed value.
+        found: i64,
+        /// Largest accepted value.
+        maximum: i64,
+    },
     /// A float was below its configured minimum.
-    FloatTooLow { found: f32, minimum: f32 },
+    FloatTooLow {
+        /// Parsed value.
+        found: f32,
+        /// Smallest accepted value.
+        minimum: f32,
+    },
     /// A float was above its configured maximum.
-    FloatTooHigh { found: f32, maximum: f32 },
+    FloatTooHigh {
+        /// Parsed value.
+        found: f32,
+        /// Largest accepted value.
+        maximum: f32,
+    },
     /// A double was below its configured minimum.
-    DoubleTooLow { found: f64, minimum: f64 },
+    DoubleTooLow {
+        /// Parsed value.
+        found: f64,
+        /// Smallest accepted value.
+        minimum: f64,
+    },
     /// A double was above its configured maximum.
-    DoubleTooHigh { found: f64, maximum: f64 },
+    DoubleTooHigh {
+        /// Parsed value.
+        found: f64,
+        /// Largest accepted value.
+        maximum: f64,
+    },
     /// A parsed argument had trailing non-whitespace data.
     ExpectedArgumentSeparator,
 }
@@ -209,7 +249,7 @@ impl CommandSyntaxErrorKind {
 /// Dynamic floating-point values use Rust's standard display formatting; parsing and bounds
 /// behavior remain Brigadier-compatible.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct CommandSyntaxError {
+pub struct CommandSyntaxError {
     kind: CommandSyntaxErrorKind,
     context: Option<CommandErrorContext>,
 }
@@ -239,7 +279,7 @@ impl CommandSyntaxError {
     }
 
     /// Creates a runtime command failure without parser input context.
-    pub(crate) fn dynamic(message: impl Into<TextComponent>) -> Self {
+    pub fn dynamic(message: impl Into<TextComponent>) -> Self {
         Self {
             kind: CommandSyntaxErrorKind::Dynamic(Box::new(message.into())),
             context: None,

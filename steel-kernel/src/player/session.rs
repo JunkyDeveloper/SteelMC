@@ -35,7 +35,7 @@ pub struct PlayerSession {
     pub(crate) stats: SyncMutex<StatsCounter>,
     /// This player's advancement progress, kept outside the entity as vanilla's
     /// `PlayerList` does.
-    pub(crate) advancements: SyncMutex<PlayerAdvancement>,
+    pub advancements: SyncMutex<PlayerAdvancement>,
 }
 
 enum CurrentPlayerSlot {
@@ -90,7 +90,7 @@ impl PlayerSession {
 
     /// Returns the player entity currently controlled by this connection.
     #[must_use]
-    pub(crate) fn current_player(&self) -> Option<Arc<Player>> {
+    pub fn current_player(&self) -> Option<Arc<Player>> {
         match &*self.current_player.read() {
             CurrentPlayerSlot::Bound(player) => player.upgrade(),
             CurrentPlayerSlot::Unbound | CurrentPlayerSlot::Closed => None,

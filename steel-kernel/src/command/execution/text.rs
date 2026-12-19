@@ -19,7 +19,7 @@ use crate::{
     scoreboard::ScoreHolder,
 };
 
-pub(crate) trait CommandTextResolutionSource {
+pub trait CommandTextResolutionSource {
     fn selector_display_names(
         &self,
         selector: &str,
@@ -36,13 +36,14 @@ pub(crate) trait CommandTextResolutionSource {
 }
 
 /// Resolves selectors, scores, and NBT against one command source.
-pub(crate) struct CommandTextResolver<'a, S: ?Sized = CommandSource> {
+pub struct CommandTextResolver<'a, S: ?Sized = CommandSource> {
     source: &'a S,
     default_scoreboard_name: Option<String>,
 }
 
 impl<'a> CommandTextResolver<'a, CommandSource> {
-    pub(crate) fn with_entity_override(source: &'a CommandSource, entity: &dyn Entity) -> Self {
+    /// Creates a resolver that substitutes `entity`'s scoreboard name for `*` score holders.
+    pub fn with_entity_override(source: &'a CommandSource, entity: &dyn Entity) -> Self {
         Self {
             source,
             default_scoreboard_name: Some(entity.scoreboard_name()),

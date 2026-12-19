@@ -127,6 +127,7 @@ fn ground_navigation_surface_y(mob: &Mob<'_>, world: &World, can_float: bool) ->
 }
 
 impl Mob<'_> {
+    /// Returns the controlled vehicle if it is a mob that pathfinds.
     pub fn controlled_pathfinder_vehicle(&self) -> Option<SharedEntity> {
         let vehicle = self.controlled_mob_vehicle()?;
         Mob::of(vehicle.as_ref())?
@@ -134,10 +135,12 @@ impl Mob<'_> {
             .then_some(vehicle)
     }
 
+    /// Returns whether this mob may recompute its path this tick.
     pub fn can_update_path(&self) -> bool {
         self.on_ground() || self.is_in_water() || self.is_in_lava() || self.is_passenger()
     }
 
+    /// Returns whether navigation accepts targets below a fluid surface.
     pub fn can_path_to_targets_below_surface(&self) -> bool {
         if let Some(vehicle) = self.controlled_pathfinder_vehicle()
             && let Some(pathfinder) = Mob::of(vehicle.as_ref())
@@ -151,17 +154,20 @@ impl Mob<'_> {
             .can_path_to_targets_below_surface()
     }
 
+    /// Returns whether a path to `target` ends close enough to reach it.
     pub fn can_reach_living_target(&self, target: &Living<'_>) -> bool {
         let target_pos = target.block_position();
         self.create_path_to(target_pos, 0)
             .is_some_and(|path| path_end_node_can_reach_target(&path, target_pos))
     }
 
+    /// Returns whether the block below `pos` can be stood on.
     pub fn is_stable_destination(&self, pos: BlockPos) -> bool {
         self.level()
             .is_some_and(|world| world.get_block_state(pos.below()).is_solid_render())
     }
 
+    /// Creates a path to `target`, stopping within `reach_range` blocks.
     pub fn create_path_to(&self, target: BlockPos, reach_range: i32) -> Option<Path> {
         if let Some(vehicle) = self.controlled_pathfinder_vehicle()
             && let Some(pathfinder) = Mob::of(vehicle.as_ref())
@@ -179,6 +185,7 @@ impl Mob<'_> {
         self.create_path_to_targets(&world, &targets, reach_range)
     }
 
+    /// Recomputes the current path for a delayed navigation request.
     pub fn recompute_path(&self, request: NavigationRecomputeRequest) {
         if let Some(vehicle) = self.controlled_pathfinder_vehicle()
             && let Some(pathfinder) = Mob::of(vehicle.as_ref())
@@ -194,10 +201,16 @@ impl Mob<'_> {
             .complete_recompute_path(path, request.game_time);
     }
 
+    /// Starts moving to `target` with a reach range of one block.
+    ///
+    /// Returns whether a path was found.
     pub fn move_to_pos(&self, target: DVec3, speed_modifier: f64) -> bool {
         self.move_to_pos_with_reach(target, 1, speed_modifier)
     }
 
+    /// Starts moving to `target`, stopping within `reach_range` blocks.
+    ///
+    /// Returns whether a path was found.
     pub fn move_to_pos_with_reach(
         &self,
         target: DVec3,
@@ -240,6 +253,9 @@ impl Mob<'_> {
         self.move_to_path(path, speed_modifier)
     }
 
+    /// Starts following `path`; `None` stops navigation.
+    ///
+    /// Returns whether navigation accepted the path.
     pub fn move_to_path(&self, path: Option<Path>, speed_modifier: f64) -> bool {
         if let Some(vehicle) = self.controlled_pathfinder_vehicle()
             && let Some(pathfinder) = Mob::of(vehicle.as_ref())
@@ -260,6 +276,7 @@ impl Mob<'_> {
         navigation.move_to(world.as_ref(), path, speed_modifier, self.position())
     }
 
+    /// Returns whether navigation has an unfinished path.
     pub fn is_path_finding(&self) -> bool {
         if let Some(vehicle) = self.controlled_pathfinder_vehicle()
             && let Some(pathfinder) = Mob::of(vehicle.as_ref())
@@ -270,10 +287,12 @@ impl Mob<'_> {
         !self.mob_base().navigation().lock().is_done()
     }
 
+    /// Returns whether a panic goal is running.
     pub fn is_panicking(&self) -> bool {
         self.mob_base().goal_selector().has_running_panic_goal()
     }
 
+    /// Sets this mob's home around a leash `holder` and notifies the holder.
     pub fn when_leashed_to_pathfinder(&self, holder: &dyn Entity) {
         let radius = self.leashable().leash_elastic_distance() as i32 - 1;
         self.set_home_to(holder.block_position(), radius);
@@ -312,6 +331,7 @@ impl Mob<'_> {
             .remove_all_goals(self, predicate);
     }
 
+    /// Removes all goals from this mob.
     pub fn remove_free_will(&self)
     where
         Self: Sized,
@@ -320,6 +340,7 @@ impl Mob<'_> {
         // Vanilla also removes all brain behaviors; Steel has no brain system.
     }
 
+    /// Creates a path to the nearest reachable of `targets`, stopping within `reach_range` blocks.
     pub fn create_path_to_targets(
         &self,
         world: &Arc<World>,

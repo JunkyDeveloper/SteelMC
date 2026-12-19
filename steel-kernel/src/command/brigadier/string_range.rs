@@ -4,7 +4,7 @@ use std::ops::Range;
 
 /// A half-open range measured in UTF-16 code units.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub(crate) struct StringRange {
+pub struct StringRange {
     start: usize,
     end: usize,
 }

@@ -15,9 +15,11 @@ benchmark-support = ["steel-kernel/benchmark-support"]
 region-generation = ["steel-kernel/region-generation"]
 
 [dependencies]
+steel-commands.workspace = true
 steel-kernel.workspace = true
 
 [dev-dependencies]
+steel-kernel = { workspace = true, features = ["test-support"] }
 steel-protocol.workspace = true
 steel-registry.workspace = true
 steel-utils.workspace = true
@@ -34,6 +36,7 @@ text_components.workspace = true
 criterion.workspace = true
 rayon.workspace = true
 md5.workspace = true
+uuid.workspace = true
 
 [[bench]]
 name = "worldgen"

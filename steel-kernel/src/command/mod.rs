@@ -1,15 +1,17 @@
 //! Brigadier-compatible command parsing, execution, and sender handling.
 
 mod api;
-pub(crate) mod brigadier;
-mod builtins;
-pub(crate) mod execution;
+pub mod brigadier;
+pub mod difficulty;
+pub mod execution;
+pub mod game_mode;
 mod protocol;
 mod queue;
-mod registration;
+pub mod registration;
 pub mod sender;
-pub(crate) mod signing_context;
-pub(crate) mod storage;
+/// Signed-argument metadata attached to executed commands.
+pub mod signing_context;
+pub mod storage;
 
 use steel_utils::entity_events::EntityStatus;
 
@@ -25,16 +27,16 @@ pub use api::{
     CommandRegistrationError, CommandRegistry, CommandSource, CommandSuggestionContext,
     CommandSuggestions, SuspendedCommand, SuspendedCommandPoll, argument, literal,
 };
-pub(crate) use builtins::{
-    create_registered_dispatcher, gamemode::handle_client_request, player_can_change_difficulty,
-};
+pub use difficulty::player_can_change_difficulty;
 pub use execution::CommandSuspensionOrder;
+pub use game_mode::handle_client_request;
 pub(crate) use protocol::{command_suggestions_packet, command_tree_packet};
 pub use queue::CommandQueueFull;
 pub(crate) use queue::{
     COMMAND_REQUESTS_PER_TICK, COMMAND_RESUMPTIONS_PER_TICK, CommandRequest, CommandRequestQueue,
     PendingCommandExecutionQueue,
 };
+pub use registration::{BUILTIN_COMMAND_REGISTRARS, create_registered_dispatcher};
 
 pub(crate) type CommandDispatcher =
     BrigadierCommandDispatcher<InternalCommandSource, SteelCommandRuntime>;
@@ -83,8 +85,8 @@ impl CommandCompletion {
 /// Packet handlers still authorize game-mode and difficulty requests independently.
 pub(crate) fn client_permission_event(player: &Player, world: &World) -> EntityStatus {
     client_permission_event_for_capabilities(
-        builtins::gamemode::player_can_use_client_switcher(player, world),
-        builtins::player_can_change_difficulty(player, world),
+        game_mode::player_can_use_client_switcher(player, world),
+        player_can_change_difficulty(player, world),
     )
 }
 
@@ -100,7 +102,7 @@ const fn client_permission_event_for_capabilities(
 }
 
 /// Creates a [`CommandSyntaxError`] for a missing argument.
-pub(crate) fn missing_argument(name: &str) -> CommandSyntaxError {
+pub fn missing_argument(name: &str) -> CommandSyntaxError {
     CommandSyntaxError::dynamic(format!(
         "Parsed value for {name} is missing from the command context"
     ))

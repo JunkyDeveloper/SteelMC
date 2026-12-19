@@ -2,13 +2,17 @@ use std::sync::{Arc, Weak};
 
 use uuid::Uuid;
 
+use steel_utils::types::GameType;
+
 use super::TestConnection;
 use crate::config::RuntimeConfig;
+use crate::entity::PendingWorldChangeToken;
+use crate::entity::prelude::*;
 use crate::player::{ClientInformation, GameProfile, Player, PlayerConnection, PlayerSession};
 use crate::server::Server;
 use crate::world::World;
 
-pub(crate) fn test_runtime_config(max_players: u32) -> Arc<RuntimeConfig> {
+pub fn test_runtime_config(max_players: u32) -> Arc<RuntimeConfig> {
     Arc::new(RuntimeConfig {
         max_players,
         view_distance: 2,
@@ -26,7 +30,7 @@ pub(crate) fn test_runtime_config(max_players: u32) -> Arc<RuntimeConfig> {
     })
 }
 
-pub(crate) struct TestPlayerBuilder {
+pub struct TestPlayerBuilder {
     profile: GameProfile,
     connection: Arc<PlayerConnection>,
     world: Arc<World>,
@@ -44,7 +48,7 @@ enum TestPlayerContext {
 }
 
 impl TestPlayerBuilder {
-    pub(crate) fn new(world: Arc<World>, name: impl Into<String>, entity_id: i32) -> Self {
+    pub fn new(world: Arc<World>, name: impl Into<String>, entity_id: i32) -> Self {
         Self {
             profile: GameProfile::new(Uuid::new_v4(), name.into(), Vec::new())
                 .expect("test player name should be valid"),
@@ -56,7 +60,7 @@ impl TestPlayerBuilder {
         }
     }
 
-    pub(crate) fn uuid(mut self, uuid: Uuid) -> Self {
+    pub fn uuid(mut self, uuid: Uuid) -> Self {
         self.profile = GameProfile::new(
             uuid,
             self.profile.name().to_owned(),
@@ -66,17 +70,17 @@ impl TestPlayerBuilder {
         self
     }
 
-    pub(crate) fn connection(mut self, connection: Arc<PlayerConnection>) -> Self {
+    pub fn connection(mut self, connection: Arc<PlayerConnection>) -> Self {
         self.connection = connection;
         self
     }
 
-    pub(crate) fn detached_config(mut self, config: Arc<RuntimeConfig>) -> Self {
+    pub fn detached_config(mut self, config: Arc<RuntimeConfig>) -> Self {
         self.context = TestPlayerContext::Detached(config);
         self
     }
 
-    pub(crate) fn server(mut self, server: &Arc<Server>) -> Self {
+    pub fn server(mut self, server: &Arc<Server>) -> Self {
         self.context = TestPlayerContext::Server {
             server: Arc::downgrade(server),
             config: Arc::clone(&server.config),
@@ -84,12 +88,12 @@ impl TestPlayerBuilder {
         self
     }
 
-    pub(crate) fn client_information(mut self, client_information: ClientInformation) -> Self {
+    pub fn client_information(mut self, client_information: ClientInformation) -> Self {
         self.client_information = client_information;
         self
     }
 
-    pub(crate) fn build(self) -> Arc<Player> {
+    pub fn build(self) -> Arc<Player> {
         let (server, config) = match self.context {
             TestPlayerContext::Detached(config) => (Weak::new(), config),
             TestPlayerContext::Server { server, config } => (server, config),
@@ -111,4 +115,29 @@ impl TestPlayerBuilder {
         assert!(session.bind_initial_player(&player));
         player
     }
+}
+
+/// Starts a pending cross-domain switch on `player`, as the domain transfer path does.
+pub fn begin_domain_switch(player: &Player) -> PendingWorldChangeToken {
+    let Some(token) = player.begin_pending_world_change() else {
+        panic!("test player should accept a pending world change");
+    };
+    assert!(player.begin_domain_switch(token));
+    token
+}
+
+/// Completes a switch started by [`begin_domain_switch`].
+pub fn finish_domain_switch(player: &Player, token: PendingWorldChangeToken) {
+    assert!(player.finish_domain_switch(token));
+    assert!(player.finish_pending_world_change(token));
+}
+
+/// Moves `player` into `world` without the transfer protocol.
+pub fn place_player_in_world(player: &Player, world: Arc<World>) {
+    player.set_world(world);
+}
+
+/// Sets `player`'s game mode directly, clearing the previous game mode.
+pub fn force_game_mode(player: &Player, game_mode: GameType) {
+    player.restore_game_modes(game_mode, None);
 }

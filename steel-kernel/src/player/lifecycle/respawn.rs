@@ -38,8 +38,9 @@ pub struct PlayerRespawnConfig {
 }
 
 impl PlayerRespawnConfig {
+    /// Creates a respawn configuration.
     #[must_use]
-    pub(crate) const fn new(respawn_data: RespawnData, forced: bool) -> Self {
+    pub const fn new(respawn_data: RespawnData, forced: bool) -> Self {
         Self {
             respawn_data,
             forced,

@@ -284,7 +284,7 @@ impl OutgoingChatMessage {
 
     /// Builds an outgoing message payload from a command execution context.
     #[must_use]
-    pub(crate) fn from_command(
+    pub fn from_command(
         source: &CommandSource,
         argument_name: &str,
         message: TextComponent,

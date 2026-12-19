@@ -18,7 +18,7 @@ pub(crate) struct ReaderCursor {
 
 /// Reads command input while exposing Brigadier-compatible UTF-16 positions.
 #[derive(Clone, Debug)]
-pub(crate) struct StringReader<'input> {
+pub struct StringReader<'input> {
     input: &'input str,
     total_length: usize,
     cursor: ReaderCursor,

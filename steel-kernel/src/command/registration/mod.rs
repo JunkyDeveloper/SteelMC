@@ -20,6 +20,12 @@ use crate::permission::{
     PermissionSegment, PermissionState,
 };
 
+mod builtins;
+
+pub use builtins::{
+    BUILTIN_COMMAND_REGISTRARS, BuiltinCommandRegistrar, create_registered_dispatcher,
+};
+
 type CommandFactory<S> =
     dyn FnOnce(NodeId) -> CommandNodeBuilder<S, SteelCommandRuntime> + Send + 'static;
 
@@ -39,7 +45,7 @@ pub(crate) const fn entity_selector_advanced_permission_expr() -> PermissionExpr
 }
 
 /// One complete command tree and its stable owner identity.
-pub(crate) struct CommandRegistration<S>
+pub struct CommandRegistration<S>
 where
     S: CommandPermissionSource,
 {
@@ -57,7 +63,7 @@ where
     S: CommandPermissionSource,
 {
     /// Declares a command whose factory receives the target dispatcher's root.
-    pub(crate) fn new(
+    pub fn new(
         id: Identifier,
         factory: impl FnOnce(NodeId) -> CommandNodeBuilder<S, SteelCommandRuntime> + Send + 'static,
     ) -> Self {
@@ -74,7 +80,7 @@ where
 
     /// Adds a fixed unqualified alias owned by this command.
     #[must_use]
-    pub(crate) fn alias(mut self, alias: impl Into<Box<str>>) -> Self {
+    pub fn alias(mut self, alias: impl Into<Box<str>>) -> Self {
         self.aliases.push(alias.into());
         self
     }
@@ -83,13 +89,13 @@ where
     ///
     /// Commands that do not declare a collection fall back to [`DEFAULT_COMMAND_COLLECTION`].
     #[must_use]
-    pub(crate) fn permission_collection(mut self, collection: Identifier) -> Self {
+    pub fn permission_collection(mut self, collection: Identifier) -> Self {
         self.collection = Some(collection);
         self
     }
 
     /// Adds a permission to this command's collection.
-    pub(crate) fn collection_permission(mut self, permission: Identifier) -> Self {
+    pub fn collection_permission(mut self, permission: Identifier) -> Self {
         self.collection_members
             .push((None, PermissionGroupRule::permission(permission)));
         self
@@ -111,7 +117,7 @@ where
 
     /// Replaces the permission expression derived from this command's ID.
     #[must_use]
-    pub(crate) fn permission(mut self, permission: PermissionExpr) -> Self {
+    pub fn permission(mut self, permission: PermissionExpr) -> Self {
         self.permission = Some(permission);
         self
     }
@@ -122,7 +128,7 @@ where
     /// `minecraft.command.tick.freeze` permits only `/tick freeze`, while
     /// `minecraft.command.tick` permits every tick subcommand.
     #[must_use]
-    pub(crate) fn subcommand_permission<I, T>(mut self, path: I) -> Self
+    pub fn subcommand_permission<I, T>(mut self, path: I) -> Self
     where
         I: IntoIterator<Item = T>,
         T: Into<Box<str>>,
@@ -206,7 +212,7 @@ where
 }
 
 /// Collects command declarations before atomically constructing a dispatcher.
-pub(crate) struct CommandDispatcherBuilder<S>
+pub struct CommandDispatcherBuilder<S>
 where
     S: CommandPermissionSource,
 {
@@ -215,7 +221,7 @@ where
 }
 
 /// Built dispatcher and its discovery-only permission declarations.
-pub(crate) struct RegisteredCommandDispatcher<S>
+pub struct RegisteredCommandDispatcher<S>
 where
     S: CommandPermissionSource,
 {
@@ -228,6 +234,24 @@ impl<S> RegisteredCommandDispatcher<S>
 where
     S: CommandPermissionSource,
 {
+    /// Returns the built command graph.
+    #[cfg(any(test, feature = "test-support"))]
+    pub const fn dispatcher(&self) -> &CommandDispatcher<S, SteelCommandRuntime> {
+        &self.dispatcher
+    }
+
+    /// Takes the built command graph, dropping the registration metadata.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn into_dispatcher(self) -> CommandDispatcher<S, SteelCommandRuntime> {
+        self.dispatcher
+    }
+
+    /// Returns the permission keys declared by the registered commands.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn permissions(&self) -> &[Identifier] {
+        &self.permissions
+    }
+
     /// Returns the collection members contributed by commands.
     ///
     /// Command-derived permissions and explicit command collection grants are
@@ -249,7 +273,7 @@ where
     }
 
     /// Adds one declaration. Earlier declarations win unqualified collisions.
-    pub(crate) fn register(
+    pub fn register(
         &mut self,
         registration: CommandRegistration<S>,
     ) -> Result<(), CommandRegistrationError> {
@@ -618,65 +642,132 @@ fn validate_alias(alias: &str) -> Result<(), CommandRegistrationError> {
 
 /// A command declaration or its resulting Brigadier graph was invalid.
 #[derive(Debug, Error)]
-pub(crate) enum CommandRegistrationError {
+pub enum CommandRegistrationError {
+    /// The command id is not a valid command path.
     #[error("invalid command id '{0}'")]
     InvalidCommandId(Identifier),
+    /// Another command already uses this id.
     #[error("command id '{0}' is already registered")]
     DuplicateCommandId(Identifier),
+    /// One command produced the same root literal twice.
     #[error("command '{id}' claims root '{root}' more than once")]
-    DuplicateOwnedRoot { id: Identifier, root: Box<str> },
+    DuplicateOwnedRoot {
+        /// Command id.
+        id: Identifier,
+        /// Repeated root literal.
+        root: Box<str>,
+    },
+    /// The command's root node is an argument, not a literal.
     #[error("command '{id}' must produce a literal root")]
-    RootMustBeLiteral { id: Identifier },
+    RootMustBeLiteral {
+        /// Command id.
+        id: Identifier,
+    },
+    /// The command's root literal differs from its id path.
     #[error("command '{id}' produced root '{root}' instead of its id path")]
-    RootDoesNotMatchId { id: Identifier, root: Box<str> },
+    RootDoesNotMatchId {
+        /// Command id.
+        id: Identifier,
+        /// Root literal produced instead.
+        root: Box<str>,
+    },
+    /// A command alias is empty.
     #[error("command alias cannot be empty")]
     EmptyAlias,
+    /// A command alias contains whitespace.
     #[error("command alias '{0}' cannot contain whitespace")]
     AliasContainsWhitespace(Box<str>),
+    /// A command alias contains a namespace separator.
     #[error("command alias '{0}' cannot be namespaced")]
     NamespacedAlias(Box<str>),
+    /// No permission key could be derived from the command id.
     #[error("command '{id}' cannot derive a permission from its id: {source}")]
     InvalidDerivedPermission {
+        /// Command id.
         id: Identifier,
+        /// Why the derived key is invalid.
         #[source]
         source: PermissionKeyError,
     },
+    /// A command declares a collection id that is not a valid permission key.
     #[error("command '{id}' declares invalid permission collection '{collection}'")]
     InvalidPermissionCollection {
+        /// Command id.
         id: Identifier,
+        /// Invalid collection id.
         collection: Identifier,
     },
+    /// A command references a permission collection nobody declared.
     #[error("permission collection '{collection}' is not declared by code or vanilla data")]
-    UnknownPermissionCollection { collection: Identifier },
+    UnknownPermissionCollection {
+        /// Undeclared collection id.
+        collection: Identifier,
+    },
+    /// A command adds itself to a collection that cannot hold members.
     #[error("command collection member target '{collection}' is invalid")]
-    InvalidCollectionMemberTarget { collection: Identifier },
+    InvalidCollectionMemberTarget {
+        /// Rejected collection id.
+        collection: Identifier,
+    },
+    /// Commands were registered after the permission manager stopped accepting declarations.
     #[error("permission manager no longer accepts code declarations")]
     PermissionManagerNotDeclaring,
+    /// The permission manager rejected a declaration.
     #[error(transparent)]
     PermissionManager(#[from] PermissionManagerError),
+    /// Subcommand permissions were combined with an explicit root permission.
     #[error("command '{id}' cannot combine explicit and derived subcommand permissions")]
-    SubcommandPermissionsRequireDerivedRoot { id: Identifier },
+    SubcommandPermissionsRequireDerivedRoot {
+        /// Command id.
+        id: Identifier,
+    },
+    /// A subcommand permission path is empty.
     #[error("command '{id}' has an empty subcommand permission path")]
-    EmptySubcommandPermissionPath { id: Identifier },
+    EmptySubcommandPermissionPath {
+        /// Command id.
+        id: Identifier,
+    },
+    /// A subcommand permission path is not a valid permission key.
     #[error("command '{id}' has invalid subcommand permission path '{path}': {source}")]
     InvalidSubcommandPermissionPath {
+        /// Command id.
         id: Identifier,
+        /// Rejected subcommand path.
         path: String,
+        /// Why the path is invalid.
         #[source]
         source: PermissionKeyError,
     },
+    /// The same subcommand permission path is declared twice.
     #[error("command '{id}' declares subcommand permission path '{path}' more than once")]
-    DuplicateSubcommandPermissionPath { id: Identifier, path: String },
+    DuplicateSubcommandPermissionPath {
+        /// Command id.
+        id: Identifier,
+        /// Repeated subcommand path.
+        path: String,
+    },
+    /// No literal matches a declared subcommand permission path.
     #[error("command '{id}' has no literal at subcommand permission path '{path}'")]
-    MissingSubcommandPermissionPath { id: Identifier, path: String },
+    MissingSubcommandPermissionPath {
+        /// Command id.
+        id: Identifier,
+        /// Unmatched subcommand path.
+        path: String,
+    },
+    /// Several literals match a declared subcommand permission path.
     #[error("command '{id}' has {matches} literals at subcommand permission path '{path}'")]
     AmbiguousSubcommandPermissionPath {
+        /// Command id.
         id: Identifier,
+        /// Ambiguous subcommand path.
         path: String,
+        /// Number of matching literals.
         matches: usize,
     },
+    /// A root that passed validation was later replaced by an argument node.
     #[error("a validated command root unexpectedly became an argument")]
     UnexpectedArgumentRoot,
+    /// The resulting Brigadier graph is invalid.
     #[error(transparent)]
     InvalidGraph(#[from] RegistrationError),
 }

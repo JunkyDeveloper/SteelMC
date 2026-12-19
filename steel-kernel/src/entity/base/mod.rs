@@ -440,9 +440,9 @@ impl WeakSelf {
 
     /// A handle for an entity that lives outside an `Arc`, which can never
     /// hand out a [`SharedEntity`].
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     #[must_use]
-    pub(crate) const fn detached() -> Self {
+    pub const fn detached() -> Self {
         Self(None)
     }
 }

@@ -1,0 +1,30 @@
+[package]
+name = "steel-commands"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+steel-kernel.workspace = true
+steel-math.workspace = true
+steel-protocol.workspace = true
+steel-registry.workspace = true
+steel-utils.workspace = true
+
+chrono.workspace = true
+glam.workspace = true
+linkme.workspace = true
+rand.workspace = true
+simdnbt.workspace = true
+text_components.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt", "sync"] }
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+steel-kernel = { workspace = true, features = ["test-support"] }
+
+[lints]
+workspace = true

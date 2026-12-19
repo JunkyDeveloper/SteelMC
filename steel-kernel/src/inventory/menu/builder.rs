@@ -1037,7 +1037,7 @@ impl MenuBuilder {
     }
 
     /// Records a container to lock.
-    pub(crate) fn register_container(&mut self, container: impl Into<ContainerRef>) {
+    pub fn register_container(&mut self, container: impl Into<ContainerRef>) {
         let container_ref = container.into();
         let id = container_ref.container_id();
         if !self.container_refs.iter().any(|c| c.container_id() == id) {

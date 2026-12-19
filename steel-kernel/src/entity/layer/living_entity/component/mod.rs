@@ -897,7 +897,7 @@ impl LivingEntityBase {
     }
 
     /// Living state for tests that keep no synced data of their own.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     #[must_use]
     pub(crate) fn without_synced_data(entity_type: EntityTypeRef) -> Self {
         let equipment: Shared<dyn EntityEquipment> = OwnedEntityEquipment::new().into_shared();

@@ -1,0 +1,305 @@
+//! Vanilla main-hand enchantment command.
+
+use std::borrow::Cow;
+
+use text_components::{Modifier, TextComponent, format::Color, translation::TranslatedMessage};
+
+use steel_registry::{
+    REGISTRY, TaggedRegistryExt as _,
+    enchantment::{Enchantment, EnchantmentRef},
+    equipment::EquipmentSlot,
+    vanilla_enchantment_tags::EnchantmentTag,
+};
+use steel_utils::{Identifier, translations};
+
+use steel_kernel::command::{
+    brigadier::{ArgumentType, CommandNodeBuilder, CommandSyntaxError},
+    execution::{
+        CommandSource, SteelArgumentType, SteelCommandContext, SteelCommandRuntime, argument,
+        literal,
+    },
+    registration::CommandRegistration,
+};
+use steel_kernel::entity::EntityCast as _;
+use steel_kernel::entity::{Living, SharedEntity};
+
+pub(super) fn registration() -> CommandRegistration<CommandSource> {
+    CommandRegistration::new(Identifier::vanilla_static("enchant"), |_| command())
+}
+
+fn command() -> CommandNodeBuilder<CommandSource, SteelCommandRuntime> {
+    literal("enchant").then(
+        argument("targets", SteelArgumentType::entities()).then(
+            argument("enchantment", SteelArgumentType::enchantment())
+                .executes(enchant_default_level)
+                .then(
+                    argument("level", ArgumentType::integer(0, i32::MAX))
+                        .executes(enchant_with_level),
+                ),
+        ),
+    )
+}
+
+fn enchant_default_level(
+    context: &SteelCommandContext<CommandSource>,
+) -> Result<i32, CommandSyntaxError> {
+    enchant(context, 1)
+}
+
+fn enchant_with_level(
+    context: &SteelCommandContext<CommandSource>,
+) -> Result<i32, CommandSyntaxError> {
+    let level = context.integer("level")?;
+    enchant(context, level)
+}
+
+fn enchant(
+    context: &SteelCommandContext<CommandSource>,
+    level: i32,
+) -> Result<i32, CommandSyntaxError> {
+    let targets = context.entities("targets")?;
+    let enchantment = context.enchantment("enchantment")?;
+    let level = u32::try_from(level)
+        .map_err(|_| CommandSyntaxError::dynamic("Enchantment level cannot be negative"))?;
+    if level > enchantment.max_level {
+        let message = translations::COMMANDS_ENCHANT_FAILED_LEVEL
+            .message([level.to_string(), enchantment.max_level.to_string()])
+            .component();
+        return Err(CommandSyntaxError::dynamic(message));
+    }
+
+    let mut success = 0usize;
+    for target in &targets {
+        let Some(living) = target.cast::<Living<'_>>() else {
+            if targets.len() == 1 {
+                return Err(not_living_error(target));
+            }
+            continue;
+        };
+
+        match enchant_main_hand(&living, enchantment, level) {
+            EnchantTargetResult::Enchanted => success += 1,
+            EnchantTargetResult::Itemless if targets.len() == 1 => {
+                return Err(itemless_error(target));
+            }
+            EnchantTargetResult::Incompatible(item_name) if targets.len() == 1 => {
+                return Err(incompatible_error(item_name));
+            }
+            EnchantTargetResult::Itemless | EnchantTargetResult::Incompatible(_) => {}
+        }
+    }
+
+    if success == 0 {
+        return Err(CommandSyntaxError::dynamic(TextComponent::from(
+            &translations::COMMANDS_ENCHANT_FAILED,
+        )));
+    }
+
+    let enchantment_name = enchantment_display_name(enchantment, level);
+    let message = if let [target] = targets.as_slice() {
+        translations::COMMANDS_ENCHANT_SUCCESS_SINGLE
+            .message([
+                enchantment_name,
+                TextComponent::plain(target.plain_text_name()),
+            ])
+            .component()
+    } else {
+        translations::COMMANDS_ENCHANT_SUCCESS_MULTIPLE
+            .message([
+                enchantment_name,
+                TextComponent::from(targets.len().to_string()),
+            ])
+            .component()
+    };
+    context.source().send_success(&message, true);
+
+    i32::try_from(success).map_err(|_| {
+        CommandSyntaxError::dynamic("Enchanted entity count exceeds the command result range")
+    })
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum EnchantTargetResult {
+    Enchanted,
+    Itemless,
+    Incompatible(Box<str>),
+}
+
+fn enchant_main_hand(
+    target: &Living<'_>,
+    enchantment: EnchantmentRef,
+    level: u32,
+) -> EnchantTargetResult {
+    let mut result = EnchantTargetResult::Itemless;
+    target.with_equipment_slot(EquipmentSlot::MainHand, &mut |item| {
+        if item.is_empty() {
+            return;
+        }
+        if !enchantment.can_enchant(item.item())
+            || !Enchantment::is_compatible_with_existing(enchantment, item)
+        {
+            result =
+                EnchantTargetResult::Incompatible(item.item().key.to_string().into_boxed_str());
+            return;
+        }
+        result = EnchantTargetResult::Enchanted;
+    });
+
+    if result == EnchantTargetResult::Enchanted {
+        target.with_equipment_slot_mut(EquipmentSlot::MainHand, &mut |item| {
+            item.upgrade_enchantment(enchantment.key.clone(), level);
+        });
+    }
+    result
+}
+
+fn not_living_error(target: &SharedEntity) -> CommandSyntaxError {
+    let message = translations::COMMANDS_ENCHANT_FAILED_ENTITY
+        .message([TextComponent::plain(target.plain_text_name())])
+        .component();
+    CommandSyntaxError::dynamic(message)
+}
+
+fn itemless_error(target: &SharedEntity) -> CommandSyntaxError {
+    let message = translations::COMMANDS_ENCHANT_FAILED_ITEMLESS
+        .message([TextComponent::plain(target.plain_text_name())])
+        .component();
+    CommandSyntaxError::dynamic(message)
+}
+
+fn incompatible_error(item_name: Box<str>) -> CommandSyntaxError {
+    let message = translations::COMMANDS_ENCHANT_FAILED_INCOMPATIBLE
+        .message([TextComponent::plain(String::from(item_name))])
+        .component();
+    CommandSyntaxError::dynamic(message)
+}
+
+fn enchantment_display_name(enchantment: EnchantmentRef, level: u32) -> TextComponent {
+    let color = if REGISTRY
+        .enchantments
+        .is_in_tag(enchantment, EnchantmentTag::CURSE)
+    {
+        Color::Red
+    } else {
+        Color::Gray
+    };
+    let mut component = TextComponent::translated(TranslatedMessage {
+        key: Cow::Owned(format!(
+            "enchantment.{}.{}",
+            enchantment.key.namespace, enchantment.key.path
+        )),
+        args: None,
+        fallback: None,
+    })
+    .color(color);
+
+    if level != 1 || enchantment.max_level != 1 {
+        component =
+            component
+                .add_child(TextComponent::plain(" "))
+                .add_child(TextComponent::translated(TranslatedMessage {
+                    key: Cow::Owned(format!("enchantment.level.{level}")),
+                    args: None,
+                    fallback: None,
+                }));
+    }
+    component
+}
+
+#[cfg(test)]
+mod tests {
+    use steel_registry::{
+        equipment::EquipmentSlot, init_vanilla_registry, item_stack::ItemStack,
+        vanilla_enchantments, vanilla_entities, vanilla_items,
+    };
+
+    use super::{EnchantTargetResult, enchant_main_hand};
+    use crate::create_dispatcher;
+    use steel_kernel::command::{
+        brigadier::{ArgumentType, CommandDispatcher, NodeId},
+        execution::{CommandSource, SteelArgumentType, SteelCommandRuntime},
+    };
+    use steel_kernel::entity::prelude::*;
+    use steel_kernel::test_support::TestLivingEntity;
+
+    type Dispatcher = CommandDispatcher<CommandSource, SteelCommandRuntime>;
+
+    fn child(dispatcher: &Dispatcher, parent: NodeId, name: &str) -> NodeId {
+        let Some(children) = dispatcher.children(parent) else {
+            panic!("parent node should exist");
+        };
+        let Some(child) = children.iter().copied().find(|child| {
+            dispatcher
+                .node(*child)
+                .is_some_and(|node| node.name() == name)
+        }) else {
+            panic!("child {name} should exist");
+        };
+        child
+    }
+
+    #[test]
+    fn enchant_graph_uses_all_entities_and_an_enchantment_resource() {
+        init_vanilla_registry();
+        let Ok(dispatcher) = create_dispatcher() else {
+            panic!("built-in commands should register");
+        };
+        let enchant = child(&dispatcher, dispatcher.root(), "enchant");
+        let targets = child(&dispatcher, enchant, "targets");
+        assert_eq!(
+            dispatcher
+                .node(targets)
+                .and_then(|node| node.argument_type()),
+            Some(&SteelArgumentType::entities())
+        );
+
+        let enchantment = child(&dispatcher, targets, "enchantment");
+        assert_eq!(
+            dispatcher
+                .node(enchantment)
+                .and_then(|node| node.argument_type()),
+            Some(&SteelArgumentType::enchantment())
+        );
+        assert!(matches!(
+            dispatcher.node(enchantment),
+            Some(node) if node.is_executable()
+        ));
+
+        let level = child(&dispatcher, enchantment, "level");
+        assert_eq!(
+            dispatcher.node(level).and_then(|node| node.argument_type()),
+            Some(&SteelArgumentType::from(ArgumentType::integer(0, i32::MAX)))
+        );
+    }
+
+    #[test]
+    fn enchant_main_hand_applies_once_and_then_rejects_the_same_enchantment() {
+        init_vanilla_registry();
+        let target = TestLivingEntity::new(1, &vanilla_entities::ZOMBIE);
+        target.equip(
+            EquipmentSlot::MainHand,
+            ItemStack::new(&vanilla_items::DIAMOND_SWORD),
+        );
+
+        assert_eq!(
+            enchant_main_hand(&target.living(), &vanilla_enchantments::SHARPNESS, 1),
+            EnchantTargetResult::Enchanted
+        );
+        assert_eq!(main_hand_enchantment_level(&target), 1);
+        assert!(matches!(
+            enchant_main_hand(&target.living(), &vanilla_enchantments::SHARPNESS, 2),
+            EnchantTargetResult::Incompatible(_)
+        ));
+        assert_eq!(main_hand_enchantment_level(&target), 1);
+    }
+
+    fn main_hand_enchantment_level(target: &TestLivingEntity) -> i32 {
+        let mut level = 0;
+        target
+            .living()
+            .with_equipment_slot(EquipmentSlot::MainHand, &mut |item| {
+                level = item.get_enchantment_level(&vanilla_enchantments::SHARPNESS.key);
+            });
+        level
+    }
+}

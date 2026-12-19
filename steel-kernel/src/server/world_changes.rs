@@ -486,7 +486,7 @@ impl Server {
         Ok(())
     }
 
-    pub(super) fn process_domain_switches(self: &Arc<Self>) {
+    pub(crate) fn process_domain_switches(self: &Arc<Self>) {
         let switches = mem::take(&mut *self.pending_domain_switches.lock());
 
         for request in switches {

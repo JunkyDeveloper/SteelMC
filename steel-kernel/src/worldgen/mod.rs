@@ -14,7 +14,7 @@ pub mod generator;
 pub mod region;
 pub(crate) mod spawn;
 pub(crate) mod stages;
-pub(crate) mod structure;
+pub mod structure;
 pub mod surface;
 pub(crate) mod template;
 

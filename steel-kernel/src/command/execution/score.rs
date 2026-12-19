@@ -17,7 +17,7 @@ use crate::scoreboard::{ScoreHolder, Scoreboard};
 
 /// A score holder expression retained until command execution.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) enum ScoreHolderArgument {
+pub enum ScoreHolderArgument {
     /// A direct holder name, resolved against online players at execution time.
     Name(Box<str>),
     /// A UUID with its original token retained for name-only fallback.
@@ -30,7 +30,7 @@ pub(crate) enum ScoreHolderArgument {
 
 /// Wildcard expansion used by a score-holder consumer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum ScoreHolderWildcard {
+pub enum ScoreHolderWildcard {
     /// Wildcards resolve to no holders.
     Empty,
     /// Wildcards resolve to every holder tracked by the current domain scoreboard.
@@ -66,7 +66,7 @@ impl ScoreHolderArgument {
 
 /// Inclusive integer bounds used by vanilla range arguments.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct IntRange {
+pub struct IntRange {
     minimum: Option<i32>,
     maximum: Option<i32>,
 }
@@ -76,7 +76,7 @@ impl IntRange {
         Self { minimum, maximum }
     }
 
-    pub(crate) const fn matches(self, value: i32) -> bool {
+    pub const fn matches(self, value: i32) -> bool {
         if let Some(minimum) = self.minimum
             && value < minimum
         {

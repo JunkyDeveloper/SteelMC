@@ -29,7 +29,7 @@ impl World {
     }
 
     /// Sets the level difficulty and broadcasts the new value to its players.
-    pub(crate) fn set_difficulty(&self, difficulty: Difficulty) {
+    pub fn set_difficulty(&self, difficulty: Difficulty) {
         let locked = {
             let mut level_data = self.level_data.write();
             level_data.data_mut().difficulty = difficulty;

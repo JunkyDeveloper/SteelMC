@@ -7,7 +7,7 @@ use steel_protocol::packet_traits::{CompressionInfo, EncodedPacket};
 use crate::player::connection::NetworkConnection;
 
 #[derive(Default)]
-pub(crate) struct TestConnection {
+pub struct TestConnection {
     closed: AtomicBool,
 }
 

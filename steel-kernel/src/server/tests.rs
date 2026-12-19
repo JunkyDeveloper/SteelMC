@@ -1,16 +1,11 @@
 use std::ptr;
 use std::thread;
 use std::{
-    cell::Cell,
-    env::temp_dir,
     io::Cursor,
-    path::{Path, PathBuf},
+    path::Path,
     slice,
-    sync::{
-        Arc, Weak,
-        atomic::{AtomicBool, Ordering},
-    },
-    time::{Duration, SystemTime, UNIX_EPOCH},
+    sync::{Arc, Weak},
+    time::Duration,
 };
 
 use glam::DVec3;
@@ -38,7 +33,7 @@ use steel_registry::item_stack::ItemStack;
 use steel_registry::packets::play::{
     C_ADD_ENTITY, C_CLEAR_TITLES, C_GAME_EVENT, C_PLAYER_COMBAT_END, C_PLAYER_INFO_UPDATE,
     C_SET_ACTION_BAR_TEXT, C_SET_SUBTITLE_TEXT, C_SET_TITLE_TEXT, C_SET_TITLES_ANIMATION,
-    C_SYSTEM_CHAT, C_UPDATE_ADVANCEMENTS,
+    C_UPDATE_ADVANCEMENTS,
 };
 use steel_registry::vanilla_damage_types;
 use steel_registry::{
@@ -66,13 +61,12 @@ use super::{
     RootVehicleRestoreJob, Server, SyncMutex, TabListTickStats, UnpreparedDomainPlayerData,
     UnpreparedDomainPlayerState, WorldEntry, can_entity_return_from_end_to_overworld,
     cap_positive_thread_count, is_allowed_to_enter_portal_target, is_end_return_transition,
-    offline_uuid, portal_entity_still_valid, test_server_with_worlds_and_config,
-    validate_player_permission_group_update,
+    offline_uuid, portal_entity_still_valid, validate_player_permission_group_update,
 };
 use crate::behavior::init_behaviors;
 use crate::command::execution::{
-    CommandArgumentSource, CommandExecutionContext, CommandPermissionSource, CommandResultCallback,
-    CommandSource, ExecutionCommandSource, ExecutionStop, parse_entity_selector_text,
+    CommandArgumentSource, CommandPermissionSource, CommandResultCallback, CommandSource,
+    ExecutionCommandSource, parse_entity_selector_text,
 };
 use crate::command::sender::{CommandExecutionOwner, CommandSender};
 use crate::config::{ResolvedDomainConfig, RuntimeConfig, WorldsConfig};
@@ -93,50 +87,12 @@ use crate::player::connection::NetworkConnection;
 use crate::player::player_data::PersistentSlot;
 use crate::player::{Player, PlayerConnection, PlayerRespawnConfig, ResetReason};
 use crate::portal::{WorldChangeRequest, WorldSelection};
+use crate::test_support::server::*;
 use crate::test_support::{
     TestPlayerBuilder, fresh_loaded_test_world, fresh_test_derived_world, fresh_test_world,
     fresh_test_world_in_domain, insert_ready_full_chunk,
 };
 use crate::world::World;
-
-struct TestConnection {
-    sent_packets: Arc<SyncMutex<Vec<EncodedPacket>>>,
-    closed: AtomicBool,
-    disconnect_reason: Arc<SyncMutex<Option<TextComponent>>>,
-}
-
-impl NetworkConnection for TestConnection {
-    fn compression(&self) -> Option<CompressionInfo> {
-        None
-    }
-
-    fn send_encoded(&self, packet: EncodedPacket) {
-        self.sent_packets.lock().push(packet);
-    }
-
-    fn send_encoded_bundle(&self, packets: Vec<EncodedPacket>) {
-        self.sent_packets.lock().extend(packets);
-    }
-
-    fn disconnect_with_reason(&self, reason: TextComponent) {
-        *self.disconnect_reason.lock() = Some(reason);
-        self.close();
-    }
-
-    fn tick(&self) {}
-
-    fn latency(&self) -> i32 {
-        0
-    }
-
-    fn close(&self) {
-        self.closed.store(true, Ordering::Release);
-    }
-
-    fn closed(&self) -> bool {
-        self.closed.load(Ordering::Acquire)
-    }
-}
 
 struct RecordingConnection {
     packets: Arc<SyncMutex<Vec<EncodedPacket>>>,
@@ -193,60 +149,9 @@ fn test_runtime_config_with_max_players(max_players: u32) -> Arc<RuntimeConfig> 
     })
 }
 
-fn test_storage_root(name: &str) -> PathBuf {
-    let unique = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |duration| duration.as_nanos());
-    temp_dir().join(format!("steel-server-{name}-{unique}"))
-}
-
-async fn test_server(
-    world: Arc<World>,
-    player_permission_states: PermissionSubjectIndex,
-) -> Result<Arc<Server>, String> {
-    test_server_with_max_players(world, player_permission_states, 1).await
-}
-
-async fn test_server_with_max_players(
-    world: Arc<World>,
-    player_permission_states: PermissionSubjectIndex,
-    max_players: u32,
-) -> Result<Arc<Server>, String> {
-    let domain = ResolvedDomainConfig {
-        name: world.domain().to_owned(),
-        default_world: world.key.clone(),
-        worlds: vec![world.key.clone()],
-    };
-    test_server_with_worlds_and_config(
-        domain.name.clone(),
-        slice::from_ref(&domain),
-        slice::from_ref(&world),
-        player_permission_states,
-        test_runtime_config_with_max_players(max_players),
-    )
-    .await
-}
-
-async fn test_server_with_worlds(
-    default_domain: String,
-    domains: &[ResolvedDomainConfig],
-    loaded_worlds: &[Arc<World>],
-    player_permission_states: PermissionSubjectIndex,
-) -> Result<Arc<Server>, String> {
-    test_server_with_worlds_and_config(
-        default_domain,
-        domains,
-        loaded_worlds,
-        player_permission_states,
-        test_runtime_config(),
-    )
-    .await
-}
-
 mod connection_lifecycle;
 mod loot_containers;
 mod loot_saves;
-mod perf;
 mod player_limit;
 
 #[test]
@@ -2284,153 +2189,6 @@ const DESTINATION: PreparedSpawn = PreparedSpawn {
 /// What the rotation-entry tests turn the player to.
 const TURNED: (f32, f32) = (200.0, 15.0);
 
-/// Where a player's saved location in the target domain is.
-const SAVED_POS: [f64; 3] = [8.5, 70.0, 8.5];
-
-/// A server with the domains `source` and `target`, of one world each.
-struct TwoDomains<'a> {
-    source: &'a Arc<World>,
-    target: &'a Arc<World>,
-    server: Arc<Server>,
-    tick: Cell<u64>,
-}
-
-impl TwoDomains<'_> {
-    /// Runs `test` against a fresh server whose worlds have their origin chunk loaded. `key`
-    /// keeps each test's worlds apart.
-    fn run(key: &'static str, test: impl AsyncFnOnce(&TwoDomains<'_>)) {
-        init_vanilla_registry();
-        init_entities();
-        init_behaviors();
-        let source = fresh_test_world_in_domain("source", key);
-        let target = fresh_test_world_in_domain("target", key);
-        for world in [&source.world, &target.world] {
-            insert_ready_full_chunk(world, ChunkPos::new(0, 0));
-        }
-        let Ok(runtime) = Builder::new_current_thread().enable_all().build() else {
-            panic!("test runtime should initialize");
-        };
-        runtime.block_on(async {
-            let domains = [&source.world, &target.world].map(|world| ResolvedDomainConfig {
-                name: world.domain().to_owned(),
-                default_world: world.key.clone(),
-                worlds: vec![world.key.clone()],
-            });
-            let worlds = [Arc::clone(&source.world), Arc::clone(&target.world)];
-            let server = test_server_with_worlds(
-                "source".to_owned(),
-                &domains,
-                &worlds,
-                PermissionSubjectIndex::new(),
-            )
-            .await;
-            let Ok(server) = server else {
-                panic!("test server should initialize");
-            };
-            test(&TwoDomains {
-                source: &source.world,
-                target: &target.world,
-                server,
-                tick: Cell::new(0),
-            })
-            .await;
-        });
-    }
-
-    /// Adds a player with `uuid` to the source world.
-    fn join_source(&self, uuid: u128) -> Arc<Player> {
-        let (player, _) = test_player_with_uuid_and_packets(
-            &self.server,
-            Arc::clone(self.source),
-            Uuid::from_u128(uuid),
-            "TestPlayer",
-            next_entity_id(),
-        );
-        assert!(self.server.online_players.insert(Arc::clone(&player)));
-        assert!(
-            self.source
-                .add_player(Arc::clone(&player), ResetReason::InitialJoin)
-        );
-        let _ = player.mark_joined_world();
-        player
-    }
-
-    /// Makes `player` an operator and returns a command source for it.
-    fn operator_source(&self, player: &Arc<Player>) -> CommandSource {
-        let op_group = self.server.permissions.op_group();
-        self.server.player_permission_states.write().set(
-            player.gameprofile.id(),
-            PermissionSubjectState::new(vec![op_group.clone()], PermissionSet::new()),
-        );
-        player.set_permission_state(
-            vec![op_group],
-            PermissionSet::new(),
-            PermissionMetadataSet::new(),
-            PermissionSet::new(),
-            PermissionMetadataSet::new(),
-        );
-        CommandSource::new(
-            CommandSender::Player(Arc::clone(player)),
-            Arc::clone(&self.server),
-        )
-    }
-
-    /// Saved data for `player` at [`SAVED_POS`] in the target world.
-    fn saved_in_target(&self, player: &Player) -> PersistentPlayerData {
-        let mut saved = PersistentPlayerData::from_player(player);
-        saved.world = self.target.key.to_string();
-        saved.entity.pos = SAVED_POS;
-        saved
-    }
-
-    async fn save_target_data(&self, player: &Player, data: &PersistentPlayerData) {
-        let saved = self
-            .server
-            .player_data_storage
-            .save_domain_data("target", player.gameprofile.id(), data)
-            .await;
-        if let Err(error) = saved {
-            panic!("target-domain data should save: {error}");
-        }
-    }
-
-    /// Queues `player`'s entry into the target world and processes the domain switch request.
-    fn queue_target_entry(&self, player: &Arc<Player>, entry: WorldEntry) {
-        let queued =
-            self.server
-                .queue_player_world_selection(Arc::clone(player), self.target, entry);
-        if let Err(error) = queued {
-            panic!("the world selection should queue: {error}");
-        }
-        self.server.process_domain_switches();
-    }
-
-    /// Processes queued domain switches and ticks until every job has finished.
-    async fn run_domain_switches(&self) {
-        self.server.process_domain_switches();
-        assert!(
-            self.tick_until(|| self.server.jobs.is_empty()).await,
-            "the jobs should finish"
-        );
-    }
-
-    /// Advances chunk scheduling and server jobs until `done` holds; `false` if it never does.
-    async fn tick_until(&self, mut done: impl FnMut() -> bool) -> bool {
-        for _ in 0..10_000 {
-            let tick = self.tick.get() + 1;
-            self.tick.set(tick);
-            self.source.chunk_map.advance_scheduling();
-            self.target.chunk_map.advance_scheduling();
-            self.server.tick_jobs(tick, true);
-            if done() {
-                return true;
-            }
-            sleep(Duration::from_millis(1)).await;
-        }
-        false
-    }
-}
-
 #[test]
 fn cross_domain_world_selection_overrides_the_destination_or_only_the_rotation() {
     TwoDomains::run("dest_spawn", async |domains| {
@@ -2632,98 +2390,6 @@ fn awkward_saved_data_does_not_break_an_exact_or_rotation_entry() {
                 WorldEntry::Usual => unreachable!("the cases use an exact or a rotation entry"),
             }
             check(&player, domains.target);
-        }
-    });
-}
-
-#[test]
-fn domain_command_accepts_its_forms_and_keeps_the_players_own_rotation() {
-    TwoDomains::run("rot_spawn", async |domains| {
-        let player = domains.join_source(91);
-        player.set_rotation((77.0, 12.0));
-        let source = domains.operator_source(&player);
-        let server = &domains.server;
-
-        // The forms `/domain` accepts: a world alone, with a location, with a location and a
-        // rotation, or with only a rotation.
-        let world_key = &domains.target.key;
-        let accepted = |command: &str| {
-            let dispatcher = server.command_dispatcher.read();
-            let parse = dispatcher.parse(command, source.clone());
-            dispatcher.context_chain(parse).is_ok()
-        };
-        for command in [
-            format!("domain {world_key}"),
-            format!("domain {world_key} 1 2 3"),
-            format!("domain {world_key} 1 2 3 45 10"),
-            format!("domain {world_key} 45 10"),
-        ] {
-            assert!(accepted(&command), "{command} should be accepted");
-        }
-        for command in [
-            format!("domain {world_key} 1 2 3 4"),
-            format!("domain {world_key} abc"),
-        ] {
-            assert!(!accepted(&command), "{command} should be rejected");
-        }
-
-        // `rotated` changes the source's rotation but not the player's, as for `/tp`.
-        run_command(
-            server,
-            source,
-            &format!("execute rotated 0 0 run domain {world_key} 10 70 10"),
-        );
-        domains.run_domain_switches().await;
-
-        assert!(domains.target.contains_player(&player));
-        assert_eq!(player.position(), DVec3::new(10.5, 70.0, 10.5));
-        assert_eq!(player.rotation(), (77.0, 12.0));
-    });
-}
-
-#[test]
-fn domain_and_teleport_check_the_location_and_rotation_like_vanilla() {
-    TwoDomains::run("huge_rot", async |domains| {
-        let player = domains.join_source(92);
-        player.set_rotation((77.0, 12.0));
-        let server = &domains.server;
-        // A source captures the player's rotation, so each command gets a fresh one.
-        let source = || domains.operator_source(&player);
-
-        // The yaw parses as a double too large for `f32`, so it becomes infinite. Vanilla discards
-        // a rotation component that is not finite and keeps the entity's own.
-        let huge = format!("1{}", "0".repeat(45));
-        run_command(server, source(), &format!("tp @s 0 70 0 {huge} 30"));
-        assert_eq!(player.rotation(), (77.0, 30.0));
-        run_command(server, source(), &format!("tp @s 0 70 0 ~{huge} ~"));
-        assert_eq!(player.rotation(), (77.0, 30.0));
-
-        let world_key = &domains.target.key;
-        // Outside the spawnable bounds `/domain` fails like `/teleport` and queues nothing.
-        run_command(
-            server,
-            source(),
-            &format!("domain {world_key} 30000000 70 0"),
-        );
-        assert!(server.pending_domain_switches.lock().is_empty());
-
-        for (command, expected) in [
-            (format!("domain {world_key} 1 70 1 {huge} 30"), (77.0, 30.0)),
-            (format!("domain {world_key} {huge} 30"), (77.0, 30.0)),
-            (format!("domain {world_key} 1 70 1 370 30"), (10.0, 30.0)),
-        ] {
-            run_command(server, source(), &command);
-            let Some(request) = server.pending_domain_switches.lock().pop() else {
-                panic!("{command} should queue a domain switch");
-            };
-            let rotation = match request.entry {
-                WorldEntry::Exact(spawn) => spawn.rotation,
-                WorldEntry::Rotation(rotation) => rotation,
-                WorldEntry::Usual => panic!("{command} should not queue the usual entry"),
-            };
-            assert_eq!(rotation, expected, "{command}");
-            assert!(player.finish_domain_switch(request.pending_token));
-            assert!(player.finish_pending_world_change(request.pending_token));
         }
     });
 }
@@ -2982,150 +2648,6 @@ fn test_persistent_entity(entity_type: EntityTypeRef, uuid: [u8; 16]) -> Persist
         nbt_data: Vec::new(),
         passengers: Vec::new(),
     }
-}
-
-fn test_player_with_connection(
-    server: &Arc<Server>,
-    world: Arc<World>,
-    name: &str,
-    entity_id: i32,
-    connection: Arc<PlayerConnection>,
-) -> Arc<Player> {
-    TestPlayerBuilder::new(world, name, entity_id)
-        .connection(connection)
-        .server(server)
-        .build()
-}
-
-struct TestConnectionHandles {
-    connection: Arc<PlayerConnection>,
-    sent_packets: Arc<SyncMutex<Vec<EncodedPacket>>>,
-    disconnect_reason: Arc<SyncMutex<Option<TextComponent>>>,
-}
-
-fn test_connection() -> TestConnectionHandles {
-    let sent_packets = Arc::new(SyncMutex::new(Vec::new()));
-    let disconnect_reason = Arc::new(SyncMutex::new(None));
-    let connection = Arc::new(PlayerConnection::Other(Box::new(TestConnection {
-        sent_packets: Arc::clone(&sent_packets),
-        closed: AtomicBool::new(false),
-        disconnect_reason: Arc::clone(&disconnect_reason),
-    })));
-    TestConnectionHandles {
-        connection,
-        sent_packets,
-        disconnect_reason,
-    }
-}
-
-fn test_player_with_packets(
-    server: &Arc<Server>,
-    world: Arc<World>,
-    name: &str,
-    entity_id: i32,
-) -> (Arc<Player>, Arc<SyncMutex<Vec<EncodedPacket>>>) {
-    let TestConnectionHandles {
-        connection,
-        sent_packets,
-        ..
-    } = test_connection();
-    let player = test_player_with_connection(server, world, name, entity_id, connection);
-    (player, sent_packets)
-}
-
-fn test_player_with_uuid_and_packets(
-    server: &Arc<Server>,
-    world: Arc<World>,
-    uuid: Uuid,
-    name: &str,
-    entity_id: i32,
-) -> (Arc<Player>, Arc<SyncMutex<Vec<EncodedPacket>>>) {
-    let TestConnectionHandles {
-        connection,
-        sent_packets,
-        ..
-    } = test_connection();
-    let player = TestPlayerBuilder::new(world, name, entity_id)
-        .uuid(uuid)
-        .connection(connection)
-        .server(server)
-        .build();
-    (player, sent_packets)
-}
-
-fn decode_system_chat(packet: &EncodedPacket) -> TextComponent {
-    let mut cursor = Cursor::new(packet.encoded_data.as_slice());
-    let packet_length = VarInt::read(&mut cursor);
-    assert!(packet_length.is_ok(), "packet length should decode");
-    let packet_id = VarInt::read(&mut cursor);
-    let Ok(packet_id) = packet_id else {
-        panic!("packet id should decode");
-    };
-    assert_eq!(packet_id.0, C_SYSTEM_CHAT, "packet should be system chat");
-    let component = TextComponent::read(&mut cursor);
-    let Ok(component) = component else {
-        panic!("system chat component should decode");
-    };
-    component
-}
-
-/// Parses `command` for `source` and runs it to completion on `server`.
-fn run_command(server: &Server, source: CommandSource, command: &str) {
-    let chain = {
-        let dispatcher = server.command_dispatcher.read();
-        let parse = dispatcher.parse(command, source.clone());
-        dispatcher.context_chain(parse)
-    };
-    let chain = match chain {
-        Ok(chain) => chain,
-        Err(error) => panic!("{command} should parse: {error}"),
-    };
-    let mut execution = CommandExecutionContext::for_source(&source);
-    execution.queue_initial_command(chain, source, CommandResultCallback::empty());
-    assert!(matches!(execution.run(), ExecutionStop::Completed));
-}
-
-fn packet_id(packet: &EncodedPacket) -> i32 {
-    let mut cursor = Cursor::new(packet.encoded_data.as_slice());
-    assert!(
-        VarInt::read(&mut cursor).is_ok(),
-        "packet length should decode"
-    );
-    match VarInt::read(&mut cursor) {
-        Ok(packet_id) => packet_id.0,
-        Err(error) => panic!("packet id should decode: {error}"),
-    }
-}
-
-fn packet_payload(packet: &EncodedPacket, expected_id: i32) -> Vec<u8> {
-    let mut cursor = Cursor::new(packet.encoded_data.as_slice());
-    assert!(
-        VarInt::read(&mut cursor).is_ok(),
-        "packet length should decode"
-    );
-    let Ok(packet_id) = VarInt::read(&mut cursor) else {
-        panic!("packet id should decode");
-    };
-    assert_eq!(packet_id.0, expected_id);
-    packet.encoded_data.as_slice()[cursor.position() as usize..].to_vec()
-}
-
-fn packet_payloads(packets: &SyncMutex<Vec<EncodedPacket>>, expected_id: i32) -> Vec<Vec<u8>> {
-    packets
-        .lock()
-        .iter()
-        .filter(|packet| packet_id(packet) == expected_id)
-        .map(|packet| packet_payload(packet, expected_id))
-        .collect()
-}
-
-fn decode_text_component(payload: &[u8]) -> TextComponent {
-    let mut cursor = Cursor::new(payload);
-    let Ok(component) = TextComponent::read(&mut cursor) else {
-        panic!("title component should decode");
-    };
-    assert_eq!(cursor.position() as usize, payload.len());
-    component
 }
 
 fn decode_initial_player_info_hat(packet: &EncodedPacket) -> (Uuid, bool) {
@@ -4133,59 +3655,6 @@ fn ender_pearl_end_return_requires_owner_seen_credits_when_owner_is_player() {
 }
 
 #[test]
-fn damage_command_records_by_entity_as_the_responsible_player() {
-    let world_fixture = fresh_test_world("damage-command-attribution");
-    let world = &world_fixture.world;
-    let runtime = Builder::new_current_thread().enable_all().build();
-    let Ok(runtime) = runtime else {
-        panic!("test runtime should initialize");
-    };
-    runtime.block_on(async {
-        let server = test_server(Arc::clone(world), PermissionSubjectIndex::new()).await;
-        let Ok(server) = server else {
-            panic!("test server should initialize");
-        };
-
-        let target_uuid = Uuid::from_u128(1);
-        let attacker_uuid = Uuid::from_u128(2);
-        let (target, _) =
-            test_player_with_uuid_and_packets(&server, Arc::clone(world), target_uuid, "Victim", 1);
-        let (attacker, _) = test_player_with_uuid_and_packets(
-            &server,
-            Arc::clone(world),
-            attacker_uuid,
-            "Attacker",
-            101,
-        );
-
-        assert!(world.add_player(Arc::clone(&target), ResetReason::InitialJoin));
-        assert!(world.add_player(Arc::clone(&attacker), ResetReason::InitialJoin));
-        assert!(server.online_players.insert(Arc::clone(&target)));
-        assert!(server.online_players.insert(Arc::clone(&attacker)));
-        let _ = target.mark_joined_world();
-        let _ = attacker.mark_joined_world();
-        target.set_client_loaded(true);
-        attacker.set_client_loaded(true);
-
-        let source = CommandSource::new(CommandSender::Console, Arc::clone(&server));
-        run_command(
-            &server,
-            source,
-            "damage Victim 1 minecraft:player_attack by Attacker",
-        );
-
-        assert_eq!(
-            target.living().last_hurt_by_player_uuid(),
-            Some(attacker_uuid),
-            "the `by` entity must be recorded as the player responsible for damage"
-        );
-
-        drop((target, attacker));
-        drop(server);
-    });
-}
-
-#[test]
 fn sync_tab_list_sends_single_batched_update_to_joiner() {
     let world_fixture = fresh_test_world("sync-tab-list-batch");
     let world = &world_fixture.world;
@@ -4224,150 +3693,6 @@ fn sync_tab_list_sends_single_batched_update_to_joiner() {
             existing2_packets.lock().len(),
             1,
             "existing players receive only the join announcement"
-        );
-
-        drop(server);
-    });
-}
-
-#[test]
-fn title_command_delivers_vanilla_packets_to_recorded_connections() {
-    let world_fixture = fresh_test_world("title-command");
-    let world = &world_fixture.world;
-    let runtime = Builder::new_current_thread().enable_all().build();
-    let Ok(runtime) = runtime else {
-        panic!("test runtime should initialize");
-    };
-
-    runtime.block_on(async {
-        let server = test_server(Arc::clone(world), PermissionSubjectIndex::new()).await;
-        let Ok(server) = server else {
-            panic!("test server should initialize");
-        };
-
-        let (alice, alice_packets) =
-            test_player_with_packets(&server, Arc::clone(world), "Alice", 1);
-        let (bob, bob_packets) = test_player_with_packets(&server, Arc::clone(world), "Bob", 2);
-        assert!(world.add_player(Arc::clone(&alice), ResetReason::InitialJoin));
-        assert!(world.add_player(Arc::clone(&bob), ResetReason::InitialJoin));
-        assert!(server.online_players.insert(Arc::clone(&alice)));
-        assert!(server.online_players.insert(Arc::clone(&bob)));
-        let _ = alice.mark_joined_world();
-        let _ = bob.mark_joined_world();
-        alice.set_client_loaded(true);
-        bob.set_client_loaded(true);
-
-        let execute = |command: &str, source_entity: Option<SharedEntity>| -> (bool, i32) {
-            let result = Arc::new(SyncMutex::new(None));
-            let result_for_callback = Arc::clone(&result);
-            let callback = CommandResultCallback::new(move |success, value| {
-                *result_for_callback.lock() = Some((success, value));
-            });
-            let mut source = CommandSource::new(CommandSender::Console, Arc::clone(&server));
-            if let Some(source_entity) = source_entity {
-                source = source.with_entity(source_entity);
-            }
-            run_command(&server, source.with_callback(callback), command);
-
-            let Some(result) = *result.lock() else {
-                panic!("title command should report a result");
-            };
-            result
-        };
-
-        assert_eq!(
-            execute(
-                "title @a title {text:\"Hello \",extra:[{selector:\"@s\"}]}",
-                Some(Arc::<Player>::clone(&alice)),
-            ),
-            (true, 2)
-        );
-        let mut titles = packet_payloads(&alice_packets, C_SET_TITLE_TEXT)
-            .into_iter()
-            .chain(packet_payloads(&bob_packets, C_SET_TITLE_TEXT))
-            .map(|payload| decode_text_component(&payload).to_plain(&DisplayResolutor))
-            .collect::<Vec<_>>();
-        titles.sort_unstable();
-        assert_eq!(titles, ["Hello Alice", "Hello Alice"]);
-
-        assert_eq!(
-            execute("title Alice subtitle {text:\"Sub\"}", None),
-            (true, 1)
-        );
-        let subtitle = packet_payloads(&alice_packets, C_SET_SUBTITLE_TEXT);
-        assert_eq!(subtitle.len(), 1);
-        assert_eq!(
-            decode_text_component(&subtitle[0]).to_plain(&DisplayResolutor),
-            "Sub"
-        );
-
-        assert_eq!(
-            execute("title Bob actionbar {text:\"Bar\"}", None),
-            (true, 1)
-        );
-        let actionbar = packet_payloads(&bob_packets, C_SET_ACTION_BAR_TEXT);
-        assert_eq!(actionbar.len(), 1);
-        assert_eq!(
-            decode_text_component(&actionbar[0]).to_plain(&DisplayResolutor),
-            "Bar"
-        );
-
-        assert_eq!(execute("title @a times 1.5s 2t 3t", None), (true, 2));
-        let expected_times = [0, 0, 0, 30, 0, 0, 0, 2, 0, 0, 0, 3];
-        let alice_times = packet_payloads(&alice_packets, C_SET_TITLES_ANIMATION);
-        let bob_times = packet_payloads(&bob_packets, C_SET_TITLES_ANIMATION);
-        assert_eq!(alice_times, [expected_times]);
-        assert_eq!(bob_times, [expected_times]);
-
-        assert_eq!(execute("title Alice clear", None), (true, 1));
-        assert_eq!(packet_payloads(&alice_packets, C_CLEAR_TITLES), [vec![0]]);
-        assert_eq!(execute("title Bob reset", None), (true, 1));
-        assert_eq!(packet_payloads(&bob_packets, C_CLEAR_TITLES), [vec![1]]);
-
-        drop((alice, bob, server));
-    });
-}
-
-#[test]
-fn setblock_command_places_blocks_and_keep_mode_skips_occupied_positions() {
-    use steel_registry::blocks::block_state_ext::BlockStateExt as _;
-    use steel_registry::init_vanilla_registry;
-
-    use crate::block_entity::init_block_entities;
-
-    init_vanilla_registry();
-    init_behaviors();
-    init_block_entities();
-    let world_fixture = fresh_loaded_test_world("setblock-command");
-    let world = &world_fixture.world;
-    let runtime = Builder::new_current_thread().enable_all().build();
-    let Ok(runtime) = runtime else {
-        panic!("test runtime should initialize");
-    };
-    runtime.block_on(async {
-        let server = test_server(Arc::clone(world), PermissionSubjectIndex::new()).await;
-        let Ok(server) = server else {
-            panic!("test server should initialize");
-        };
-
-        let run = |command: &str| {
-            let source = CommandSource::new(CommandSender::Console, Arc::clone(&server));
-            run_command(&server, source, command);
-        };
-
-        let pos = BlockPos::new(8, 64, 8);
-        run("setblock 8 64 8 minecraft:stone");
-        assert_eq!(
-            world.get_block_state(pos).get_block(),
-            &vanilla_blocks::STONE,
-            "setblock must place the requested block"
-        );
-
-        run("setblock 8 64 8 minecraft:dirt keep");
-        assert_eq!(
-            world.get_block_state(pos).get_block(),
-            &vanilla_blocks::STONE,
-            "keep mode must not replace an occupied position"
         );
 
         drop(server);

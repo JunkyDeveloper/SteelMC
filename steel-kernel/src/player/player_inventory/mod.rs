@@ -19,7 +19,7 @@ mod player_handlers;
 
 pub use self::core::PlayerInventory;
 pub use container::InvalidHotbarSlot;
-pub(crate) use container::armor_equipment;
+pub use container::armor_equipment;
 pub use equipment::EquipmentSwapResult;
 
 /// Inputs supplied when an external menu factory is safe to execute.

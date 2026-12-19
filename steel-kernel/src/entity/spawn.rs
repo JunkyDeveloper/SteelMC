@@ -28,33 +28,54 @@ use crate::world::World;
 /// such as equipment and group data.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EntitySpawnReason {
+    /// Natural spawning cycle.
     Natural,
+    /// Placed during chunk generation.
     ChunkGeneration,
+    /// Monster spawner block.
     Spawner,
+    /// Placed by a structure.
     Structure,
+    /// Born from breeding.
     Breeding,
+    /// Summoned by another mob.
     MobSummoned,
+    /// Spawned as a jockey rider or mount.
     Jockey,
+    /// Spawned by a world event (raids, wandering traders, lightning).
     Event,
+    /// Created by converting another entity.
     Conversion,
+    /// Zombie reinforcement.
     Reinforcement,
+    /// Spawned in response to a gameplay trigger (skeleton trap, warden emergence, thrown egg).
     Triggered,
+    /// Released from a bucket.
     Bucket,
+    /// Spawned by using a spawn item.
     SpawnItemUse,
+    /// Spawned by a command.
     Command,
+    /// Spawned by a dispenser.
     Dispenser,
+    /// Pillager patrol.
     Patrol,
+    /// Trial spawner block.
     TrialSpawner,
+    /// Loaded from saved data.
     Load,
+    /// Moved through a portal into another dimension.
     DimensionTravel,
 }
 
 impl EntitySpawnReason {
+    /// Returns whether this reason comes from a spawner block.
     #[must_use]
     pub const fn is_spawner(self) -> bool {
         matches!(self, Self::Spawner | Self::TrialSpawner)
     }
 
+    /// Returns whether spawning skips light-level requirements.
     #[must_use]
     pub const fn ignores_light_requirements(self) -> bool {
         matches!(self, Self::TrialSpawner)
@@ -147,8 +168,9 @@ pub(crate) fn add_spawned_entity(
 }
 
 /// Keeps freshly loaded passengers alive until the world takes ownership.
-pub(crate) struct LoadedEntity {
-    pub(crate) root: SharedEntity,
+pub struct LoadedEntity {
+    /// Root entity of the loaded tree.
+    pub root: SharedEntity,
     passengers: Vec<Self>,
 }
 
@@ -165,7 +187,7 @@ pub(crate) fn load_entity_recursive(
 }
 
 /// Reborrows an owned compound and loads it through the recursive entity path.
-pub(crate) fn load_entity_recursive_owned(
+pub fn load_entity_recursive_owned(
     world: &Arc<World>,
     nbt: &NbtCompound,
     reason: EntitySpawnReason,

@@ -14,7 +14,7 @@ use crate::command::brigadier::{CommandSyntaxError, StringReader};
 const MAX_MESSAGE_LENGTH: usize = 256;
 
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct Message {
+pub struct Message {
     text: Box<str>,
     parts: Vec<(Range<usize>, EntitySelector)>,
 }
@@ -58,7 +58,7 @@ impl Message {
         })
     }
 
-    pub(crate) fn resolve_component(
+    pub fn resolve_component(
         &self,
         source: &CommandSource,
     ) -> Result<TextComponent, CommandSyntaxError> {

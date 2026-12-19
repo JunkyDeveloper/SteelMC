@@ -726,7 +726,7 @@ impl Server {
         Ok(all_timings)
     }
 
-    pub(super) fn tick_jobs(self: &Arc<Self>, tick_count: u64, runs_normally: bool) {
+    pub(crate) fn tick_jobs(self: &Arc<Self>, tick_count: u64, runs_normally: bool) {
         let stats = self
             .jobs
             .tick(Arc::downgrade(self), tick_count, runs_normally);

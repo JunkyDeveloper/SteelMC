@@ -42,11 +42,11 @@ mod runtime;
 mod string_range;
 mod suggestion;
 
-pub(crate) use argument::{
+pub use argument::{
     ArgumentType, CommandArgumentParser, ContainsPrimitiveArgumentValue, PrimitiveArgumentValue,
     StringType,
 };
-pub(crate) use builder::{CommandNodeBuilder, CommandRequirementRoute};
+pub use builder::{CommandNodeBuilder, CommandRequirementRoute};
 #[cfg_attr(
     not(test),
     expect(
@@ -63,13 +63,13 @@ pub(crate) use builder::{argument, literal};
     )
 )]
 pub(crate) use context::ParsedCommandNode;
-pub(crate) use context::{
+pub use context::{
     ArgumentSuggestionContext, CommandContext, ParseError, ParseResults, ParsedCommandContext,
 };
 pub(crate) use context_chain::{ContextChain, ContextChainStage};
-pub(crate) use dispatcher::CommandDispatcher;
-pub(crate) use error::{CommandSyntaxError, CommandSyntaxErrorKind};
-pub(crate) use node::{
+pub use dispatcher::CommandDispatcher;
+pub use error::{CommandSyntaxError, CommandSyntaxErrorKind};
+pub use node::{
     CommandRedirectTarget, CommandRequirement, NodeId, NodeKind, RegistrationError,
     RegistrationErrorKind,
 };
@@ -84,7 +84,7 @@ pub(crate) use string_range::StringRange;
     )
 )]
 pub(crate) use suggestion::Suggestion;
-pub(crate) use suggestion::{SuggestionError, SuggestionProvider, Suggestions, SuggestionsBuilder};
+pub use suggestion::{SuggestionError, SuggestionProvider, Suggestions, SuggestionsBuilder};
 
 #[cfg(test)]
 mod tests;

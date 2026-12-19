@@ -8,8 +8,10 @@ use steel_utils::{BlockPos, WorldAabb};
 
 use crate::level_data::WorldBorderData;
 
-pub(crate) const MAX_SIZE: f64 = 5.999_997E7_f32 as f64;
-pub(crate) const MAX_CENTER_COORDINATE: f64 = 2.999_998_4E7;
+/// Largest allowed world border diameter, in blocks.
+pub const MAX_SIZE: f64 = 5.999_997E7_f32 as f64;
+/// Largest allowed absolute world border center coordinate, in blocks.
+pub const MAX_CENTER_COORDINATE: f64 = 2.999_998_4E7;
 const DEFAULT_ABSOLUTE_MAX_SIZE: i32 = 29_999_984;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -20,17 +22,17 @@ pub(crate) enum BorderStatus {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) struct WorldBorderSnapshot {
-    pub(crate) center_x: f64,
-    pub(crate) center_z: f64,
-    pub(crate) old_size: f64,
+pub struct WorldBorderSnapshot {
+    pub center_x: f64,
+    pub center_z: f64,
+    pub old_size: f64,
     pub(crate) new_size: f64,
-    pub(crate) lerp_time: i64,
+    pub lerp_time: i64,
     pub(crate) absolute_max_size: i32,
-    pub(crate) warning_blocks: i32,
-    pub(crate) warning_time: i32,
-    pub(crate) damage_per_block: f64,
-    pub(crate) safe_zone: f64,
+    pub warning_blocks: i32,
+    pub warning_time: i32,
+    pub damage_per_block: f64,
+    pub safe_zone: f64,
     pub(crate) min_x: f64,
     pub(crate) min_z: f64,
     pub(crate) max_x: f64,
@@ -464,8 +466,9 @@ use super::{
 };
 
 impl World {
+    /// Returns a copy of this world's current border state.
     #[must_use]
-    pub(crate) fn world_border_snapshot(&self) -> WorldBorderSnapshot {
+    pub fn world_border_snapshot(&self) -> WorldBorderSnapshot {
         self.world_border.lock().snapshot()
     }
 

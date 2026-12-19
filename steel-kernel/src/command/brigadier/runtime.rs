@@ -5,7 +5,7 @@ use super::{
 };
 
 /// Selects the executor and redirect-modifier representations stored in a graph.
-pub(crate) trait CommandRuntime<S>: 'static {
+pub trait CommandRuntime<S>: 'static {
     type Argument: CommandArgumentParser<S, Value = Self::ArgumentValue>;
     type ArgumentValue: Clone + Send + Sync + 'static;
     type Executor: Send + Sync + ?Sized;
@@ -13,7 +13,7 @@ pub(crate) trait CommandRuntime<S>: 'static {
 }
 
 /// The standard synchronous behavior used by the standalone Brigadier layer.
-pub(crate) struct BrigadierRuntime;
+pub struct BrigadierRuntime;
 
 pub(super) type BrigadierExecutor<S> =
     dyn Fn(&CommandContext<S, BrigadierRuntime>) -> Result<i32, CommandSyntaxError> + Send + Sync;

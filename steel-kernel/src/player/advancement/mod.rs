@@ -36,7 +36,7 @@ pub(crate) use saving::{PersistedAdvancements, PersistedAdvancementsRef};
 #[derive(Debug, Clone)]
 pub struct PlayerAdvancement {
     /// the progress of the player for each advancement
-    pub(crate) progress: AdvancementProgressMap,
+    pub progress: AdvancementProgressMap,
     is_first_packet: bool,
     roots_to_update: FxHashSet<AdvancementIdx>,
     visible: FxHashSet<AdvancementIdx>,
@@ -85,7 +85,7 @@ impl PlayerAdvancement {
 
     /// Award a criterion to a player. If this completes the advancement,
     /// grant the advancement along with its rewards and display the corresponding chat message.
-    pub(crate) fn award(
+    pub fn award(
         &mut self,
         player: &Player,
         advancement_key: &Identifier,

@@ -24,20 +24,20 @@ mod swing_animation;
 mod text;
 mod world;
 
-pub(crate) use argument::SteelArgumentType;
+pub use argument::SteelArgumentType;
 pub(crate) use argument::{SteelArgumentParser, SteelArgumentSuggestionContext};
-pub(crate) use biome::BiomeOrTag;
-pub(crate) use block::{BlockInput, BlockPredicate, placement_flags};
-pub(crate) use coordinates::Coordinates;
+pub use biome::BiomeOrTag;
+pub use block::{BlockInput, BlockPredicate, placement_flags};
+pub use coordinates::Coordinates;
 pub(crate) use item_predicate::ItemPredicate;
 pub(crate) use permission::{PermissionCollectionName, PermissionGroupName};
-pub(crate) use poi::PoiOrTag;
-pub(crate) use profile::GameProfileArgument;
+pub use poi::PoiOrTag;
+pub use profile::GameProfileArgument;
 pub use queue::CommandSuspensionOrder;
-pub(crate) use queue::{
-    ChainModifiers, CommandExecutionContext, CommandResultSuspension, CommandResultSuspensionPoll,
-    ExecutionControl, ExecutionStop,
+pub use queue::{
+    ChainModifiers, CommandResultSuspension, CommandResultSuspensionPoll, ExecutionControl,
 };
+pub(crate) use queue::{CommandExecutionContext, ExecutionStop};
 #[cfg_attr(
     not(test),
     expect(
@@ -46,21 +46,23 @@ pub(crate) use queue::{
     )
 )]
 pub(crate) use queue::{CommandSuspension, CommandSuspensionPoll, EntryAction, Frame};
-pub(crate) use runtime::{CustomCommandExecutor, CustomModifierExecutor};
-pub(crate) use runtime::{
-    SteelCommandContext, SteelCommandRuntime, SteelContextChain, SteelExecutor, SteelModifier,
-    SteelSuggestionContext, argument, literal,
+pub use runtime::{CustomCommandExecutor, CustomModifierExecutor};
+pub use runtime::{
+    SteelCommandContext, SteelCommandRuntime, SteelContextChain, SteelSuggestionContext, argument,
+    literal,
 };
-pub(crate) use score::{IntRange, ScoreHolderArgument, ScoreHolderWildcard};
+pub(crate) use runtime::{SteelExecutor, SteelModifier};
+pub use score::ScoreHolderWildcard;
+pub(crate) use score::{IntRange, ScoreHolderArgument};
 #[cfg(test)]
 pub(crate) use selector::parse_entity_selector_text;
-pub(crate) use source::{
+pub use source::{
     CommandArgumentSource, CommandPermissionSource, CommandResultCallback, CommandSource,
     ExecutionCommandSource,
 };
-pub(crate) use structure::StructureOrTagKey;
-pub(crate) use suggestions::{FixedSuggestionProvider, suggest_list};
-pub(crate) use text::CommandTextResolver;
+pub use structure::StructureOrTagKey;
+pub use suggestions::{FixedSuggestionProvider, suggest_list};
+pub use text::CommandTextResolver;
 pub(crate) use world::WorldArgument;
 
 #[cfg(test)]

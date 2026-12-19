@@ -174,7 +174,8 @@ impl World {
         None
     }
 
-    pub(crate) fn height_at(&self, heightmap_type: HeightmapType, x: i32, z: i32) -> Option<i32> {
+    /// Returns the heightmap value at the block column, or `None` if its full chunk is not loaded.
+    pub fn height_at(&self, heightmap_type: HeightmapType, x: i32, z: i32) -> Option<i32> {
         let chunk_pos = ChunkPos::new(
             SectionPos::block_to_section_coord(x),
             SectionPos::block_to_section_coord(z),

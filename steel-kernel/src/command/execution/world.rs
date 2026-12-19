@@ -12,13 +12,13 @@ use crate::{
 
 /// A fully qualified world key or a world path relative to the source domain.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum WorldArgument {
+pub enum WorldArgument {
     Key(Identifier),
     Relative(Box<str>),
 }
 
 impl WorldArgument {
-    pub(crate) fn resolve(&self, source: &CommandSource) -> Result<Arc<World>, CommandSyntaxError> {
+    pub fn resolve(&self, source: &CommandSource) -> Result<Arc<World>, CommandSyntaxError> {
         let world = match self {
             Self::Key(key) => source.server().worlds.get(key),
             Self::Relative(path) => {

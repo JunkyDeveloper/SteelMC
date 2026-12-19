@@ -46,7 +46,7 @@ const CHUNK_MAP_PHASE_COUNT: usize = 14;
 const CHUNK_MAP_COUNT_COUNT: usize = 17;
 
 /// Tracks a `/perf` run and hands back a completed recording when it ends.
-pub(crate) struct PerfRecorder {
+pub struct PerfRecorder {
     active: SyncRwLock<Option<PerfRecording>>,
     results_dir: SyncRwLock<PathBuf>,
 }
@@ -60,13 +60,13 @@ impl PerfRecorder {
     }
 
     /// Redirects report output so tests never write into the repository.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn set_results_dir(&self, directory: PathBuf) {
         *self.results_dir.write() = directory;
     }
 
     /// Starts a recording, returning `false` when one is already active.
-    pub(crate) fn start(&self, sender: CommandSender) -> bool {
+    pub fn start(&self, sender: CommandSender) -> bool {
         self.begin(Some(sender))
     }
 
@@ -86,7 +86,7 @@ impl PerfRecorder {
     }
 
     /// Stops an active recording early.
-    pub(crate) fn stop(&self) -> Option<PerfRecording> {
+    pub fn stop(&self) -> Option<PerfRecording> {
         self.active.write().take()
     }
 
@@ -119,7 +119,7 @@ impl PerfRecorder {
 }
 
 /// A `/perf` run, keeping one raw sample per tick.
-pub(crate) struct PerfRecording {
+pub struct PerfRecording {
     started_at: Instant,
     started_at_local: DateTime<Local>,
     sender: Option<CommandSender>,
@@ -155,7 +155,7 @@ impl WorldTickSample {
 impl PerfRecording {
     /// Sends the vanilla stop summary, then builds and writes the JSON report
     /// off the tick thread. Only the metadata snapshot needs the server.
-    pub(crate) fn finish(self, server: &Server) {
+    pub fn finish(self, server: &Server) {
         let Self {
             started_at,
             started_at_local,

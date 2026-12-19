@@ -186,7 +186,7 @@ impl AdvancementProgress {
 
     /// return the remaining criteria
     #[inline]
-    pub(crate) fn get_remaining_criteria(&self) -> impl Iterator<Item = &str> {
+    pub fn get_remaining_criteria(&self) -> impl Iterator<Item = &str> {
         self.criteria
             .iter()
             .filter(|&(_id, criterion)| !criterion.is_done())
@@ -195,7 +195,7 @@ impl AdvancementProgress {
 
     /// get the completed criteria
     #[inline]
-    pub(crate) fn get_completed_criteria(&self) -> impl Iterator<Item = &str> {
+    pub fn get_completed_criteria(&self) -> impl Iterator<Item = &str> {
         self.criteria
             .iter()
             .filter(|&(_id, criterion)| criterion.is_done())

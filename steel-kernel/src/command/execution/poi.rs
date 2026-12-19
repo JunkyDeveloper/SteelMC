@@ -13,27 +13,32 @@ use crate::command::brigadier::{
 
 /// A POI type or tag resolved from a command argument.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) enum PoiOrTag {
+pub enum PoiOrTag {
+    /// One concrete point-of-interest type.
     Poi(PoiTypeRef),
+    /// A point-of-interest type tag.
     Tag(Identifier),
 }
 
 impl PoiOrTag {
-    pub(crate) fn matches(&self, poi_type: PoiTypeRef) -> bool {
+    /// Returns whether `poi_type` is this type or carries this tag.
+    pub fn matches(&self, poi_type: PoiTypeRef) -> bool {
         match self {
             Self::Poi(expected) => expected.key == poi_type.key,
             Self::Tag(tag) => REGISTRY.poi_types.is_in_tag(poi_type, tag),
         }
     }
 
-    pub(crate) fn as_printable(&self) -> String {
+    /// Formats as the type key or `#tag`.
+    pub fn as_printable(&self) -> String {
         match self {
             Self::Poi(poi_type) => poi_type.key.to_string(),
             Self::Tag(tag) => format!("#{tag}"),
         }
     }
 
-    pub(crate) fn found_name(&self, found_poi: PoiTypeRef) -> String {
+    /// Formats for locate feedback; tags also name the type found.
+    pub fn found_name(&self, found_poi: PoiTypeRef) -> String {
         match self {
             Self::Poi(_) => self.as_printable(),
             Self::Tag(tag) => format!("#{tag} ({})", found_poi.key),

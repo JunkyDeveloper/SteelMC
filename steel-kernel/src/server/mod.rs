@@ -82,7 +82,7 @@ use crate::command::{
     PendingCommandExecutionQueue, client_permission_event, command_suggestions_packet,
     command_tree_packet, create_registered_dispatcher,
 };
-#[cfg(any(test, feature = "test-framework"))]
+#[cfg(any(test, feature = "test-framework", feature = "test-support"))]
 use crate::config::ResolvedDomainConfig;
 use crate::config::{ResolvedWorldConfig, RuntimeConfig, WorldsConfig, validate_login_security};
 use crate::entity::damage::DamageHistory;
@@ -201,7 +201,7 @@ mod tests;
 /// Builds a server around already loaded worlds without starting any server loops.
 ///
 /// Used by Steel tests and by the Flint test adapter.
-#[cfg(any(test, feature = "test-framework"))]
+#[cfg(any(test, feature = "test-framework", feature = "test-support"))]
 pub async fn test_server_with_worlds_and_config(
     default_domain: String,
     domains: &[ResolvedDomainConfig],
@@ -449,12 +449,12 @@ enum DomainPlayerData {
     },
 }
 
-struct DomainSwitchRequest {
+pub(crate) struct DomainSwitchRequest {
     player: Arc<Player>,
     target_domain: String,
     target_world: Option<Arc<World>>,
-    entry: WorldEntry,
-    pending_token: PendingWorldChangeToken,
+    pub(crate) entry: WorldEntry,
+    pub(crate) pending_token: PendingWorldChangeToken,
 }
 
 /// Failure while atomically editing one player's persisted permission state.
@@ -515,7 +515,7 @@ pub struct Server {
     /// A list of all the worlds on the server.
     pub worlds: WorldMap,
     /// Players currently connected to the server, independent of world membership.
-    online_players: PlayerMap,
+    pub(crate) online_players: PlayerMap,
     /// UUIDs reserved by a join or disconnect/save lifecycle transition.
     player_admissions: SyncMutex<FxHashMap<Uuid, PlayerAdmissionState>>,
     /// Wakes verified logins waiting for an older session with the same UUID to leave.
@@ -525,18 +525,18 @@ pub struct Server {
     /// The tick rate manager for the server.
     pub tick_rate_manager: SyncRwLock<TickRateManager>,
     /// Tick-phase recorder behind `/perf`.
-    pub(crate) perf: PerfRecorder,
+    pub perf: PerfRecorder,
     /// The number of minutes required for a player to be idle for them to be kicked (timed out) from the server.
     /// If this is equal to 0, no kicking will happen.
     pub player_idle_timeout: AtomicI32,
     /// Command scoreboards isolated by Steel domain.
     pub scoreboards: DomainScoreboards,
     /// Command NBT storage isolated by Steel domain.
-    pub(crate) command_storage: DomainCommandStorage,
+    pub command_storage: DomainCommandStorage,
     random_sequences: DomainRandomSequences,
     maps: DomainMaps,
     /// Saves and dispatches commands to appropriate handlers.
-    command_dispatcher: SyncRwLock<CommandDispatcher>,
+    pub(crate) command_dispatcher: SyncRwLock<CommandDispatcher>,
     /// Steel-owned permission keys exposed for command autocomplete.
     command_permission_keys: Vec<String>,
     /// Command work submitted from connection and console tasks.
@@ -550,7 +550,7 @@ pub struct Server {
     /// Player data storage for saving/loading player state.
     pub player_data_storage: PlayerDataStorage,
     /// Persisted permission state indexed by player UUID.
-    player_permission_states: SyncRwLock<PermissionSubjectIndex>,
+    pub(crate) player_permission_states: SyncRwLock<PermissionSubjectIndex>,
     /// Serializes persistence and cache publication for player permission edits.
     player_permission_updates: AsyncMutex<()>,
     /// Player identities and coalesced persistence state.
@@ -568,7 +568,7 @@ pub struct Server {
     /// Queued world changes to process after the tick.
     pub pending_world_changes: SyncMutex<Vec<(SharedEntity, WorldChangeRequest)>>,
     /// Queued domain switches to process after world ticks.
-    pending_domain_switches: SyncMutex<Vec<DomainSwitchRequest>>,
+    pub(crate) pending_domain_switches: SyncMutex<Vec<DomainSwitchRequest>>,
     /// Control the connections of player with a whitelist / ban system.
     pub access_control: AccessControl,
 }

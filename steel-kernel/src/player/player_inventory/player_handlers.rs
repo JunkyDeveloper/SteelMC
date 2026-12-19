@@ -685,7 +685,7 @@ impl Player {
 
     /// A shared handler for the 2x2 crafting grid of the always-open inventory
     /// menu and its result.
-    pub(crate) fn inventory_crafting_handler(&self) -> CraftingHandler {
+    pub fn inventory_crafting_handler(&self) -> CraftingHandler {
         let menu = self.inventory_menu.lock();
         let Some(kind) = menu.kind().downcast_ref::<InventoryKind>() else {
             unreachable!("a player's inventory_menu is always the Inventory kind");
@@ -900,7 +900,7 @@ impl Player {
     }
 
     /// Requests direct synchronization of logical player-inventory slots.
-    pub(crate) fn request_inventory_resync(&self, slots: impl IntoIterator<Item = usize>) {
+    pub fn request_inventory_resync(&self, slots: impl IntoIterator<Item = usize>) {
         self.inventory_sync.lock().request(slots);
     }
 
@@ -941,7 +941,7 @@ impl Player {
     }
 
     /// Removes or counts matching stacks across every location used by vanilla `/clear`.
-    pub(crate) fn clear_or_count_matching_items(
+    pub fn clear_or_count_matching_items(
         &self,
         predicate: &dyn Fn(&ItemStack) -> bool,
         amount_to_remove: i32,

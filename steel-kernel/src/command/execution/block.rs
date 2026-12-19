@@ -29,14 +29,15 @@ type BlockProperties = Vec<(Box<str>, Box<str>)>;
 
 /// A parsed concrete block state and optional block-entity data.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct BlockInput {
+pub struct BlockInput {
     state: BlockStateId,
     properties: BlockProperties,
     nbt: Option<NbtCompound>,
 }
 
 impl BlockInput {
-    pub(crate) const fn from_state(state: BlockStateId) -> Self {
+    /// Creates an input for `state` without property or block-entity data.
+    pub const fn from_state(state: BlockStateId) -> Self {
         Self {
             state,
             properties: Vec::new(),
@@ -44,7 +45,8 @@ impl BlockInput {
         }
     }
 
-    pub(crate) const fn state(&self) -> BlockStateId {
+    /// Returns the parsed block state.
+    pub const fn state(&self) -> BlockStateId {
         self.state
     }
 
@@ -54,7 +56,7 @@ impl BlockInput {
     }
 
     /// Places this input with Vanilla's command block-state semantics.
-    pub(crate) fn place(
+    pub fn place(
         &self,
         world: &Arc<World>,
         pos: BlockPos,
@@ -99,7 +101,7 @@ impl BlockInput {
 }
 
 /// Block-update flags for command placement, vanilla's `2 | (strict ? 816 : 256)`.
-pub(crate) fn placement_flags(strict: bool) -> UpdateFlags {
+pub fn placement_flags(strict: bool) -> UpdateFlags {
     let mut flags = UpdateFlags::UPDATE_CLIENTS | UpdateFlags::UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
     if strict {
         flags |= UpdateFlags::UPDATE_KNOWN_SHAPE
@@ -111,21 +113,30 @@ pub(crate) fn placement_flags(strict: bool) -> UpdateFlags {
 
 /// A concrete block or block tag with optional state and block-entity constraints.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) enum BlockPredicate {
+pub enum BlockPredicate {
+    /// One concrete block.
     Block {
+        /// Expected block.
         block: BlockRef,
+        /// Required state property values.
         properties: BlockProperties,
+        /// Required block-entity data subset.
         nbt: Option<NbtCompound>,
     },
+    /// Any block in a tag.
     Tag {
+        /// Expected block tag.
         tag: Identifier,
+        /// Required state property values.
         properties: BlockProperties,
+        /// Required block-entity data subset.
         nbt: Option<NbtCompound>,
     },
 }
 
 impl BlockPredicate {
-    pub(crate) fn matches(&self, world: &World, pos: BlockPos) -> bool {
+    /// Returns whether the block at `pos` matches, including block-entity data.
+    pub fn matches(&self, world: &World, pos: BlockPos) -> bool {
         if !self.matches_state(world.get_block_state(pos)) {
             return false;
         }

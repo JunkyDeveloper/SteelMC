@@ -225,7 +225,7 @@ impl World {
     }
 
     /// Returns the total ticks of one clock in this world.
-    pub(crate) fn clock_total_ticks(&self, clock: WorldClockRef) -> Option<i64> {
+    pub fn clock_total_ticks(&self, clock: WorldClockRef) -> Option<i64> {
         self.level_data.read().world_clocks().total_ticks(clock)
     }
 
@@ -244,27 +244,38 @@ impl World {
         self.broadcast_to_all(self.time_sync_packet());
     }
 
-    pub(crate) fn set_clock_total_ticks(
-        &self,
-        clock: WorldClockRef,
-        total_ticks: i64,
-    ) -> Option<()> {
+    /// Sets one clock's total ticks and syncs it to players.
+    ///
+    /// Returns `None` if this world has no such clock.
+    pub fn set_clock_total_ticks(&self, clock: WorldClockRef, total_ticks: i64) -> Option<()> {
         self.modify_clock(clock, |manager| manager.set_total_ticks(clock, total_ticks))
     }
 
-    pub(crate) fn add_clock_ticks(&self, clock: WorldClockRef, ticks: i32) -> Option<i64> {
+    /// Advances one clock by `ticks` and syncs it to players.
+    ///
+    /// Returns the new total ticks, or `None` if this world has no such clock.
+    pub fn add_clock_ticks(&self, clock: WorldClockRef, ticks: i32) -> Option<i64> {
         self.modify_clock(clock, |manager| manager.add_ticks(clock, ticks))
     }
 
-    pub(crate) fn set_clock_paused(&self, clock: WorldClockRef, paused: bool) -> Option<()> {
+    /// Pauses or resumes one clock and syncs it to players.
+    ///
+    /// Returns `None` if this world has no such clock.
+    pub fn set_clock_paused(&self, clock: WorldClockRef, paused: bool) -> Option<()> {
         self.modify_clock(clock, |manager| manager.set_paused(clock, paused))
     }
 
-    pub(crate) fn set_clock_rate(&self, clock: WorldClockRef, rate: f32) -> Option<()> {
+    /// Sets one clock's tick rate and syncs it to players.
+    ///
+    /// Returns `None` if this world has no such clock.
+    pub fn set_clock_rate(&self, clock: WorldClockRef, rate: f32) -> Option<()> {
         self.modify_clock(clock, |manager| manager.set_rate(clock, rate))
     }
 
-    pub(crate) fn move_clock_to_time_marker(
+    /// Moves one clock to the named time marker and syncs it to players.
+    ///
+    /// Returns whether the marker was found, or `None` if this world has no such clock.
+    pub fn move_clock_to_time_marker(
         &self,
         clock: WorldClockRef,
         marker: &Identifier,

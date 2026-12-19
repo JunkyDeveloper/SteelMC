@@ -29,13 +29,15 @@ pub mod permission;
 pub mod physics;
 pub mod player;
 pub mod poi;
-pub(crate) mod portal;
+pub mod portal;
 pub mod scoreboard;
 pub mod server;
 pub mod special_dates;
-#[cfg(test)]
+/// Shared test harness; content crates enable it through the `test-support` feature.
+#[cfg(any(test, feature = "test-support"))]
 #[path = "../tests/support/mod.rs"]
-pub(crate) mod test_support;
+#[expect(missing_docs, reason = "test-only harness")]
+pub mod test_support;
 pub mod world;
 pub mod worldgen;
 

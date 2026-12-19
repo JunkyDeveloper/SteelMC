@@ -169,7 +169,7 @@ impl World {
     ///
     /// Vanilla owns this state at server scope. Steel intentionally owns
     /// it per world so multiple worlds in one domain can have independent weather.
-    pub(crate) fn set_weather_parameters(
+    pub fn set_weather_parameters(
         &self,
         clear_time: i32,
         rain_time: i32,
@@ -312,7 +312,8 @@ impl World {
             .is_some_and(|height| height <= pos.y())
     }
 
-    pub(crate) fn biome_at(&self, pos: BlockPos) -> Option<BiomeRef> {
+    /// Returns the biome at `pos` using vanilla's fuzzed biome zoom, or `None` if a needed chunk has no biomes yet.
+    pub fn biome_at(&self, pos: BlockPos) -> Option<BiomeRef> {
         let biome_zoom_seed = obfuscate_biome_seed(self.seed());
         let mut missing_chunk = false;
         let biome_id = fuzzed_biome_at_block(biome_zoom_seed, pos, |quart| {

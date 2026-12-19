@@ -88,7 +88,7 @@ const SET_ONCE_SELECTOR_OPTIONS: &[&str] = &[
 const GAME_MODE_SUGGESTIONS: &[&str] = &["survival", "creative", "adventure", "spectator"];
 
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct EntitySelector {
+pub struct EntitySelector {
     kind: SelectorKind,
     max_results: usize,
     includes_entities: bool,

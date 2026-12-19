@@ -29,7 +29,7 @@ struct CommandStorageSaveSnapshot {
 }
 
 /// Vanilla command storage for one Steel domain.
-pub(crate) struct CommandStorage {
+pub struct CommandStorage {
     entries: SyncRwLock<FxHashMap<Identifier, NbtCompound>>,
     revision: AtomicU64,
     saved_revision: AtomicU64,
@@ -81,7 +81,7 @@ impl CommandStorage {
 
     /// Returns the compound stored at `id`, or an empty compound when absent.
     #[must_use]
-    pub(crate) fn get(&self, id: &Identifier) -> NbtCompound {
+    pub fn get(&self, id: &Identifier) -> NbtCompound {
         self.entries
             .read()
             .get(id)
@@ -90,7 +90,7 @@ impl CommandStorage {
     }
 
     /// Stores a compound, removing the key when the compound is empty.
-    pub(crate) fn set(&self, id: Identifier, contents: NbtCompound) {
+    pub fn set(&self, id: Identifier, contents: NbtCompound) {
         let mut entries = self.entries.write();
         if contents.is_empty() {
             entries.remove(&id);
@@ -141,7 +141,7 @@ impl Default for CommandStorage {
 }
 
 /// Loaded command storages keyed by Steel domain.
-pub(crate) struct DomainCommandStorage {
+pub struct DomainCommandStorage {
     storages: BTreeMap<String, CommandStorage>,
     save_lock: AsyncMutex<()>,
 }
@@ -171,7 +171,7 @@ impl DomainCommandStorage {
 
     /// Returns command storage for a domain.
     #[must_use]
-    pub(crate) fn get(&self, domain: &str) -> Option<&CommandStorage> {
+    pub fn get(&self, domain: &str) -> Option<&CommandStorage> {
         self.storages.get(domain)
     }
 
