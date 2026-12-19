@@ -32,7 +32,7 @@ struct DimensionHashes {
 }
 
 fn load_expected_hashes() -> BiomeHashesJson {
-    let json_str = include_str!("../test_assets/biome_hashes.json");
+    let json_str = include_str!("../../steel-kernel/test_assets/biome_hashes.json");
     serde_json::from_str(json_str).expect("Failed to parse biome_hashes.json")
 }
 

@@ -4,9 +4,9 @@
 /tools/import-policy/target
 /steel-registry/src/generated
 /steel-utils/src/generated
-/steel-core/src/behavior/generated
-/steel-core/src/entity/generated
-/steel-core/src/permission/generated
+/steel-kernel/src/behavior/generated
+/steel-kernel/src/entity/generated
+/steel-kernel/src/permission/generated
 /steel-worldgen/src/generated
 /steel-utils/build_assets/builtin_datapacks
 /steel-utils/build_assets/.asset-extract.lock
@@ -57,4 +57,4 @@ rustc-ice-*
 .gitcraft-tmp/
 /.vs
 
-/steel-core/src/loot/generated
+/steel-kernel/src/loot/generated

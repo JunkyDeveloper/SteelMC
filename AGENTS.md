@@ -88,12 +88,12 @@ Template: *"This requires [Hack] which risks [Consequence]. Proceed or solve roo
 **GENERATED CODE** — Never modify generated files directly:
 - Generated Rust under these `src/generated/` paths is intentionally ignored/untracked. Commit the build script, extractor output, or source asset that produces it, not the generated Rust output.
 - `steel-registry/src/generated/` → modify `steel-registry/build/`
-- `steel-core/src/behavior/generated/` → modify `steel-core/build/`
-- `steel-core/src/entity/generated/` → modify `steel-core/build/`
-- `steel-core/src/loot/generated/` → modify `steel-core/build/loot_tables/`
+- `steel-kernel/src/behavior/generated/` → modify `steel-kernel/build/`
+- `steel-kernel/src/entity/generated/` → modify `steel-kernel/build/`
+- `steel-kernel/src/loot/generated/` → modify `steel-kernel/build/loot_tables/`
 - `steel-worldgen/src/generated/` → modify `steel-worldgen/build/`
 - `steel-utils/src/generated/` → modify `steel-utils/build/`
-- Block/item behavior registration is generated from `#[block_behavior]` / `#[item_behavior]`; add annotated structs under `steel-core/src/behavior/`, not manual generated registration.
+- Block/item behavior registration is generated from `#[block_behavior]` / `#[item_behavior]`; add annotated structs under `steel-kernel/src/behavior/`, not manual generated registration.
 - Treat `*/build_assets/*.json` and `*/test_assets/*.json` populated by SteelExtractor as extracted data, not hand-authored source. If extracted JSON data is wrong or missing, update the relevant SteelExtractor extractor, rerun it, and copy only the produced file(s) needed for the change.
 - If extracted JSON data is missing and the extractor path/output is not available, tell the user exactly what data is required; they can provide the extractor path.
 - Generated Rust and extracted JSON may be minified onto one very long line. Line-limited reads like `sed -n '1,160p'` or `head` are not enough to understand these files; use `rg` for the target symbol/key first, then format a temporary copy if more context is needed.
@@ -102,7 +102,7 @@ Template: *"This requires [Hack] which risks [Consequence]. Proceed or solve roo
 
 **SteelExtractor workflow**
 - Use the local SteelExtractor checkout when extracted data is needed; default output is `run/steel_extractor_output/` inside that checkout.
-- Copy only needed produced files into matching repo-relative paths like `steel-registry/build_assets/`, `steel-core/build/`, `steel-core/test_assets/`, `steel-worldgen/build_assets/`, or `steel-utils/build_assets/`.
+- Copy only needed produced files into matching repo-relative paths like `steel-registry/build_assets/`, `steel-kernel/build/`, `steel-kernel/test_assets/`, `steel-worldgen/build_assets/`, or `steel-utils/build_assets/`.
 - If the checkout, output, or file is missing and cannot be regenerated, ask for the exact path/command/output instead of recreating data by hand.
 
 ## Build Commands
@@ -113,7 +113,7 @@ cargo run            # Run
 cargo check          # Fast compile check
 cargo test           # Tests
 cargo clippy -r --workspace --all-targets --all-features  # CI lint
-cargo check -p steel-core          # Fast game/worldgen check
+cargo check -p steel-kernel        # Fast game/worldgen check
 cargo fmt --all --check            # CI formatting
 typos                               # CI spelling
 prek run --all-files                # Full local precommit suite
@@ -127,7 +127,7 @@ Tooling: `ast-grep` is available for structural code search/rewrites.
 
 Steel = Minecraft server in Rust.
 
-**Crates:** `steel` (thin wrapper) -> `steel-login` (initial connection) → `steel-core` (game logic) → `steel-worldgen` (worldgen) → `steel-protocol` (packets) → `steel-macros` (derives) → `steel-registry` (generated data) → `steel-utils`/`steel-math` (common) → `steel-crypto` (encryption)
+**Crates:** `steel` (thin wrapper) -> `steel-login` (initial connection) → `steel-core` (facade: re-exports kernel + content) → `steel-kernel` (game logic) → `steel-worldgen` (worldgen) → `steel-protocol` (packets) → `steel-macros` (derives) → `steel-registry` (generated data) → `steel-utils`/`steel-math` (common) → `steel-crypto` (encryption)
 
 ## Key Paths
 
@@ -135,18 +135,18 @@ Steel = Minecraft server in Rust.
 | Area | Path |
 |------|------|
 | Entry / networking | `steel/src/` |
-| Game logic | `steel-core/src/` |
-| Player | `steel-core/src/player/` (`networking.rs` = packet handlers) |
-| World | `steel-core/src/world/` |
-| Worldgen orchestration | `steel-core/src/worldgen/` |
+| Game logic | `steel-kernel/src/` |
+| Player | `steel-kernel/src/player/` (`networking.rs` = packet handlers) |
+| World | `steel-kernel/src/world/` |
+| Worldgen orchestration | `steel-kernel/src/worldgen/` |
 | Worldgen algorithms/data | `steel-worldgen/src/` |
-| Chunks | `steel-core/src/chunk/` |
-| Block/item behaviors | `steel-core/src/behavior/` |
-| Block entities | `steel-core/src/block_entity/` |
-| Entities | `steel-core/src/entity/` |
-| Inventory / menus | `steel-core/src/inventory/` |
+| Chunks | `steel-kernel/src/chunk/` |
+| Block/item behaviors | `steel-kernel/src/behavior/` |
+| Block entities | `steel-kernel/src/block_entity/` |
+| Entities | `steel-kernel/src/entity/` |
+| Inventory / menus | `steel-kernel/src/inventory/` |
 | Packets | `steel-protocol/src/packets/game/` |
-| Codegen build scripts | `steel-core/build/`, `steel-registry/build/`, `steel-worldgen/build/`, `steel-utils/build/` |
+| Codegen build scripts | `steel-kernel/build/`, `steel-registry/build/`, `steel-worldgen/build/`, `steel-utils/build/` |
 
 **Vanilla** (`minecraft-src/minecraft/`):
 | Area | Path |

@@ -15,7 +15,7 @@
 //! # Usage
 //!
 //! ```ignore
-//! use steel_core::behavior::{init_behaviors, BLOCK_BEHAVIORS, ITEM_BEHAVIORS};
+//! use steel_kernel::behavior::{init_behaviors, BLOCK_BEHAVIORS, ITEM_BEHAVIORS};
 //!
 //! // After registry is frozen, call once at startup:
 //! init_behaviors();

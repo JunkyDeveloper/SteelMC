@@ -607,7 +607,7 @@ mod tests {
     /// see the expected borrow-checker error:
     ///
     /// ```compile_fail
-    /// use steel_core::inventory::container::Container;
+    /// use steel_kernel::inventory::container::Container;
     /// use steel_utils::{DowncastType, DowncastTypeKey};
     /// # struct C { items: Vec<steel_registry::item_stack::ItemStack> }
     /// # // SAFETY: This doctest owns both the key and concrete type.

@@ -14,7 +14,7 @@
 //! # Usage
 //!
 //! ```ignore
-//! use steel_core::block_entity::{init_block_entities, BLOCK_ENTITIES};
+//! use steel_kernel::block_entity::{init_block_entities, BLOCK_ENTITIES};
 //!
 //! // After registry is frozen, call once at startup:
 //! init_block_entities();

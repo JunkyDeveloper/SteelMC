@@ -2901,11 +2901,67 @@ dependencies = [
 name = "steel-core"
 version = "0.17.3+mc26.3"
 dependencies = [
+ "criterion",
+ "futures",
+ "glam",
+ "md5",
+ "rayon",
+ "rustc-hash 2.1.5",
+ "serde",
+ "serde_json",
+ "steel-kernel",
+ "steel-protocol",
+ "steel-registry",
+ "steel-utils",
+ "steel-worldgen",
+ "text_components",
+ "tokio",
+ "toml",
+]
+
+[[package]]
+name = "steel-crypto"
+version = "0.17.3+mc26.3"
+dependencies = [
+ "log",
+ "rand 0.10.5",
+ "rsa",
+ "sha1",
+ "thiserror",
+]
+
+[[package]]
+name = "steel-flint"
+version = "0.17.3+mc26.3"
+dependencies = [
+ "anyhow",
+ "dotenvy",
+ "flint-core",
+ "glam",
+ "rayon",
+ "rustc-hash 2.1.5",
+ "serde",
+ "serde_json",
+ "simdnbt",
+ "steel-core",
+ "steel-protocol",
+ "steel-registry",
+ "steel-utils",
+ "text_components",
+ "tokio",
+ "toml",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "steel-kernel"
+version = "0.17.3+mc26.3"
+dependencies = [
  "arc-swap",
  "base64 0.23.1",
  "bitflags",
  "chrono",
- "criterion",
  "crossbeam",
  "enum_dispatch",
  "flate2",
@@ -2948,41 +3004,6 @@ dependencies = [
  "uuid",
  "wincode",
  "zstd",
-]
-
-[[package]]
-name = "steel-crypto"
-version = "0.17.3+mc26.3"
-dependencies = [
- "log",
- "rand 0.10.5",
- "rsa",
- "sha1",
- "thiserror",
-]
-
-[[package]]
-name = "steel-flint"
-version = "0.17.3+mc26.3"
-dependencies = [
- "anyhow",
- "dotenvy",
- "flint-core",
- "glam",
- "rayon",
- "rustc-hash 2.1.5",
- "serde",
- "serde_json",
- "simdnbt",
- "steel-core",
- "steel-protocol",
- "steel-registry",
- "steel-utils",
- "text_components",
- "tokio",
- "toml",
- "tracing",
- "uuid",
 ]
 
 [[package]]

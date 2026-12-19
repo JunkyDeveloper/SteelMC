@@ -9,6 +9,7 @@ members = [
     "steel-worldgen",
     "steel-utils",
     "steel-core",
+    "steel-kernel",
     "steel-crypto",
     "steel-math",
     "steel-flint",
@@ -23,6 +24,7 @@ default-members = [
     "steel-worldgen",
     "steel-utils",
     "steel-core",
+    "steel-kernel",
     "steel-crypto",
     "steel-math",
 ]
@@ -36,6 +38,7 @@ license = "AGPL-3.0-or-later"
 [workspace.dependencies]
 # Internal crates
 steel-core = { path = "steel-core" }
+steel-kernel = { path = "steel-kernel" }
 steel-crypto = { path = "steel-crypto" }
 steel-login = { path = "steel-login" }
 steel-macros = { path = "steel-macros" }

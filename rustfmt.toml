@@ -4,8 +4,8 @@ newline_style = "Unix"
 group_imports = "Preserve"
 
 ignore = [
-    "steel-core/src/behavior/generated",
-    "steel-core/src/entity/generated",
+    "steel-kernel/src/behavior/generated",
+    "steel-kernel/src/entity/generated",
     "steel-registry/src/generated",
     "steel-utils/src/generated",
     "steel-worldgen/src/generated",

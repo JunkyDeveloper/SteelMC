@@ -75,7 +75,7 @@ pub fn entity_behavior(attr: TokenStream, item: TokenStream) -> TokenStream {
 /// `EntityTable` (and its layer tables) explicitly, naming its layer and
 /// building each table on that layer's preset.
 ///
-/// Expands to `crate::` paths, so it is only usable inside `steel-core`.
+/// Expands to `crate::` paths, so it is only usable inside `steel-kernel`.
 #[proc_macro_derive(Entity, attributes(entity))]
 pub fn entity_derive(input: TokenStream) -> TokenStream {
     entity::derive(input.into()).into()

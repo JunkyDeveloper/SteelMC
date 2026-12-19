@@ -18,8 +18,8 @@ pub enum TerrainPhase {}
 /// them.
 ///
 /// ```compile_fail
-/// use steel_core::chunk::Chunk;
-/// use steel_core::worldgen::generator::{GenerationChunk, TerrainPhase};
+/// use steel_kernel::chunk::Chunk;
+/// use steel_kernel::worldgen::generator::{GenerationChunk, TerrainPhase};
 ///
 /// fn forge_generation_access(chunk: &Chunk) -> GenerationChunk<'_, TerrainPhase> {
 ///     GenerationChunk::from_chunk(chunk)

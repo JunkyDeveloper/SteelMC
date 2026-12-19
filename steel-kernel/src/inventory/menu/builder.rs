@@ -2,9 +2,9 @@
 //!
 //! ```rust
 //! use steel_registry::{vanilla_items, vanilla_menu_types};
-//! use steel_core::{inventory::menu::kinds::BasicKind, player::player_inventory::PlayerInventory};
+//! use steel_kernel::{inventory::menu::kinds::BasicKind, player::player_inventory::PlayerInventory};
 //!
-//! use steel_core::inventory::prelude::*;
+//! use steel_kernel::inventory::prelude::*;
 //!
 //! fn example(container_id: u8, inventory: Shared<PlayerInventory>) -> Menu {
 //!     let mut builder = MenuBuilder::new(&vanilla_menu_types::GENERIC_9X1, container_id);
@@ -507,8 +507,8 @@ impl MenuBuilder {
     ///
     /// # Example
     /// ```rust
-    /// use steel_core::inventory::prelude::*;
-    /// use steel_core::inventory::menu::kinds::BasicKind;
+    /// use steel_kernel::inventory::prelude::*;
+    /// use steel_kernel::inventory::menu::kinds::BasicKind;
     ///
     /// let mut b = MenuBuilder::new(None, 0);
     ///
@@ -566,8 +566,8 @@ impl MenuBuilder {
     /// # Example
     /// ```rust
     /// use steel_registry::vanilla_items;
-    /// use steel_core::inventory::prelude::*;
-    /// use steel_core::inventory::menu::kinds::BasicKind;
+    /// use steel_kernel::inventory::prelude::*;
+    /// use steel_kernel::inventory::menu::kinds::BasicKind;
     ///
     /// let mut b = MenuBuilder::new(None, 0);
     ///
@@ -857,9 +857,9 @@ impl MenuBuilder {
     /// use steel_registry::{item_stack::ItemStack, vanilla_items};
     /// use steel_utils::locks::SyncMutex;
     ///
-    /// use steel_core::inventory::prelude::*;
-    /// use steel_core::inventory::menu::kinds::BasicKind;
-    /// use steel_core::inventory::container::SimpleContainer;
+    /// use steel_kernel::inventory::prelude::*;
+    /// use steel_kernel::inventory::menu::kinds::BasicKind;
+    /// use steel_kernel::inventory::container::SimpleContainer;
     ///
     /// let container_id = 0;
     ///

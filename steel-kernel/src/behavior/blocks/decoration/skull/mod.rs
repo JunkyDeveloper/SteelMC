@@ -146,7 +146,7 @@ impl Skull {
 
     /// Creates a player head from the profile of a player
     /// ```ignore
-    /// # use steel_core::behavior::blocks::Skull;
+    /// # use steel_kernel::behavior::blocks::Skull;
     /// let skull = Skull::of(player.gameprofile.clone());
     /// ```
     #[must_use]
@@ -162,7 +162,7 @@ impl Skull {
 
     /// Creates a player head that the client resolves by player name
     /// ```
-    /// # use steel_core::behavior::blocks::Skull;
+    /// # use steel_kernel::behavior::blocks::Skull;
     /// let skull = Skull::player_named("Notch");
     /// ```
     pub fn player_named(name: impl Into<String>) -> io::Result<Self> {
@@ -180,7 +180,7 @@ impl Skull {
 
     /// Creates a player head showing a texture from a base64 encoded string
     /// ```
-    /// # use steel_core::behavior::blocks::Skull;
+    /// # use steel_kernel::behavior::blocks::Skull;
     /// const TEXTURE: &str = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2M2OWQ0MTA3NmE4ZGVhNGYwNmQzZjFhOWFjNDdjYzk5Njk4OGI3NGEwOTEzYWIyYWMxYTc0Y2FmNzA4MTkxOCJ9fX0=";
     /// let skull = Skull::texture(TEXTURE);
     /// ```

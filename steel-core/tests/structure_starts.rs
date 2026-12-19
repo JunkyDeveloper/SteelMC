@@ -1,7 +1,7 @@
 //! Structure starts regression test.
 //!
 //! Verifies that Steel's `create_structures` matches vanilla Minecraft for the
-//! seed in `test_assets/structure_starts.json`. For each chunk that vanilla
+//! seed in `steel-kernel/test_assets/structure_starts.json`. For each chunk that vanilla
 //! recorded as having starts, runs structure generation and compares structure
 //! ids, references, structure-reference maps, bounding boxes, piece types, gen
 //! depths, orientations, piece bounding boxes, and typed jigsaw piece state.
@@ -146,7 +146,7 @@ struct ExpectedJson {
 }
 
 fn load_expected() -> ExpectedJson {
-    let json = include_str!("../test_assets/structure_starts.json");
+    let json = include_str!("../../steel-kernel/test_assets/structure_starts.json");
     serde_json::from_str(json).expect("Failed to parse structure_starts.json")
 }
 

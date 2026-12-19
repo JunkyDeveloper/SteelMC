@@ -5,10 +5,10 @@
 //!
 //! ```rust
 //! use steel_registry::{vanilla_items, vanilla_menu_types};
-//! use steel_core::inventory::menu::kinds::BasicKind;
-//! use steel_core::player::player_inventory::PlayerInventory;
+//! use steel_kernel::inventory::menu::kinds::BasicKind;
+//! use steel_kernel::player::player_inventory::PlayerInventory;
 //!
-//! use steel_core::inventory::prelude::*;
+//! use steel_kernel::inventory::prelude::*;
 //!
 //! fn example(container_id: u8, inventory: Shared<PlayerInventory>) -> Menu {
 //!     let mut b = MenuBuilder::new(&vanilla_menu_types::GENERIC_9X3, container_id);
@@ -135,7 +135,7 @@ fn to_span(axis: &str, span: impl SpanBounds) -> (usize, Option<usize>) {
 /// Built by giving both axes, in either order. See [`SpanBounds`] for the accepted range forms.
 ///
 /// ```rust
-/// use steel_core::inventory::menu::Rect;
+/// use steel_kernel::inventory::menu::Rect;
 ///
 /// Rect::cols(3..6).rows(1);      // columns 3,4,5 of row 1
 /// Rect::rows(1..=2).cols(..4);   // the same rect, axes given in the other order
