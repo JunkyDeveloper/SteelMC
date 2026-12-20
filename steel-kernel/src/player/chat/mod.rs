@@ -585,7 +585,7 @@ impl Player {
     }
 
     /// Sends vanilla's red upper build-height limit overlay.
-    pub(crate) fn send_build_limit_too_high_message(&self, limit: i32) {
+    pub fn send_build_limit_too_high_message(&self, limit: i32) {
         let limit = TextComponent::plain(limit.to_string());
         let message = translations::BUILD_TOO_HIGH
             .message([limit])

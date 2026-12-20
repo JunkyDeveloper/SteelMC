@@ -5,13 +5,12 @@
 //! plus `register_spawn_rules()` from the `SPAWN_RULE` of structs that set `spawn_rule`.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::env;
 
 use proc_macro2::{Ident, Span};
 use quote::{format_ident, quote};
 use serde::Deserialize;
 
-use crate::common::{self, GeneratedImports, scan_object_behaviors_with_pattern};
+use crate::common::{self, GeneratedImports, scan_object_behaviors};
 use crate::{to_block_ident, worldgen_spawns};
 
 #[derive(Debug, Deserialize)]
@@ -23,9 +22,7 @@ pub struct EntityClass {
 }
 
 pub fn build(entities: &[EntityClass]) -> String {
-    let manifest_dir = env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR not set");
-    let pattern = format!("{manifest_dir}/src/entity/entities/**/*.rs");
-    let discovered = scan_object_behaviors_with_pattern(&pattern, "entity_behavior");
+    let discovered = scan_object_behaviors("entity/entities", "entity_behavior");
 
     let mut imports = GeneratedImports::default();
     let mut factories = BTreeMap::new();

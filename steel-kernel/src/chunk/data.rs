@@ -1168,8 +1168,7 @@ mod tests {
     use super::{Chunk, PendingPromotionCommit};
     use crate::behavior::{BlockEntityCreation, init_behaviors};
     use crate::block_entity::{
-        BlockEntityLifecycleExt as _, SharedBlockEntity,
-        entities::{SignBlockEntity, UnimplementedBlockEntity},
+        BlockEntityLifecycleExt as _, SharedBlockEntity, UnimplementedBlockEntity,
         init_block_entities,
     };
     use crate::chunk::{
@@ -1410,7 +1409,12 @@ mod tests {
                 )
                 .is_some()
         );
-        let entity: SharedBlockEntity = Arc::new(SignBlockEntity::new(Weak::new(), pos, sign));
+        let entity: SharedBlockEntity = Arc::new(UnimplementedBlockEntity::new(
+            &vanilla_block_entity_types::SIGN,
+            Weak::new(),
+            pos,
+            sign,
+        ));
         assert!(proto.set_block_entity(Arc::clone(&entity)));
 
         assert_eq!(
@@ -1452,7 +1456,12 @@ mod tests {
                 )
                 .is_some()
         );
-        let entity: SharedBlockEntity = Arc::new(SignBlockEntity::new(Weak::new(), pos, sign));
+        let entity: SharedBlockEntity = Arc::new(UnimplementedBlockEntity::new(
+            &vanilla_block_entity_types::SIGN,
+            Weak::new(),
+            pos,
+            sign,
+        ));
         entity.set_removed();
         assert!(proto.set_block_entity(Arc::clone(&entity)));
 
@@ -1470,36 +1479,6 @@ mod tests {
         let full = promotion.chunk;
         assert!(!entity.is_removed());
         assert!(full.get_block_entity(pos).is_some());
-    }
-
-    #[test]
-    fn pending_proto_entity_promotes_without_running_live_lifecycle() {
-        init_vanilla_registry();
-        init_behaviors();
-        init_block_entities();
-        let proto = Chunk::new(
-            Sections::from_owned(vec![ChunkSection::new_empty()].into_boxed_slice()),
-            ChunkPos::new(0, 0),
-            0,
-            16,
-            Weak::new(),
-        );
-        let pos = BlockPos::new(3, 4, 5);
-        let sign = vanilla_blocks::OAK_SIGN.default_state();
-        assert!(
-            proto
-                .set_block_state_for_generation(
-                    ChunkStatus::Empty,
-                    pos,
-                    sign,
-                    UpdateFlags::UPDATE_NONE,
-                )
-                .is_some()
-        );
-        proto.set_pending_block_entity(pos);
-
-        assert!(proto.promote_pending_block_entity(pos).is_some());
-        assert_eq!(proto.pending_block_entity_positions().len(), 0);
     }
 
     #[test]
@@ -1545,78 +1524,6 @@ mod tests {
         assert_eq!(proto.pending_block_entity_positions(), [pos]);
         assert!(proto.remove_block_entity_if_state(pos, stone));
         assert_eq!(proto.pending_block_entity_positions().len(), 0);
-    }
-
-    #[test]
-    fn dummy_factory_outcomes_keep_proto_and_full_stage_semantics() {
-        init_vanilla_registry();
-        init_behaviors();
-        let proto = Chunk::new(
-            Sections::from_owned(vec![ChunkSection::new_empty()].into_boxed_slice()),
-            ChunkPos::new(0, 0),
-            0,
-            16,
-            Weak::new(),
-        );
-        let moving_pos = BlockPos::new(2, 4, 5);
-        let chest_pos = BlockPos::new(3, 4, 5);
-        let unimplemented_pos = BlockPos::new(4, 4, 5);
-        assert!(
-            proto
-                .set_block_state_for_generation(
-                    ChunkStatus::Empty,
-                    moving_pos,
-                    vanilla_blocks::MOVING_PISTON.default_state(),
-                    UpdateFlags::UPDATE_NONE,
-                )
-                .is_some()
-        );
-        assert!(
-            proto
-                .set_block_state_for_generation(
-                    ChunkStatus::Empty,
-                    chest_pos,
-                    vanilla_blocks::CHEST.default_state(),
-                    UpdateFlags::UPDATE_NONE,
-                )
-                .is_some()
-        );
-        assert!(
-            proto
-                .set_block_state_for_generation(
-                    ChunkStatus::Empty,
-                    unimplemented_pos,
-                    vanilla_blocks::COPPER_CHEST.default_state(),
-                    UpdateFlags::UPDATE_NONE,
-                )
-                .is_some()
-        );
-        proto.set_pending_block_entity(moving_pos);
-        proto.set_pending_block_entity(chest_pos);
-        proto.set_pending_block_entity(unimplemented_pos);
-
-        assert!(proto.promote_pending_block_entity(moving_pos).is_none());
-        assert!(proto.promote_pending_block_entity(chest_pos).is_some());
-        assert!(
-            proto
-                .promote_pending_block_entity(unimplemented_pos)
-                .is_none()
-        );
-        let pending = proto.pending_block_entity_positions();
-        assert!(pending.contains(&moving_pos));
-        assert!(!pending.contains(&chest_pos));
-        assert!(pending.contains(&unimplemented_pos));
-
-        let full = proto.promote_to_full().chunk;
-        assert!(full.get_block_entity(moving_pos).is_none());
-        assert!(!full.pending_block_entity_positions().contains(&moving_pos));
-        assert!(full.get_block_entity(chest_pos).is_some());
-        assert!(!full.pending_block_entity_positions().contains(&chest_pos));
-        assert!(full.get_block_entity(unimplemented_pos).is_none());
-        assert!(
-            full.pending_block_entity_positions()
-                .contains(&unimplemented_pos)
-        );
     }
 
     #[test]

@@ -1615,67 +1615,6 @@ fn effect_visibility_refresh_preserves_spectator_invisibility() {
     assert!(!player.entity_data.is_base_invisible_flag());
 }
 
-#[test]
-fn block_action_restriction_precedes_redstone_ore_attack() {
-    init_vanilla_registry();
-    init_behaviors();
-    let world_fixture = fresh_test_world("redstone_ore_block_action_restriction");
-    let world = &world_fixture.world;
-    let pos = BlockPos::new(1, 64, 0);
-    insert_ready_full_chunk(world, ChunkPos::from_block_pos(pos));
-    assert!(world.set_block(
-        pos,
-        vanilla_blocks::REDSTONE_ORE.default_state(),
-        UpdateFlags::UPDATE_ALL,
-    ));
-
-    let player = test_player(Arc::clone(world));
-    player.base.set_position_local(DVec3::new(1.0, 64.0, 0.0));
-
-    for game_mode in [GameType::Spectator, GameType::Adventure] {
-        player.restore_game_modes(game_mode, None);
-        player.abilities.lock().update_for_game_mode(game_mode);
-        player.block_breaking.lock().handle_block_break_action(
-            &player,
-            world,
-            pos,
-            BlockBreakAction::Start,
-            Direction::Up,
-        );
-        assert!(
-            !world
-                .get_block_state(pos)
-                .get_value(&BlockStateProperties::LIT)
-        );
-    }
-
-    let predicate = BlockPredicate::new(
-        Some(RegistryHolderSet::Direct(vec![
-            &vanilla_blocks::REDSTONE_ORE,
-        ])),
-        None,
-        None,
-        DataComponentMatchers::ANY,
-    );
-    let can_break =
-        AdventureModePredicate::new(vec![predicate]).expect("one block predicate is valid");
-    let mut tool = ItemStack::new(&vanilla_items::DIAMOND_PICKAXE);
-    tool.set(CAN_BREAK, can_break);
-    player.inventory.lock().set_selected_item(tool);
-
-    player.block_breaking.lock().handle_block_break_action(
-        &player,
-        world,
-        pos,
-        BlockBreakAction::Start,
-        Direction::Up,
-    );
-    assert!(
-        world
-            .get_block_state(pos)
-            .get_value(&BlockStateProperties::LIT)
-    );
-}
 
 #[test]
 fn block_action_restriction_is_rechecked_before_block_destruction() {
@@ -1953,64 +1892,6 @@ fn throttle_player_dropping_items_from_creative_menu() {
     check_drop_count(DROPS_ALLOWED_BEFORE_THROTTLE + 2);
 }
 
-#[test]
-fn shears_lose_durability_on_short_grass_but_not_fire() {
-    init_vanilla_registry();
-    init_behaviors();
-
-    let world_fixture = fresh_test_world("shears_mine_short_grass_and_fire");
-    let world = &world_fixture.world;
-    let pos = BlockPos::new(8, 64, 8);
-    insert_ready_full_chunk(world, ChunkPos::from_block_pos(pos));
-    assert!(world.set_block(
-        pos.below(),
-        vanilla_blocks::DIRT.default_state(),
-        UpdateFlags::UPDATE_ALL,
-    ));
-
-    let player = test_player(Arc::clone(world));
-    player.base.set_position_local(DVec3::new(8.5, 64.0, 8.5));
-    player
-        .inventory
-        .lock()
-        .set_selected_item(ItemStack::new(&vanilla_items::SHEARS));
-
-    let shears_used = vanilla_stat_types::ITEM_USED.get(&vanilla_items::SHEARS);
-    for (block, expected_uses) in [
-        (&vanilla_blocks::SHORT_GRASS, 1),
-        (&vanilla_blocks::FIRE, 2),
-    ] {
-        let state = block.default_state();
-        assert!(world.set_block(pos, state, UpdateFlags::UPDATE_ALL));
-        assert_eq!(world.get_block_state(pos), state);
-
-        player.block_breaking.lock().handle_block_break_action(
-            &player,
-            world,
-            pos,
-            BlockBreakAction::Start,
-            Direction::Up,
-        );
-
-        assert!(world.get_block_state(pos).is_air());
-        assert_eq!(
-            player
-                .inventory
-                .lock()
-                .get_selected_item()
-                .get_damage_value(),
-            1,
-            "unexpected shears damage after breaking {}",
-            block.key,
-        );
-        assert_eq!(
-            player.session.stats.lock().get(&shears_used),
-            expected_uses,
-            "unexpected shears use count after breaking {}",
-            block.key,
-        );
-    }
-}
 
 #[test]
 fn sword_does_not_destroy_blocks_in_creative() {
@@ -2066,55 +1947,6 @@ fn mace_landing_burst_waits_for_a_landing_with_fall_distance() {
 
 const NIGHT_TIME: i64 = 18_000;
 
-#[test]
-fn monster_prevents_rest_blocks_sleeping_near_a_bed() {
-    init_vanilla_registry();
-    init_behaviors();
-    let world_fixture = fresh_loaded_test_world("monster_prevents_rest");
-    let world = &world_fixture.world;
-    world.set_clock_total_ticks(&vanilla_world_clocks::OVERWORLD, NIGHT_TIME);
-    let bed_pos = BlockPos::new(8, 65, 8);
-    assert!(world.set_block(
-        bed_pos,
-        vanilla_blocks::WHITE_BED.default_state(),
-        UpdateFlags::UPDATE_ALL,
-    ));
-    let player = test_player(Arc::clone(world));
-    player.base.set_position_local(DVec3::new(8.5, 65.0, 8.5));
-
-    assert!(
-        player
-            .start_sleep_in_bed(
-                bed_pos,
-                &world.dimension_type.bed_rule,
-                &vanilla_custom_stats::SLEEP_IN_BED
-            )
-            .is_ok()
-    );
-    assert!(player.living().is_sleeping());
-    player.stop_sleep_in_bed(false, false);
-
-    let endermite: SharedEntity = EndermiteEntity::new(
-        &vanilla_entities::ENDERMITE,
-        next_entity_id(),
-        DVec3::new(11.0, 65.0, 8.0),
-        Arc::downgrade(world),
-    );
-    world
-        .try_add_entity(Arc::clone(&endermite))
-        .expect("test endermite should attach to the loaded chunk");
-
-    let result = player.start_sleep_in_bed(
-        bed_pos,
-        &world.dimension_type.bed_rule,
-        &vanilla_custom_stats::SLEEP_IN_BED,
-    );
-    assert!(
-        matches!(result, Err(BedSleepingProblem::NotSafe(_))),
-        "a monster nearby must yield the not-safe problem, got {result:?}"
-    );
-    assert!(!player.living().is_sleeping());
-}
 
 #[test]
 fn player_melee_attack_plays_sound_packets() {

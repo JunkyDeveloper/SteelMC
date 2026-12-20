@@ -64,7 +64,6 @@ use steel_utils::{
 use crate::behavior::{
     BLOCK_BEHAVIORS, BlockCollisionContext, BlockStateBehaviorExt as _, EntityFallOnContext,
     EntityLandingContext, FLUID_BEHAVIORS, InteractionResult,
-    blocks::{BedBlock, PowderSnowBlock},
 };
 use crate::chunk_saver::ChunkStorage;
 use crate::entity::attribute::{AttributeMap, AttributeModifier, AttributeModifierOperation};
@@ -470,7 +469,7 @@ fn physics_state_for_move(entity: &dyn Entity) -> EntityPhysicsState {
         max_up_step: entity.max_up_step(),
         backs_off_from_edge: entity.backs_off_from_edge(),
         descending: entity.is_descending(),
-        can_walk_on_powder_snow: PowderSnowBlock::can_entity_walk_on_powder_snow(entity),
+        can_walk_on_powder_snow: powder_snow::can_entity_walk_on_powder_snow(entity),
         is_falling_block: entity.entity_type() == &vanilla_entities::FALLING_BLOCK,
     })
 }
@@ -703,7 +702,7 @@ fn apply_effects_from_block_movements(entity: &dyn Entity, movements: &[EntityMo
     finish_inside_block_effects(entity, &mut effect_collector, before_effects);
 }
 
-pub(crate) mod ai;
+pub mod ai;
 pub mod attribute;
 mod base;
 mod block_effects;
@@ -715,7 +714,7 @@ pub mod component;
 pub mod consume_effect;
 mod conversion;
 pub mod damage;
-pub(crate) mod dismount_helper;
+pub mod dismount_helper;
 pub mod entities;
 pub mod entity_selector;
 mod fluid_contact;
@@ -749,7 +748,7 @@ mod ticking;
 mod tracker;
 pub(crate) mod variant;
 
-pub(crate) use ageable::{Ageable, AgeableMethods};
+pub use ageable::{Ageable, AgeableMethods};
 pub(crate) use animal::{Animal, AnimalMethods};
 pub(crate) use entity::apply_entity_look_at;
 pub(crate) use entity::nbt_dvec3;
@@ -764,6 +763,7 @@ use crate::portal::{
     PortalKind, PortalProcessResult, PortalProcessor, PortalTicketTarget, TeleportPostAction,
     TeleportTransition, WorldChangeRequest, portal_shape::PortalShape,
 };
+use crate::behavior::block::powder_snow;
 pub use base::{
     DEFAULT_MAX_AIR_SUPPLY, DEFAULT_TICKS_REQUIRED_TO_FREEZE, EntityAmethystStepSound, EntityBase,
     EntityBaseLoad, EntityBaseSaveData, EntityBaseState, EntityFireFreezeState,
@@ -806,7 +806,7 @@ pub mod prelude {
 pub use living_entity::{Living, LivingMethods, LivingProps, LivingTable};
 pub use mob::Mob;
 pub(crate) use mob::{MobBase, MobMethods, MobProps, MobSpawnState, MobTable};
-pub(crate) use monster::Enemy;
+pub use monster::Enemy;
 pub use projectile::{
     AbstractWindCharge, EntityHitResult, HurtingProjectileBase, INITIAL_ACCELERATION_POWER,
     Projectile, ProjectileBase, ProjectileDeflection, ProjectileHit, ProjectileMethods,
@@ -825,7 +825,7 @@ pub use identity::EntityGeneration;
 pub use inside_block_effects::{
     InsideBlockEffectCallback, InsideBlockEffectCollector, InsideBlockEffectType,
 };
-pub(crate) use item_based_steering::ItemSteerable;
+pub use item_based_steering::ItemSteerable;
 pub use item_frame::ItemFrame;
 pub(crate) use layer::abstract_minecart::AbstractMinecartMethods;
 pub use layer::living_entity::component::{
@@ -850,13 +850,13 @@ pub use movement_sync::{
     PackedEntityRotation, ServerEntityMovementSyncState, ServerEntityMovementSyncUpdate,
 };
 pub use part::{PartEntity, PartEntityBase};
-pub(crate) use potion_contents::apply_potion_contents;
+pub use potion_contents::apply_potion_contents;
 pub use pushing::EntityPushSnapshot;
 pub use reference::EntityReference;
 pub use registry::{ENTITIES, EntityLoadRequest, EntityRegistry, init_entities};
 pub(crate) use registry::{EntityFactory, SpawnRule};
 pub use shearable::Shearable;
-pub(crate) use spawn::{
+pub use spawn::{
     AgeableMobGroupData, EntitySpawnError, EntitySpawnPlacement, EntitySpawnRequest,
     SpawnGroupData, add_spawned_entity, apply_implicit_item_stack_components,
     apply_item_stack_components, create_entity_instance, spawn_entity,
@@ -1394,18 +1394,18 @@ fn remove_after_changing_dimensions(entity: &dyn Entity) {
 /// the equipment lock while the table rolls.
 ///
 /// Locks the entity's equipment (a player's inventory), so callers must not already hold it.
-pub(crate) fn living_loot_equipment(entity: &Living<'_>) -> EntityEquipmentSlots {
+pub fn living_loot_equipment(entity: &Living<'_>) -> EntityEquipmentSlots {
     entity.living_base().equipment().lock().snapshot()
 }
 
 /// [`living_loot_equipment`] for any entity; `None` for non-living entities.
-pub(crate) fn loot_equipment(entity: &dyn Entity) -> Option<EntityEquipmentSlots> {
+pub fn loot_equipment(entity: &dyn Entity) -> Option<EntityEquipmentSlots> {
     entity
         .cast::<Living<'_>>()
         .map(|living| living_loot_equipment(&living))
 }
 
-pub(crate) fn entity_loot_ref<'a>(
+pub fn entity_loot_ref<'a>(
     entity: &'a dyn Entity,
     equipment: Option<&'a EntityEquipmentSlots>,
 ) -> EntityRef<'a> {

@@ -7,7 +7,12 @@ use steel_utils::{BlockPos, BlockStateId, Direction};
 
 use super::LevelReader;
 use crate::behavior::BLOCK_BEHAVIORS;
-use crate::behavior::blocks::{MAX_REDSTONE_SIGNAL, MIN_REDSTONE_SIGNAL};
+
+/// Maximum vanilla redstone signal strength.
+pub const MAX_REDSTONE_SIGNAL: i32 = 15;
+
+/// Minimum vanilla redstone signal strength.
+pub const MIN_REDSTONE_SIGNAL: i32 = 0;
 
 /// State carried through one synchronous redstone signal query.
 ///
@@ -20,7 +25,7 @@ pub struct SignalQueryContext {
 }
 
 impl SignalQueryContext {
-    pub(crate) const DEFAULT: Self = Self {
+    pub const DEFAULT: Self = Self {
         wire_signals_enabled: true,
     };
 
@@ -34,7 +39,7 @@ impl SignalQueryContext {
     ///
     /// Vanilla temporarily clears `RedStoneWireBlock.shouldSignal` while its
     /// default evaluator measures power supplied by non-wire neighbors.
-    pub(crate) const fn without_wire_signals() -> Self {
+    pub const fn without_wire_signals() -> Self {
         Self {
             wire_signals_enabled: false,
         }
@@ -119,7 +124,7 @@ impl<T: LevelReader> SignalGetter for T {
     }
 }
 
-pub(crate) fn is_redstone_conductor(
+pub fn is_redstone_conductor(
     level: &dyn LevelReader,
     state: BlockStateId,
     pos: BlockPos,
@@ -161,7 +166,7 @@ pub(crate) fn get_direct_signal_to(
     result
 }
 
-pub(crate) fn get_control_input_signal(
+pub fn get_control_input_signal(
     level: &dyn LevelReader,
     pos: BlockPos,
     direction: Direction,
@@ -189,7 +194,7 @@ pub(crate) fn get_control_input_signal(
     }
 }
 
-pub(crate) fn get_signal(
+pub fn get_signal(
     level: &dyn LevelReader,
     pos: BlockPos,
     direction: Direction,
@@ -230,7 +235,8 @@ pub(crate) fn has_neighbor_signal(
     })
 }
 
-pub(crate) fn get_best_neighbor_signal(
+/// Returns the strongest signal any neighbor emits into `pos`.
+pub fn get_best_neighbor_signal(
     level: &dyn LevelReader,
     pos: BlockPos,
     context: SignalQueryContext,
@@ -244,121 +250,4 @@ pub(crate) fn get_best_neighbor_signal(
         best = best.max(signal);
     }
     best
-}
-
-#[cfg(test)]
-mod tests {
-    use steel_registry::blocks::properties::{AttachFace, BlockStateProperties};
-    use steel_registry::{init_vanilla_registry, vanilla_blocks};
-    use steel_worldgen::density_functions::overworld::OverworldNoiseSettings;
-
-    use super::*;
-    use crate::behavior::init_behaviors;
-
-    struct SignalTestLevel {
-        states: Vec<(BlockPos, BlockStateId)>,
-    }
-
-    impl SignalTestLevel {
-        fn new(states: Vec<(BlockPos, BlockStateId)>) -> Self {
-            Self { states }
-        }
-    }
-
-    impl LevelReader for SignalTestLevel {
-        fn get_block_state(&self, pos: BlockPos) -> BlockStateId {
-            self.states
-                .iter()
-                .find_map(|(state_pos, state)| (*state_pos == pos).then_some(*state))
-                .unwrap_or_else(|| vanilla_blocks::AIR.default_state())
-        }
-
-        fn raw_brightness(&self, _pos: BlockPos, _sky_darkening: u8) -> u8 {
-            0
-        }
-
-        fn min_y(&self) -> i32 {
-            OverworldNoiseSettings::MIN_Y
-        }
-
-        fn height(&self) -> i32 {
-            OverworldNoiseSettings::HEIGHT
-        }
-
-        fn sea_level(&self) -> i32 {
-            OverworldNoiseSettings::SEA_LEVEL
-        }
-    }
-
-    #[test]
-    fn powered_button_directly_powers_its_support_block() {
-        init_vanilla_registry();
-        init_behaviors();
-        let target = BlockPos::new(4, 64, -3);
-        let button = vanilla_blocks::STONE_BUTTON
-            .default_state()
-            .set_value(&BlockStateProperties::ATTACH_FACE, AttachFace::Ceiling)
-            .set_value(&BlockStateProperties::POWERED, true);
-        let level = SignalTestLevel::new(vec![
-            (target, vanilla_blocks::STONE.default_state()),
-            (target.below(), button),
-        ]);
-
-        assert_eq!(level.get_direct_signal_to(target), 15);
-        assert_eq!(level.get_signal(target, Direction::East), 15);
-    }
-
-    #[test]
-    fn non_conductor_does_not_relay_direct_signal() {
-        init_vanilla_registry();
-        init_behaviors();
-        let target = BlockPos::new(4, 64, -3);
-        let button = vanilla_blocks::STONE_BUTTON
-            .default_state()
-            .set_value(&BlockStateProperties::ATTACH_FACE, AttachFace::Ceiling)
-            .set_value(&BlockStateProperties::POWERED, true);
-        let level = SignalTestLevel::new(vec![
-            (target, vanilla_blocks::GLASS.default_state()),
-            (target.below(), button),
-        ]);
-
-        assert_eq!(level.get_direct_signal_to(target), 15);
-        assert_eq!(level.get_signal(target, Direction::East), 0);
-    }
-
-    #[test]
-    fn control_input_special_cases_redstone_block_and_wire() {
-        init_vanilla_registry();
-        init_behaviors();
-        let redstone_block_pos = BlockPos::new(0, 64, 0);
-        let wire_pos = redstone_block_pos.east();
-        let wire = vanilla_blocks::REDSTONE_WIRE
-            .default_state()
-            .set_value(&BlockStateProperties::POWER, 7_u8);
-        let level = SignalTestLevel::new(vec![
-            (
-                redstone_block_pos,
-                vanilla_blocks::REDSTONE_BLOCK.default_state(),
-            ),
-            (wire_pos, wire),
-        ]);
-
-        assert_eq!(
-            level.get_control_input_signal(redstone_block_pos, Direction::North, false),
-            15
-        );
-        assert_eq!(level.get_signal(redstone_block_pos, Direction::Down), 15);
-        assert_eq!(
-            level.get_best_own_or_neighbour_signal(redstone_block_pos),
-            15
-        );
-        assert_eq!(
-            level.get_control_input_signal(wire_pos, Direction::North, false),
-            7
-        );
-        assert_eq!(
-            level.get_control_input_signal(redstone_block_pos, Direction::North, true),
-            0
-        );
-    }
 }

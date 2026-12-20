@@ -188,7 +188,7 @@ impl ServerExplosion<'_> {
         affected.into_iter().collect()
     }
 
-    fn immutable_ray_region_bounds(&self, read_radius: u32) -> Option<BlockRegionBounds> {
+    pub(super) fn immutable_ray_region_bounds(&self, read_radius: u32) -> Option<BlockRegionBounds> {
         if !self.center.is_finite() {
             return None;
         }

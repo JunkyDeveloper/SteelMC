@@ -1,6 +1,6 @@
-use crate::behavior::blocks::MossyCarpetBlock;
 use crate::worldgen::feature::prelude::*;
 use crate::worldgen::feature::runner::FeatureDecorationRunner;
+use crate::behavior::block::mossy_carpet;
 
 impl FeatureDecorationRunner {
     pub(in crate::worldgen::feature) fn place_simple_block_feature(
@@ -109,14 +109,14 @@ impl FeatureDecorationRunner {
     ) {
         let simple_carpet_layer = vanilla_blocks::PALE_MOSS_CARPET.default_state();
         let adjusted_carpet_layer =
-            MossyCarpetBlock::updated_state(simple_carpet_layer, region, pos, true);
+            mossy_carpet::updated_state(simple_carpet_layer, region, pos, true);
         let _ = region.set_block_state(pos, adjusted_carpet_layer, UpdateFlags::UPDATE_CLIENTS);
 
         let topper = Self::create_mossy_carpet_topper(region, pos);
         if !topper.is_air() {
             let _ = region.set_block_state(pos.above(), topper, UpdateFlags::UPDATE_CLIENTS);
             let update_bottom =
-                MossyCarpetBlock::updated_state(adjusted_carpet_layer, region, pos, true);
+                mossy_carpet::updated_state(adjusted_carpet_layer, region, pos, true);
             let _ = region.set_block_state(pos, update_bottom, UpdateFlags::UPDATE_CLIENTS);
         }
     }
@@ -137,10 +137,10 @@ impl FeatureDecorationRunner {
                 .default_state()
                 .set_value(&BlockStateProperties::BOTTOM, false);
             let mut above_state =
-                MossyCarpetBlock::updated_state(no_base_state, region, above, true);
+                mossy_carpet::updated_state(no_base_state, region, above, true);
 
-            for direction in MossyCarpetBlock::HORIZONTAL_DIRECTIONS {
-                let property = MossyCarpetBlock::wall_property(direction);
+            for direction in mossy_carpet::HORIZONTAL_DIRECTIONS {
+                let property = mossy_carpet::wall_property(direction);
                 if above_state.get_value(property) != WallSide::None
                     && !region.random_mut().next_bool()
                 {
@@ -148,7 +148,7 @@ impl FeatureDecorationRunner {
                 }
             }
 
-            if MossyCarpetBlock::has_faces(above_state) && above_state != above_previous_state {
+            if mossy_carpet::has_faces(above_state) && above_state != above_previous_state {
                 above_state
             } else {
                 vanilla_blocks::AIR.default_state()

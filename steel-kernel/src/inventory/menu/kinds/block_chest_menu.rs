@@ -10,7 +10,7 @@ use crate::{
 };
 
 /// Builds single/double chests over their original independently locked inventories.
-pub(crate) fn block_chest(
+pub fn block_chest(
     inventory: Shared<PlayerInventory>,
     container_id: u8,
     owners: SmallVec<[SharedBlockEntity; 2]>,

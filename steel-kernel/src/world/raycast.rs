@@ -810,7 +810,7 @@ impl World {
     /// Returns whether a collider-only, fluid-free clip misses every block.
     ///
     /// Uses live collision boxes, so dynamic shapes like moving pistons count.
-    pub(crate) fn is_block_collision_path_clear(
+    pub fn is_block_collision_path_clear(
         &self,
         start_pos: DVec3,
         end_pos: DVec3,

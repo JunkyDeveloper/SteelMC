@@ -6,20 +6,13 @@ use std::sync::{Arc, OnceLock, Weak};
 use simdnbt::borrow::BaseNbtCompound as BorrowedNbtCompound;
 use simdnbt::owned::NbtCompound;
 
-use steel_macros::register_block_entities;
 use steel_registry::block_entity_type::BlockEntityTypeRef;
 use steel_registry::{REGISTRY, RegistryEntry, RegistryExt};
 use steel_utils::{BlockPos, BlockStateId};
 
-use super::SharedBlockEntity;
-#[cfg_attr(
-    not(test),
-    expect(
-        clippy::wildcard_imports,
-        reason = "the registry intentionally imports every block entity implementation"
-    )
-)]
-use super::entities::*;
+use linkme::distributed_slice;
+
+use super::{SharedBlockEntity, UnimplementedBlockEntity};
 use crate::world::World;
 
 /// Factory function type for creating block entities.
@@ -177,6 +170,10 @@ impl BlockEntityRegistryLock {
 /// Access via deref: `BLOCK_ENTITIES.create(type, pos, state)`
 pub static BLOCK_ENTITIES: BlockEntityRegistryLock = BlockEntityRegistryLock(OnceLock::new());
 
+/// Block entity factory sets linked into this build; `steel-blocks` provides the vanilla set.
+#[distributed_slice]
+pub static BLOCK_ENTITY_REGISTRARS: [fn(&mut BlockEntityRegistry)];
+
 /// Initializes the global block entity registry.
 ///
 /// This should be called after the main registry is frozen. Repeated calls are a no-op.
@@ -184,37 +181,9 @@ pub fn init_block_entities() {
     BLOCK_ENTITIES.get_or_init(|| {
         let mut registry = BlockEntityRegistry::new();
 
-        register_block_entities!(
-            registry,
-            SIGN => SignBlockEntity::new,
-            HANGING_SIGN => SignBlockEntity::new_hanging,
-            CHEST => ChestBlockEntity::new,
-            BARREL => BarrelBlockEntity::new,
-            BEACON => BeaconBlockEntity::new,
-            CONDUIT => ConduitBlockEntity::new,
-            FURNACE => FurnaceBlockEntity::new,
-            BLAST_FURNACE => BlastFurnaceBlockEntity::new,
-            SMOKER => SmokerBlockEntity::new,
-            CAMPFIRE => CampfireBlockEntity::new,
-            CHISELED_BOOKSHELF => ChiseledBookShelfBlockEntity::new,
-            JUKEBOX => JukeboxBlockEntity::new,
-            DECORATED_POT => DecoratedPotBlockEntity::new,
-            BEEHIVE => BeehiveBlockEntity::new,
-            BELL => BellBlockEntity::new,
-            COMPARATOR => ComparatorBlockEntity::new,
-            DAYLIGHT_DETECTOR => DaylightDetectorBlockEntity::new,
-            PISTON => PistonMovingBlockEntity::new,
-            BRUSHABLE_BLOCK => BrushableBlockEntity::new,
-            END_GATEWAY => EndGatewayBlockEntity::new,
-            END_PORTAL => EndPortalBlockEntity::new,
-            ENDER_CHEST => EnderChestBlockEntity::new,
-            BANNER => BannerBlockEntity::from_state,
-            ENCHANTING_TABLE => EnchantingTableBlockEntity::new,
-            POTENT_SULFUR => PotentSulfurBlockEntity::new,
-            SHULKER_BOX => ShulkerBoxBlockEntity::new,
-            MOB_SPAWNER => SpawnerBlockEntity::new,
-            SKULL => SkullBlockEntity::new,
-        );
+        for register in BLOCK_ENTITY_REGISTRARS {
+            register(&mut registry);
+        }
 
         registry
     });

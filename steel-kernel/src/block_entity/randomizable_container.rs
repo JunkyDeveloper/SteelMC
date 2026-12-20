@@ -3,7 +3,7 @@ mod storage;
 use steel_registry::data_components::vanilla_components::SeededContainerLoot;
 
 use crate::{loot::OperationResult, player::Player};
-pub(crate) use storage::RandomizableContainerStorage;
+pub use storage::RandomizableContainerStorage;
 
 /// Lazy loot capability, separate from independently locked inventory storage.
 /// Call unpacking without holding any container locks.

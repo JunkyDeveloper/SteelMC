@@ -23,14 +23,17 @@
 //! let entity = BLOCK_ENTITIES.create(block_entity_type, pos, state);
 //! ```
 
-pub(crate) mod block_state_nbt;
+mod beehive;
+pub mod block_state_nbt;
 mod components;
-mod container_openers_counter;
-mod container_properties;
-pub mod entities;
-mod randomizable_container;
+pub mod container_openers_counter;
+pub mod container_properties;
+pub mod randomizable_container;
 mod registry;
+mod sign;
+pub mod spawner;
 mod storage;
+mod unimplemented;
 
 use std::{
     io::Cursor,
@@ -58,21 +61,29 @@ use steel_utils::{
     locks::{SyncMutex, SyncRwLock},
 };
 
-use crate::block_entity::entities::Spawner;
+use crate::block_entity::spawner::Spawner;
 use crate::entity::ContainerUser;
 use crate::inventory::container::DEFAULT_DISTANCE_BUFFER;
 use crate::inventory::lock::ContainerRef;
+use crate::maps::MapBannerSource;
 use crate::nameable::Nameable;
 use crate::player::Player;
+use crate::portal::EndGatewayExit;
 use crate::world::World;
 use crate::world::game_event::SharedGameEventListener;
+pub use beehive::Beehive;
 pub use components::ImplicitComponentGetter;
 pub use randomizable_container::RandomizableContainer;
-pub use registry::{BLOCK_ENTITIES, BlockEntityFactory, BlockEntityRegistry, init_block_entities};
+pub use registry::{
+    BLOCK_ENTITIES, BLOCK_ENTITY_REGISTRARS, BlockEntityFactory, BlockEntityRegistry,
+    init_block_entities,
+};
+pub use sign::{EditableSign, SIGN_LINES, SignText};
 pub(crate) use storage::{
     BlockEntityInsert, BlockEntityLookup, BlockEntityStorage, ClearedBlockEntities,
     DetachedBlockEntity, LifecycleDispatchers,
 };
+pub use unimplemented::UnimplementedBlockEntity;
 
 /// Erased block-state-selected ticker for one concrete block-entity type.
 ///
@@ -216,17 +227,17 @@ impl BlockEntityBase {
     }
 
     #[must_use]
-    const fn block_entity_type(&self) -> BlockEntityTypeRef {
+    pub const fn block_entity_type(&self) -> BlockEntityTypeRef {
         self.block_entity_type
     }
 
     #[must_use]
-    const fn pos(&self) -> BlockPos {
+    pub const fn pos(&self) -> BlockPos {
         self.pos
     }
 
     #[must_use]
-    fn block_state(&self) -> BlockStateId {
+    pub fn block_state(&self) -> BlockStateId {
         self.lifecycle.lock().block_state
     }
 
@@ -293,7 +304,7 @@ impl BlockEntityBase {
         self.level.upgrade()
     }
 
-    pub(crate) fn set_changed(&self) {
+    pub fn set_changed(&self) {
         let Some(world) = self.level() else {
             return;
         };
@@ -320,7 +331,7 @@ impl BlockEntityBase {
         *self.components.write() = components;
     }
 
-    fn stored_components(&self) -> DataComponentMap {
+    pub(crate) fn stored_components(&self) -> DataComponentMap {
         self.components.read().clone()
     }
 
@@ -415,6 +426,26 @@ pub trait BlockEntity: ErasedType + Send + Sync {
 
     /// Returns this block entity as a spawner.
     fn as_spawner(&self) -> Option<&dyn Spawner> {
+        None
+    }
+
+    /// Returns this block entity as a beehive.
+    fn as_beehive(&self) -> Option<&dyn Beehive> {
+        None
+    }
+
+    /// Returns this block entity as an editable sign.
+    fn as_editable_sign(&self) -> Option<&dyn EditableSign> {
+        None
+    }
+
+    /// Returns this block entity as an end gateway.
+    fn as_end_gateway(&self) -> Option<&dyn EndGatewayExit> {
+        None
+    }
+
+    /// Returns this block entity as a banner that maps can mark.
+    fn as_map_banner(&self) -> Option<&dyn MapBannerSource> {
         None
     }
 

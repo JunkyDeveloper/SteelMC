@@ -8,7 +8,7 @@ use steel_registry::{vanilla_entities, vanilla_game_rules};
 use steel_utils::{ChunkPos, Downcast as _};
 
 use super::*;
-use crate::block_entity::entities::BaseSpawnerConfig;
+use crate::block_entity::spawner::BaseSpawnerConfig;
 use crate::bootstrap::init_globals;
 use crate::entity::entities::objects::vehicles::abstract_minecart::Parts as _;
 use crate::entity::entities::objects::vehicles::test_support::test_world;

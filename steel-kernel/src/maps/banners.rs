@@ -1,13 +1,20 @@
-use steel_utils::{BlockPos, Downcast};
+use steel_registry::DyeColor;
+use steel_utils::BlockPos;
 
 use super::{DECORATION_EDGE, MapBanner, MapItemSavedData};
-use crate::{block_entity::entities::BannerBlockEntity, nameable::Nameable, world::World};
+use crate::{nameable::Nameable, world::World};
+
+/// Banner block entity data a map marker is built from: vanilla `BannerBlockEntity`.
+pub trait MapBannerSource: Nameable {
+    /// Color of the banner cloth before patterns are applied.
+    fn base_color(&self) -> DyeColor;
+}
 
 impl MapBanner {
     /// Reads the actual banner block entity, including its custom name.
     pub fn from_world(world: &World, pos: BlockPos) -> Option<Self> {
         let entity = world.get_block_entity(pos)?;
-        let banner = entity.downcast_ref::<BannerBlockEntity>()?;
+        let banner = entity.as_map_banner()?;
         Some(Self {
             pos,
             color: banner.base_color(),

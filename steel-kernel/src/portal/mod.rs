@@ -27,6 +27,7 @@ use crate::player::Player;
 use crate::world::World;
 
 pub(crate) mod end_gateway;
+pub use end_gateway::EndGatewayExit;
 pub(crate) mod end_portal;
 pub(crate) mod nether_portal;
 pub mod portal_shape;

@@ -9,12 +9,13 @@ authors.workspace = true
 #default = ["stand-alone"]
 stand-alone = ["steel-kernel/stand-alone"]
 slow_chunk_gen = ["steel-kernel/slow_chunk_gen"]
-test-framework = ["steel-kernel/test-framework"]
+test-framework = ["steel-kernel/test-framework", "steel-blocks/test-framework"]
 benchmark-support = ["steel-kernel/benchmark-support"]
 # `ChunkMap::generate_region` for external tools; the server never calls it.
 region-generation = ["steel-kernel/region-generation"]
 
 [dependencies]
+steel-blocks.workspace = true
 steel-commands.workspace = true
 steel-kernel.workspace = true
 
@@ -36,6 +37,8 @@ text_components.workspace = true
 criterion.workspace = true
 rayon.workspace = true
 md5.workspace = true
+sha2.workspace = true
+simdnbt.workspace = true
 uuid.workspace = true
 
 [[bench]]

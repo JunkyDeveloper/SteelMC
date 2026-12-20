@@ -101,15 +101,15 @@ pub struct MapItemSavedData {
     pub(super) unlimited_tracking: bool,
     pub(super) colors: Box<[u8; MAP_SIZE * MAP_SIZE]>,
     pub(super) banners: BTreeMap<[i32; 3], MapBanner>,
-    pub(super) frames: BTreeMap<[i32; 3], MapFrame>,
-    pub(super) decorations: Vec<(String, MapDecoration)>,
-    pub(super) carried_by: Vec<HoldingPlayer>,
+    pub(crate) frames: BTreeMap<[i32; 3], MapFrame>,
+    pub(crate) decorations: Vec<(String, MapDecoration)>,
+    pub(crate) carried_by: Vec<HoldingPlayer>,
     pub(super) tracked_decoration_count: usize,
     pub(super) revision: u64,
     pub(super) saved_revision: u64,
 }
 
-pub(super) struct HoldingPlayer {
+pub(crate) struct HoldingPlayer {
     pub(super) player: Weak<Player>,
     pub(super) name: String,
     last_sent_residence: Option<DomainResidenceToken>,

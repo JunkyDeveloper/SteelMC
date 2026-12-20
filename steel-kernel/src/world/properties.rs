@@ -164,7 +164,7 @@ impl World {
 
     /// Mirrors `ServerLevel.isHandlingTick` for piston early-retraction rules.
     #[must_use]
-    pub(crate) fn is_handling_tick(&self) -> bool {
+    pub fn is_handling_tick(&self) -> bool {
         self.handling_tick.load(Ordering::Relaxed)
     }
 

@@ -7,7 +7,7 @@ use super::{
 ///
 /// Returns `new_state` so callers can mirror vanilla call sites that transform
 /// the replacement state before setting it in the world.
-pub(crate) fn push_entities_up(
+pub fn push_entities_up(
     old_state: BlockStateId,
     new_state: BlockStateId,
     world: &Arc<World>,

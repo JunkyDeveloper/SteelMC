@@ -9,7 +9,7 @@ use std::ops::Range;
 pub mod carver;
 #[cfg(test)]
 mod chunk_stage_hashes;
-pub(crate) mod feature;
+pub mod feature;
 pub mod generator;
 pub mod region;
 pub(crate) mod spawn;

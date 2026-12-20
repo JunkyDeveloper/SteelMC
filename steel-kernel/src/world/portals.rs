@@ -531,7 +531,7 @@ impl World {
         let Some(block_entity) = self.get_block_entity(origin) else {
             return false;
         };
-        let Some(gateway) = block_entity.downcast_ref::<EndGatewayBlockEntity>() else {
+        let Some(gateway) = block_entity.as_end_gateway() else {
             return false;
         };
         gateway.set_exit_position(exit, exact);

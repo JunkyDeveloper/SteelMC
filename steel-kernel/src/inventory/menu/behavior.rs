@@ -204,7 +204,7 @@ impl MenuBehavior {
 
     /// Writes a quick-move remainder back to its source slot. Fake slots are
     /// recomputed, so only their change notification fires.
-    pub(crate) fn update_quick_move_source(
+    pub fn update_quick_move_source(
         &self,
         guard: &mut ContainerLockGuard,
         slot_index: usize,

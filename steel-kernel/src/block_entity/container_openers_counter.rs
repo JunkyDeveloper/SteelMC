@@ -8,26 +8,26 @@ use crate::{entity::ContainerUser, inventory::lock::ContainerId, world::World};
 const OPENERS_SCAN_MARGIN: f64 = 4.0;
 
 #[derive(Default)]
-struct OpenersState {
+pub(crate) struct OpenersState {
     count: i32,
-    max_interaction_range: f64,
+    pub(crate) max_interaction_range: f64,
 }
 
-pub(crate) struct OpenersChange {
-    pub(crate) previous: i32,
-    pub(crate) current: i32,
+pub struct OpenersChange {
+    pub previous: i32,
+    pub current: i32,
 }
 
 /// Counts container users without holding the counter lock during world callbacks.
 #[derive(Default)]
-pub(crate) struct ContainerOpenersCounter {
-    state: SyncMutex<OpenersState>,
+pub struct ContainerOpenersCounter {
+    pub(crate) state: SyncMutex<OpenersState>,
 }
 
 impl ContainerOpenersCounter {
-    pub(crate) const CHECK_TICK_DELAY: i32 = 5;
+    pub const CHECK_TICK_DELAY: i32 = 5;
 
-    pub(crate) fn increment(&self, user: &dyn ContainerUser) -> OpenersChange {
+    pub fn increment(&self, user: &dyn ContainerUser) -> OpenersChange {
         let interaction_range = user.container_interaction_range();
         let mut state = self.state.lock();
         let previous = state.count;
@@ -39,7 +39,7 @@ impl ContainerOpenersCounter {
         }
     }
 
-    pub(crate) fn decrement(&self) -> OpenersChange {
+    pub fn decrement(&self) -> OpenersChange {
         let mut state = self.state.lock();
         let previous = state.count;
         state.count -= 1;
@@ -52,12 +52,7 @@ impl ContainerOpenersCounter {
         }
     }
 
-    pub(crate) fn recheck(
-        &self,
-        world: &World,
-        pos: BlockPos,
-        container: ContainerId,
-    ) -> OpenersChange {
+    pub fn recheck(&self, world: &World, pos: BlockPos, container: ContainerId) -> OpenersChange {
         let range = self.state.lock().max_interaction_range + OPENERS_SCAN_MARGIN;
         let min = DVec3::new(f64::from(pos.x()), f64::from(pos.y()), f64::from(pos.z()));
         let bounds = WorldAabb::new(min.x, min.y, min.z, min.x + 1.0, min.y + 1.0, min.z + 1.0)
@@ -83,6 +78,3 @@ impl ContainerOpenersCounter {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

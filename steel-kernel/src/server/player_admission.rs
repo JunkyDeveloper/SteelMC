@@ -664,7 +664,7 @@ impl Server {
         log::info!("Player {uuid} removed in {:?}", start.elapsed());
     }
 
-    pub(super) fn start_player_disconnect_saves(self: &Arc<Self>, saves: &mut JoinSet<()>) {
+    pub(crate) fn start_player_disconnect_saves(self: &Arc<Self>, saves: &mut JoinSet<()>) {
         let mut pending = self.pending_player_disconnects.drain_prepared();
         pending.extend(self.process_player_disconnects());
         for pending in pending {

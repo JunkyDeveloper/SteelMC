@@ -23,7 +23,7 @@ use super::exposure::{EntityExplosionExposure, tests::seen_percent};
 use super::*;
 use crate::behavior::{BlockCollisionContext, init_behaviors};
 use crate::block_entity::{
-    SharedBlockEntity, entities::PistonMovingBlockEntity, init_block_entities,
+    SharedBlockEntity, init_block_entities,
 };
 use crate::entity::EntityTable;
 use crate::entity::WeakSelf;
@@ -475,40 +475,6 @@ fn exposure_cache_does_not_retain_air_from_a_missing_chunk() {
     assert!(!raycast.is_path_clear(from, to));
 }
 
-#[test]
-fn exposure_clipping_uses_the_entity_collision_context() {
-    let fixture = ready_world("explosion_entity_collision_context");
-    let world = &fixture.world;
-    assert!(world.set_block(
-        TEST_WALL_POS,
-        vanilla_blocks::POWDER_SNOW.default_state(),
-        UpdateFlags::UPDATE_ALL,
-    ));
-    let entity = item_entity(
-        world,
-        TEST_BLOCK_BOTTOM_CENTER + DVec3::X * NEAR_EXPOSURE_TARGET_DISTANCE,
-    );
-    let center = TEST_LOW_EXPLOSION_CENTER;
-    let walking_exposure = EntityExplosionExposure::capture(&*entity);
-    let mut shared_raycast =
-        ExplosionExposureRaycast::new(world, walking_exposure.collision_context);
-    shared_raycast.configure_clear_grid(BlockPos::new(0, 63, 0), BlockPos::new(3, 66, 1));
-
-    let walking = walking_exposure.calculate_cached_with(&mut shared_raycast, center);
-    assert_eq!(walking.to_bits(), 1.0_f32.to_bits());
-
-    // Powder snow only collides with entities that are not descending.
-    entity.set_fall_distance(3.0);
-    entity.set_shared_shift_key_down(true);
-    let falling_exposure = EntityExplosionExposure::capture(&*entity);
-    assert!(falling_exposure.collision_context.is_descending());
-    let falling = falling_exposure.calculate_cached_with(&mut shared_raycast, center);
-    assert_eq!(falling.to_bits(), 0.0_f32.to_bits());
-    assert_eq!(
-        falling.to_bits(),
-        falling_exposure.calculate_uncached(world, center).to_bits()
-    );
-}
 
 #[test]
 fn exposure_cache_is_cleared_before_block_mutating_entity_callbacks() {
@@ -542,48 +508,6 @@ fn exposure_cache_is_cleared_before_block_mutating_entity_callbacks() {
     assert_eq!(observer.velocity(), DVec3::ZERO);
 }
 
-#[test]
-fn moving_piston_exposure_uses_live_block_entities() {
-    let fixture = ready_world("moving_piston_explosion_exposure");
-    let world = &fixture.world;
-    init_block_entities();
-    let moving_state = vanilla_blocks::MOVING_PISTON
-        .default_state()
-        .set_value(&BlockStateProperties::FACING, Direction::East)
-        .set_value(&BlockStateProperties::PISTON_TYPE, PistonType::Normal);
-    let moved_state = vanilla_blocks::PISTON
-        .default_state()
-        .set_value(&BlockStateProperties::FACING, Direction::East)
-        .set_value(&BlockStateProperties::EXTENDED, true);
-    assert!(world.set_block(TEST_WALL_POS, moving_state, UpdateFlags::UPDATE_NONE));
-    let block_entity: SharedBlockEntity = Arc::new(PistonMovingBlockEntity::new_moving(
-        Arc::downgrade(world),
-        TEST_WALL_POS,
-        moving_state,
-        moved_state,
-        Direction::East,
-        false,
-        true,
-    ));
-    assert!(world.set_block_entity(block_entity));
-    let center = TEST_LOW_EXPLOSION_CENTER;
-    let entity = item_entity(
-        world,
-        TEST_BLOCK_BOTTOM_CENTER + DVec3::X * NEAR_EXPOSURE_TARGET_DISTANCE,
-    );
-    let exposure = EntityExplosionExposure::capture(&*entity);
-    let live = exposure.calculate_uncached(world, center);
-    assert!(live < 1.0, "the moving piston should occlude a sample");
-    let mut raycast = ExplosionExposureRaycast::new(world, exposure.collision_context);
-    raycast.configure_clear_grid(BlockPos::new(0, 63, 0), BlockPos::new(3, 66, 1));
-
-    assert_eq!(
-        exposure
-            .calculate_cached_with(&mut raycast, center)
-            .to_bits(),
-        live.to_bits()
-    );
-}
 
 #[test]
 fn non_destructive_explosion_ignores_blocklike_entities_without_mob_griefing() {
@@ -699,85 +623,7 @@ fn destructive_explosion_removes_stone_and_spawns_its_loot() {
     }));
 }
 
-#[test]
-fn trigger_explosion_flips_a_lever_without_breaking_blocks() {
-    let fixture = ready_world("explosion_trigger_lever");
-    let world = &fixture.world;
-    let support = BlockPos::new(0, 63, 0);
-    let lever_pos = BlockPos::new(0, 64, 0);
-    let unpowered_lever = vanilla_blocks::LEVER
-        .default_state()
-        .set_value(&BlockStateProperties::ATTACH_FACE, AttachFace::Floor)
-        .set_value(&BlockStateProperties::POWERED, false);
-    assert!(world.set_block(
-        support,
-        vanilla_blocks::STONE.default_state(),
-        UpdateFlags::UPDATE_ALL,
-    ));
-    assert!(world.set_block(lever_pos, unpowered_lever, UpdateFlags::UPDATE_ALL));
 
-    world.explode(ExplosionOptions::new(
-        TEST_BLOCK_CENTER,
-        ENTITY_EFFECT_TEST_RADIUS,
-        ExplosionInteraction::Trigger,
-    ));
-
-    let lever = world.get_block_state(lever_pos);
-    assert_eq!(lever.get_block(), &vanilla_blocks::LEVER);
-    assert!(lever.get_value(&BlockStateProperties::POWERED));
-    assert_eq!(
-        world.get_block_state(support).get_block(),
-        &vanilla_blocks::STONE
-    );
-    let drops = world.get_entities_in_aabb_matching(
-        &WorldAabb::new(-4.0, 60.0, -4.0, 5.0, 69.0, 5.0),
-        |entity| entity.entity_type() == &vanilla_entities::ITEM,
-    );
-    assert!(drops.is_empty());
-}
-
-#[test]
-fn trigger_explosion_extinguishes_lit_candles_and_candle_cakes() {
-    let fixture = ready_world("explosion_trigger_candles");
-    let world = &fixture.world;
-    let candle_pos = BlockPos::new(0, 64, 0);
-    let cake_pos = BlockPos::new(1, 64, 0);
-    let lit = &BlockStateProperties::LIT;
-    for pos in [candle_pos, cake_pos] {
-        assert!(world.set_block(
-            pos.below(),
-            vanilla_blocks::STONE.default_state(),
-            UpdateFlags::UPDATE_ALL,
-        ));
-    }
-    assert!(world.set_block(
-        candle_pos,
-        vanilla_blocks::CANDLE.default_state().set_value(lit, true),
-        UpdateFlags::UPDATE_ALL,
-    ));
-    assert!(
-        world.set_block(
-            cake_pos,
-            vanilla_blocks::CANDLE_CAKE
-                .default_state()
-                .set_value(lit, true),
-            UpdateFlags::UPDATE_ALL,
-        )
-    );
-
-    world.explode(ExplosionOptions::new(
-        TEST_BLOCK_CENTER,
-        ENTITY_EFFECT_TEST_RADIUS,
-        ExplosionInteraction::Trigger,
-    ));
-
-    let candle = world.get_block_state(candle_pos);
-    assert_eq!(candle.get_block(), &vanilla_blocks::CANDLE);
-    assert!(!candle.get_value(lit));
-    let cake = world.get_block_state(cake_pos);
-    assert_eq!(cake.get_block(), &vanilla_blocks::CANDLE_CAKE);
-    assert!(!cake.get_value(lit));
-}
 
 // TODO: Once the breeze wind charge entity exists, test that its trigger explosions
 // only trigger blocks while `mobGriefing` is enabled, and other sources stay ungated.

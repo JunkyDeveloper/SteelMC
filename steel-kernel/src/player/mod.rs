@@ -147,6 +147,7 @@ pub use profile::{
     GameProfile, KnownPlayer, KnownPlayers, ProfileLookupError, is_valid_player_name, offline_uuid,
 };
 pub use session::PlayerSession;
+pub use sleep::BedSleepingProblem;
 pub(crate) use session::PlayerSessionId;
 use sleep_state::PlayerSleepState;
 use tick_state::PlayerTickState;

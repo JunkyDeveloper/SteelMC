@@ -97,12 +97,12 @@ impl World {
         self.scheduled_ticks.unregister_chunk(pos);
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn has_registered_full_chunk_ticks(&self, pos: ChunkPos) -> bool {
         self.scheduled_ticks.has_registered_chunk(pos)
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn has_indexed_scheduled_tick_head(&self, pos: ChunkPos) -> bool {
         self.scheduled_ticks.has_indexed_head(pos)
     }

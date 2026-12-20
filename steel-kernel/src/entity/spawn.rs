@@ -84,7 +84,7 @@ impl EntitySpawnReason {
 
 /// Placement modes used by the shared vanilla entity-spawn coordinator.
 #[derive(Debug, Clone, Copy)]
-pub(crate) enum EntitySpawnPlacement {
+pub enum EntitySpawnPlacement {
     /// Spawn at a block center, optionally applying vanilla's downward offset.
     Block {
         pos: BlockPos,
@@ -116,7 +116,7 @@ impl EntitySpawnPlacement {
 
 /// Request for a complete, world-inserting entity spawn.
 #[derive(Debug, Clone, Copy)]
-pub(crate) struct EntitySpawnRequest<'a> {
+pub struct EntitySpawnRequest<'a> {
     pub entity_type: EntityTypeRef,
     pub placement: EntitySpawnPlacement,
     pub reason: EntitySpawnReason,
@@ -128,7 +128,7 @@ pub(crate) struct EntitySpawnRequest<'a> {
 
 /// Failure from the shared spawn coordinator.
 #[derive(Debug)]
-pub(crate) enum EntitySpawnError {
+pub enum EntitySpawnError {
     InvalidPosition,
     Peaceful,
     MissingFactory,
@@ -137,7 +137,7 @@ pub(crate) enum EntitySpawnError {
 }
 
 /// Creates an entity instance through the generated entity factory registry.
-pub(crate) fn create_entity_instance(
+pub fn create_entity_instance(
     world: &Arc<World>,
     entity_type: EntityTypeRef,
     position: DVec3,
@@ -160,7 +160,7 @@ pub(crate) fn create_entity_instance(
 }
 
 /// Inserts a fully initialized entity into the live world entity manager.
-pub(crate) fn add_spawned_entity(
+pub fn add_spawned_entity(
     world: &Arc<World>,
     entity: SharedEntity,
 ) -> Result<(), AddEntityError> {
@@ -347,11 +347,11 @@ fn load_entity_save_data(nbt: &BorrowedNbtCompoundView<'_, '_>) -> EntityBaseSav
 }
 
 /// Applies the implicit entity data carried by an item stack.
-pub(crate) fn apply_implicit_item_stack_components(entity: &SharedEntity, item_stack: &ItemStack) {
+pub fn apply_implicit_item_stack_components(entity: &SharedEntity, item_stack: &ItemStack) {
     entity.apply_components_from_item_stack(item_stack);
 }
 /// Applies all entity data carried by an item stack during a normal item spawn.
-pub(crate) fn apply_item_stack_components(
+pub fn apply_item_stack_components(
     entity: &SharedEntity,
     item_stack: &ItemStack,
     user_is_operator: bool,
@@ -382,7 +382,7 @@ pub(crate) fn apply_item_stack_components(
 }
 
 /// Mirrors vanilla `EntityType.spawn` for server-side entity creation.
-pub(crate) fn spawn_entity(
+pub fn spawn_entity(
     world: &Arc<World>,
     request: EntitySpawnRequest<'_>,
 ) -> Result<SharedEntity, EntitySpawnError> {

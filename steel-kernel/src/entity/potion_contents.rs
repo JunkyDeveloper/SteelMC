@@ -11,7 +11,7 @@ use crate::entity::{LivingEntityRef, MobEffectInstance as RuntimeMobEffectInstan
 use crate::player::Player;
 use crate::world::World;
 
-pub(crate) fn apply_potion_contents(
+pub fn apply_potion_contents(
     contents: &PotionContents,
     world: &World,
     user: LivingEntityRef<'_>,

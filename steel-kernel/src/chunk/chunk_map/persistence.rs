@@ -127,7 +127,7 @@ impl ChunkMap {
     /// - If dirty: spawn save task (keep until saved and clean)
     /// - If not dirty: release region handle and remove
     #[instrument(level = "trace", skip(self))]
-    pub(super) fn process_unloads(self: &Arc<Self>) {
+    pub(crate) fn process_unloads(self: &Arc<Self>) {
         let world = self.world_gen_context.world();
         self.propagate_queued_light_changes();
         let lifecycle = Arc::clone(&world.loot_lifecycle.read());

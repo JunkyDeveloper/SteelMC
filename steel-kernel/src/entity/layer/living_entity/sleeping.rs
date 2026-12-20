@@ -3,6 +3,7 @@
 use steel_math::{DEGREE_180, DEGREE_360, RAD_TO_DEG, vector};
 
 use super::*;
+use crate::behavior::block::bed;
 
 pub(crate) fn yaw_towards_spawn_block(position: DVec3, block: BlockPos) -> f32 {
     let direction = vector::normalize(block.get_bottom_center() - position);
@@ -105,7 +106,7 @@ pub fn stop_sleeping<E: Parts>(entity: &E) {
                 .get_behavior(state.get_block())
                 .on_stop_sleeping(state, &world, bed_position);
             let stand_up =
-                BedBlock::find_standup_position(&world, living.as_entity(), facing, bed_position)
+                bed::find_standup_position(&world, living.as_entity(), facing, bed_position)
                     .unwrap_or_else(|| {
                         let above = bed_position.above();
                         DVec3::new(

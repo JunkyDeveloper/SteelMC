@@ -19,7 +19,7 @@ impl FeatureDecorationRunner {
         )
     }
 
-    pub(crate) fn place_planted_huge_fungus_feature(
+    pub fn place_planted_huge_fungus_feature(
         level: &impl LevelAccessor,
         registry: &Registry,
         random: &mut WorldgenRandom,

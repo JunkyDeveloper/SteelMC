@@ -263,7 +263,7 @@ impl Player {
             return;
         };
 
-        let Some(sign) = block_entity.downcast_ref::<SignBlockEntity>() else {
+        let Some(sign) = block_entity.as_editable_sign() else {
             return;
         };
 
@@ -309,7 +309,7 @@ impl Player {
         let world = self.get_world();
 
         if let Some(block_entity) = world.get_block_entity(pos)
-            && let Some(sign) = block_entity.downcast_ref::<SignBlockEntity>()
+            && let Some(sign) = block_entity.as_editable_sign()
         {
             sign.set_player_who_may_edit(Some(self.gameprofile.id()));
         }

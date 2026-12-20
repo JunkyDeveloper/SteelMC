@@ -1,6 +1,7 @@
 //! `LivingEntity.travel` and its fluid, air and gliding variants.
 
 use super::*;
+use crate::behavior::block::powder_snow;
 
 const HORIZONTAL_AIR_DRAG: f32 = 0.91;
 
@@ -107,7 +108,7 @@ impl Living<'_> {
         if (result.horizontal_collision || self.is_jumping())
             && (self.on_climbable()
                 || self.was_in_powder_snow()
-                    && PowderSnowBlock::can_entity_walk_on_powder_snow(self.entity()))
+                    && powder_snow::can_entity_walk_on_powder_snow(self.entity()))
         {
             movement.y = 0.2;
         }

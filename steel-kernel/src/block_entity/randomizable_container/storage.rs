@@ -28,13 +28,13 @@ use crate::player::Player;
 use crate::world::World;
 
 /// Shared inventory, pending loot, and persistence for randomizable block containers.
-pub(crate) struct RandomizableContainerStorage {
-    pub(crate) base: Arc<BlockEntityBase>,
-    pub(crate) container: Arc<SyncMutex<RandomizableContainerInventory>>,
-    pub(crate) container_ref: ContainerRef,
+pub struct RandomizableContainerStorage {
+    pub base: Arc<BlockEntityBase>,
+    pub container: Arc<SyncMutex<RandomizableContainerInventory>>,
+    pub container_ref: ContainerRef,
 }
 
-pub(crate) struct RandomizableContainerInventory {
+pub struct RandomizableContainerInventory {
     items: Vec<ItemStack>,
     loot_table: Option<SeededContainerLoot>,
     generation: u64,
@@ -50,7 +50,7 @@ unsafe impl DowncastType for RandomizableContainerInventory {
 impl RandomizableContainerStorage {
     /// Creates independent inventory storage owned by one concrete block entity.
     #[must_use]
-    pub(crate) fn new(
+    pub fn new(
         entity_type: BlockEntityTypeRef,
         slots: usize,
         level: Weak<World>,
@@ -78,7 +78,7 @@ impl RandomizableContainerStorage {
         }
     }
 
-    pub(crate) fn pre_remove_side_effects(&self, pos: BlockPos) {
+    pub fn pre_remove_side_effects(&self, pos: BlockPos) {
         let Some(world) = self.base.level() else {
             Self::take_items(&self.container);
             return;
@@ -116,7 +116,7 @@ impl RandomizableContainerStorage {
         }
     }
 
-    pub(crate) fn load_additional(&self, nbt: &BorrowedNbtCompound<'_>) {
+    pub fn load_additional(&self, nbt: &BorrowedNbtCompound<'_>) {
         // Convert to NbtCompound view for accessing methods
         let nbt_view: NbtCompoundView<'_, '_> = nbt.into();
         let mut container = self.container.lock();
@@ -135,7 +135,7 @@ impl RandomizableContainerStorage {
     /// their items in their own format. Returns whether loot was loaded.
     ///
     /// Vanilla parity: `RandomizableContainer.tryLoadLootTable`.
-    pub(crate) fn load_loot_table(&self, nbt: &BorrowedNbtCompound<'_>) -> bool {
+    pub fn load_loot_table(&self, nbt: &BorrowedNbtCompound<'_>) -> bool {
         let mut container = self.container.lock();
         container.items.fill(ItemStack::empty());
         container.generation = container.generation.wrapping_add(1);
@@ -147,7 +147,7 @@ impl RandomizableContainerStorage {
     /// Saves only pending loot. Returns whether there was loot to save.
     ///
     /// Vanilla parity: `RandomizableContainer.trySaveLootTable`.
-    pub(crate) fn save_loot_table(&self, nbt: &mut NbtCompound) -> bool {
+    pub fn save_loot_table(&self, nbt: &mut NbtCompound) -> bool {
         let container = self.container.lock();
         let Some(loot) = &container.loot_table else {
             return false;
@@ -156,7 +156,7 @@ impl RandomizableContainerStorage {
         true
     }
 
-    pub(crate) fn save_additional(&self, nbt: &mut NbtCompound) {
+    pub fn save_additional(&self, nbt: &mut NbtCompound) {
         // Save items to NBT (only non-empty slots)
         let container = self.container.lock();
         if let Some(loot) = &container.loot_table {
@@ -176,7 +176,7 @@ impl RandomizableContainerStorage {
         nbt.insert("Items", NbtList::Compound(items));
     }
 
-    pub(crate) fn apply_implicit_components(&self, components: &mut ImplicitComponentGetter<'_>) {
+    pub fn apply_implicit_components(&self, components: &mut ImplicitComponentGetter<'_>) {
         let mut container = self.container.lock();
         if let Some(contents) = components.get(CONTAINER) {
             container.items.fill(ItemStack::empty());

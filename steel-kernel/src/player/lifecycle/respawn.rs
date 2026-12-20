@@ -13,10 +13,7 @@ use crate::entity::living_entity::yaw_towards_spawn_block;
 use crate::entity::prelude::*;
 use crate::player::connection::NetworkConnection as _;
 use crate::{
-    behavior::{
-        BlockStateBehaviorExt as _,
-        blocks::{BedBlock, RespawnAnchorBlock},
-    },
+    behavior::BlockStateBehaviorExt as _,
     chunk::{
         chunk_request::{ChunkRequest, ChunkTicketKind},
         status::ChunkStatus,
@@ -24,6 +21,8 @@ use crate::{
     permission::PermissionExpr,
     player::Player,
 };
+use crate::behavior::block::bed;
+use crate::behavior::block::respawn_anchor;
 
 // Bed candidates reach two blocks out and collision checks read one block farther.
 const PERSONAL_RESPAWN_SEARCH_BLOCK_RADIUS: i32 = 3;
@@ -356,14 +355,14 @@ impl PlayerRespawnJob {
         let pos = config.respawn_data.pos();
         let state = world.get_block_state(pos);
 
-        if RespawnAnchorBlock::can_use_for_respawn(world, pos, state, config.forced) {
-            let position = RespawnAnchorBlock::find_standup_position(world, player, pos)?;
-            if RespawnAnchorBlock::should_consume_charge_after_respawn(
+        if respawn_anchor::can_use_for_respawn(world, pos, state, config.forced) {
+            let position = respawn_anchor::find_standup_position(world, player, pos)?;
+            if respawn_anchor::should_consume_charge_after_respawn(
                 config.forced,
                 consume_spawn_block,
                 true,
             ) {
-                let _ = RespawnAnchorBlock::consume_charge(world, pos, state);
+                let _ = respawn_anchor::consume_charge(world, pos, state);
             }
             return Some(DeathRespawnSpawn {
                 position,
@@ -380,7 +379,7 @@ impl PlayerRespawnJob {
             )
         {
             let facing = state.get_value(&BlockStateProperties::HORIZONTAL_FACING);
-            let position = BedBlock::find_standup_position_with_yaw(
+            let position = bed::find_standup_position_with_yaw(
                 world,
                 player,
                 facing,
@@ -770,7 +769,7 @@ impl Player {
     }
 
     /// Starts the vanilla End credits flow.
-    pub(crate) fn show_end_credits(&self) {
+    pub fn show_end_credits(&self) {
         if self.has_won_game() {
             return;
         }

@@ -299,12 +299,12 @@ impl WorldTickScheduler {
         }
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn has_registered_chunk(&self, pos: ChunkPos) -> bool {
         self.state.lock().chunks.contains_key(&pos)
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn has_indexed_head(&self, pos: ChunkPos) -> bool {
         let state = self.state.lock();
         state.chunks.get(&pos).is_some_and(|registered| {

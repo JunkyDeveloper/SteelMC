@@ -89,7 +89,7 @@ fn apply_inertia(projectile: &Projectile<'_>) {
 }
 
 /// Applies bubble columns the projectile starts in on its first tick.
-fn handle_first_tick_bubble_column(projectile: &Projectile<'_>) {
+pub(crate) fn handle_first_tick_bubble_column(projectile: &Projectile<'_>) {
     if !projectile.is_first_tick() {
         return;
     }
@@ -126,6 +126,3 @@ fn handle_first_tick_bubble_column(projectile: &Projectile<'_>) {
             );
     }
 }
-
-#[cfg(test)]
-mod tests;

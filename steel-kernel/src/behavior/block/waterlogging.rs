@@ -11,7 +11,7 @@ pub(crate) fn drained_waterlogged_state(state: BlockStateId) -> Option<BlockStat
         .then(|| state.set_value(&BlockStateProperties::WATERLOGGED, false))
 }
 
-pub(crate) fn pickup_waterlogged_block(
+pub fn pickup_waterlogged_block(
     behavior: &dyn BlockBehavior,
     world: &Arc<World>,
     pos: BlockPos,
@@ -52,7 +52,7 @@ pub(super) fn can_pick_up_drained_waterlogged_state(
     player.is_some_and(|player| player.game_mode() == GameType::Creative)
 }
 
-pub(crate) fn schedule_placed_liquid_tick(
+pub fn schedule_placed_liquid_tick(
     level: &dyn LevelAccessor,
     pos: BlockPos,
     fluid_state: FluidState,
@@ -63,7 +63,7 @@ pub(crate) fn schedule_placed_liquid_tick(
 
 /// Mirrors the water-tick side effect shared by Vanilla waterlogged block
 /// `updateShape` implementations.
-pub(crate) fn schedule_water_tick_if_waterlogged(
+pub fn schedule_water_tick_if_waterlogged(
     state: BlockStateId,
     level: &dyn ScheduledTickAccess,
     pos: BlockPos,
@@ -74,7 +74,7 @@ pub(crate) fn schedule_water_tick_if_waterlogged(
     }
 }
 
-pub(crate) fn place_simple_waterlogged_liquid(
+pub fn place_simple_waterlogged_liquid(
     level: &dyn LevelAccessor,
     pos: BlockPos,
     state: BlockStateId,
@@ -92,7 +92,7 @@ pub(crate) fn place_simple_waterlogged_liquid(
     true
 }
 
-pub(crate) fn simple_waterlogged_is_liquid_container(state: BlockStateId) -> bool {
+pub fn simple_waterlogged_is_liquid_container(state: BlockStateId) -> bool {
     state
         .try_get_value(&BlockStateProperties::WATERLOGGED)
         .is_some()

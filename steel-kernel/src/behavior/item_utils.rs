@@ -12,7 +12,7 @@ use crate::player::player_inventory::Prediction;
 use crate::world::{ClipBlockShape, ClipFluid, World};
 
 #[must_use]
-pub(crate) fn get_player_pov_hit_result(
+pub fn get_player_pov_hit_result(
     world: &World,
     player: &Player,
     fluid: ClipFluid,
@@ -35,7 +35,7 @@ pub(crate) fn get_player_pov_hit_result(
     }
 }
 
-pub(crate) fn create_filled_result(
+pub fn create_filled_result(
     context: &UseItemContext,
     result_stack: ItemStack,
     limit_creative_stack_size: bool,

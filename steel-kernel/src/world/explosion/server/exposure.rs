@@ -6,12 +6,12 @@ use steel_registry::vanilla_entities;
 use steel_utils::{BlockPos, WorldAabb};
 
 use crate::behavior::BlockCollisionContext;
-use crate::behavior::blocks::PowderSnowBlock;
 use crate::chunk::paletted_container::BlockPalette;
 use crate::entity::Entity;
 use crate::entity::prelude::*;
 use crate::world::raycast::{ExplosionExposureRaycast, collision_path_axis_block_bounds};
 use crate::world::{BlockRegionBounds, MAX_BLOCK_REGION_WORKSET_SLOTS};
+use crate::behavior::block::powder_snow;
 
 const EXPOSURE_SAMPLE_DENSITY: f64 = 2.0;
 const EXPOSURE_SAMPLE_OFFSET_DIVISOR: f64 = 2.0;
@@ -38,7 +38,7 @@ impl EntityExplosionExposure {
         let collision_context =
             BlockCollisionContext::entity(entity.position().y, entity.is_descending())
                 .with_fall_distance(entity.fall_distance())
-                .with_can_walk_on_powder_snow(PowderSnowBlock::can_entity_walk_on_powder_snow(
+                .with_can_walk_on_powder_snow(powder_snow::can_entity_walk_on_powder_snow(
                     entity,
                 ))
                 .with_falling_block(entity.entity_type() == &vanilla_entities::FALLING_BLOCK);
@@ -201,21 +201,68 @@ const fn exposure_axis_step(axis_length: f64) -> f64 {
     1.0 / (axis_length * EXPOSURE_SAMPLE_DENSITY + 1.0)
 }
 
+#[cfg(any(test, feature = "test-support"))]
+impl EntityExplosionExposure {
+    /// Samples exposure with a fresh, uncached path check per sample.
+    pub(super) fn calculate_uncached(self, world: &crate::world::World, center: DVec3) -> f32 {
+        if self.has_negative_step() {
+            return 0.0;
+        }
+        self.calculate_with_visibility(|from| {
+            world.is_block_collision_path_clear(from, center, self.collision_context)
+        })
+    }
+}
+
+/// Explosion exposure checks that share one cached raycast, like an explosion's entity pass.
+#[cfg(any(test, feature = "test-support"))]
+pub struct ExplosionExposureProbe<'world> {
+    world: &'world crate::world::World,
+    raycast: ExplosionExposureRaycast<'world>,
+}
+
+#[cfg(any(test, feature = "test-support"))]
+impl<'world> ExplosionExposureProbe<'world> {
+    /// Creates a probe whose raycast starts with `entity`'s collision context and caches
+    /// statically clear positions between `clear_min` and `clear_max`.
+    #[must_use]
+    pub fn new(
+        world: &'world crate::world::World,
+        entity: &dyn Entity,
+        clear_min: BlockPos,
+        clear_max: BlockPos,
+    ) -> Self {
+        let exposure = EntityExplosionExposure::capture(entity);
+        let mut raycast = ExplosionExposureRaycast::new(world, exposure.collision_context);
+        raycast.configure_clear_grid(clear_min, clear_max);
+        Self { world, raycast }
+    }
+
+    /// Returns `entity`'s exposure to `center` through the shared cached raycast.
+    pub fn cached(&mut self, entity: &dyn Entity, center: DVec3) -> f32 {
+        EntityExplosionExposure::capture(entity).calculate_cached_with(&mut self.raycast, center)
+    }
+
+    /// Returns `entity`'s exposure to `center` without any raycast cache.
+    #[must_use]
+    pub fn uncached(&self, entity: &dyn Entity, center: DVec3) -> f32 {
+        EntityExplosionExposure::capture(entity).calculate_uncached(self.world, center)
+    }
+}
+
+/// Returns whether `entity` currently collides with blocks as a descending entity.
+#[cfg(any(test, feature = "test-support"))]
+#[must_use]
+pub fn exposure_is_descending(entity: &dyn Entity) -> bool {
+    EntityExplosionExposure::capture(entity)
+        .collision_context
+        .is_descending()
+}
+
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
     use crate::world::World;
-
-    impl EntityExplosionExposure {
-        pub(in super::super) fn calculate_uncached(self, world: &World, center: DVec3) -> f32 {
-            if self.has_negative_step() {
-                return 0.0;
-            }
-            self.calculate_with_visibility(|from| {
-                world.is_block_collision_path_clear(from, center, self.collision_context)
-            })
-        }
-    }
 
     pub(in super::super) fn seen_percent(world: &World, center: DVec3, entity: &dyn Entity) -> f32 {
         let exposure = EntityExplosionExposure::capture(entity);

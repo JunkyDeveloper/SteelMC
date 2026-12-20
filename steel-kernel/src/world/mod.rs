@@ -90,7 +90,7 @@ use crate::world::game_event::{
 use crate::{
     ChunkMap,
     behavior::{BLOCK_BEHAVIORS, BlockCollisionContext, BlockLootContext, FLUID_BEHAVIORS},
-    block_entity::{BlockEntity, SharedBlockEntity, entities::EndGatewayBlockEntity},
+    block_entity::{BlockEntity, SharedBlockEntity},
     chunk::{heightmap::HeightmapType, player_chunk_view::PlayerChunkView},
     chunk_saver::{ChunkStorage, RamOnlyStorage, RegionManager},
     entity::{
@@ -163,7 +163,7 @@ pub use explosion::{
     Explosion, ExplosionDamageCalculator, ExplosionInteraction, ExplosionOptions, ExplosionOutcome,
     SimpleExplosionDamageCalculator,
 };
-pub(crate) use explosion::{ExplosionBlockReader, ImmutableExplosionBlockCalculator};
+pub use explosion::{ExplosionBlockReader, ImmutableExplosionBlockCalculator};
 #[cfg(test)]
 use level_effects::sound_is_within_range;
 pub use level_reader::{LevelAccessor, LevelReader, ScheduledTickAccess};
@@ -173,10 +173,10 @@ use portals::{
     closest_portal_candidate, nether_portal_creation_scan_origin, nether_portal_frame_offset_pos,
 };
 pub use raycast::{ClipBlockShape, ClipFluid, ClipHitResult, RaytraceAction};
-#[cfg(test)]
-pub(crate) use signal_getter::get_best_neighbor_signal;
+pub use signal_getter::get_best_neighbor_signal;
 pub use signal_getter::{SignalGetter, SignalQueryContext};
-pub(crate) use signal_getter::{get_control_input_signal, get_signal, is_redstone_conductor};
+pub use signal_getter::{MAX_REDSTONE_SIGNAL, MIN_REDSTONE_SIGNAL};
+pub use signal_getter::{get_control_input_signal, get_signal, is_redstone_conductor};
 pub use tick_scheduler::ScheduledTick;
 
 const fn initialize_border_packet(snapshot: WorldBorderSnapshot) -> CInitializeBorder {
@@ -299,7 +299,7 @@ pub struct World {
     /// Whether vanilla's scheduled/chunk/block-event tick phase is active.
     handling_tick: AtomicBool,
     /// Ordered, duplicate-suppressing server block events awaiting execution.
-    block_events: SyncMutex<BlockEventQueue>,
+    pub(crate) block_events: SyncMutex<BlockEventQueue>,
     /// Vanilla collecting neighbor updater shared by all live block mutations.
     neighbor_updater: CollectingNeighborUpdater,
     /// Central runtime entity ownership and lookup.

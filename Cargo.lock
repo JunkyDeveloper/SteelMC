@@ -2918,6 +2918,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "steel-blocks"
+version = "0.17.3+mc26.3"
+dependencies = [
+ "glam",
+ "glob",
+ "heck",
+ "linkme",
+ "log",
+ "proc-macro2",
+ "quote",
+ "rand 0.10.5",
+ "rustc-hash 2.1.5",
+ "serde",
+ "serde_json",
+ "simdnbt",
+ "smallvec",
+ "steel-kernel",
+ "steel-macros",
+ "steel-math",
+ "steel-protocol",
+ "steel-registry",
+ "steel-utils",
+ "steel-worldgen",
+ "syn 3.0.10",
+ "text_components",
+ "thiserror",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "steel-commands"
 version = "0.17.3+mc26.3"
 dependencies = [
@@ -2950,6 +2981,9 @@ dependencies = [
  "rustc-hash 2.1.5",
  "serde",
  "serde_json",
+ "sha2",
+ "simdnbt",
+ "steel-blocks",
  "steel-commands",
  "steel-kernel",
  "steel-protocol",

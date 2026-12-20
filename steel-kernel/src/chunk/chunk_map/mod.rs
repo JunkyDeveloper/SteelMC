@@ -36,7 +36,7 @@ use crate::chunk::chunk_holder::{
 };
 use crate::chunk::chunk_request::ChunkRequestLease;
 pub use crate::chunk::chunk_scheduler::ChunkMapSchedulingTimings;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 use crate::chunk::chunk_scheduler::PlayerTicketOperation;
 use crate::chunk::chunk_scheduler::{ChunkSchedulingCoordinator, ChunkTicketReceipt};
 use crate::chunk::chunk_ticket_manager::{
@@ -242,7 +242,7 @@ pub struct ChunkMap {
     /// Serializes live and startup chunk-phase drivers.
     source_phase_guard: SyncMutex<()>,
     /// Full status completions awaiting lifecycle-boundary reconciliation.
-    full_publications: Arc<FullPublicationQueue>,
+    pub(crate) full_publications: Arc<FullPublicationQueue>,
     /// Incremental radius-1/radius-2 Full-neighborhood state.
     full_neighborhood: SyncMutex<FullNeighborhoodIndex>,
     /// Readiness-driven chunk views published at lifecycle boundaries.
@@ -254,7 +254,7 @@ pub struct ChunkMap {
     /// The thread pool to use for chunk generation (throughput-oriented).
     pub generation_pool: Arc<ThreadPool>,
     /// The thread pool to use for CPU-heavy chunk persistence work.
-    chunk_encoding_pool: Arc<ThreadPool>,
+    pub(crate) chunk_encoding_pool: Arc<ThreadPool>,
     /// The thread pool to use for chunk ticking (latency-oriented).
     //pub tick_pool: Arc<ThreadPool>,
     /// The runtime to use for chunk tasks.
@@ -581,7 +581,7 @@ impl ChunkMap {
         Some(f(chunk))
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn queue_test_player_ticket_add(
         &self,
         pos: ChunkPos,
@@ -591,7 +591,7 @@ impl ChunkMap {
             .queue_player_ticket_operation(PlayerTicketOperation::Add { pos, player_id })
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn queue_test_player_ticket_remove(
         &self,
         pos: ChunkPos,
@@ -1452,7 +1452,7 @@ impl ChunkMap {
         }
     }
 
-    fn finish_block_entity_unloads(&self) {
+    pub(crate) fn finish_block_entity_unloads(&self) {
         let finalized = mem::take(&mut *self.finalized_block_entity_unloads.lock());
         if finalized.is_empty() {
             return;

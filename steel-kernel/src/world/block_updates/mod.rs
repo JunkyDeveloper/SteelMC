@@ -468,7 +468,7 @@ impl World {
     /// Steel intentionally never synchronously loads the second neighbor chunk:
     /// block-ticking chunks have a radius-one Full-chunk safety border, while
     /// other call sites retain the game-tick no-blocking policy.
-    pub(crate) fn update_neighbor_for_output_signal(
+    pub fn update_neighbor_for_output_signal(
         self: &Arc<Self>,
         pos: BlockPos,
         changed_block: BlockRef,
@@ -500,7 +500,7 @@ impl World {
         }
     }
 
-    pub(crate) fn update_neighbour_shapes(
+    pub fn update_neighbour_shapes(
         self: &Arc<Self>,
         state: BlockStateId,
         pos: BlockPos,
@@ -540,7 +540,7 @@ impl World {
     /// Called when a neighbor's shape changes, to update this block's state.
     ///
     /// This is the Rust equivalent of vanilla's `NeighborUpdater.executeShapeUpdate()`.
-    pub(crate) fn neighbor_shape_changed(
+    pub fn neighbor_shape_changed(
         self: &Arc<Self>,
         direction: Direction,
         pos: BlockPos,
@@ -597,7 +597,7 @@ impl World {
         self.update_or_destroy(current_state, new_state, pos, flags, update_limit);
     }
 
-    pub(crate) fn update_or_destroy(
+    pub fn update_or_destroy(
         self: &Arc<World>,
         old_state: BlockStateId,
         new_state: BlockStateId,
@@ -628,12 +628,12 @@ impl World {
     /// Notifies a block that one of its neighbors changed.
     ///
     /// This is the Rust equivalent of vanilla's `Level.neighborChanged()`.
-    pub(crate) fn neighbor_changed(self: &Arc<Self>, pos: BlockPos, source_block: BlockRef) {
+    pub fn neighbor_changed(self: &Arc<Self>, pos: BlockPos, source_block: BlockRef) {
         self.neighbor_updater
             .neighbor_changed(self, pos, source_block);
     }
 
-    pub(crate) fn neighbor_changed_with_state(
+    pub fn neighbor_changed_with_state(
         self: &Arc<Self>,
         state: BlockStateId,
         pos: BlockPos,
@@ -683,7 +683,7 @@ impl World {
     }
 
     /// Adds a block entity to the loaded full chunk at its position.
-    pub(crate) fn set_block_entity(&self, block_entity: SharedBlockEntity) -> bool {
+    pub fn set_block_entity(&self, block_entity: SharedBlockEntity) -> bool {
         let pos = block_entity.get_block_pos();
         if !self.is_in_valid_bounds(pos) {
             return false;
@@ -697,7 +697,7 @@ impl World {
     }
 
     /// Removes a block entity only while it still owns its position.
-    pub(crate) fn remove_block_entity_if_same(&self, expected: &dyn BlockEntity) -> bool {
+    pub fn remove_block_entity_if_same(&self, expected: &dyn BlockEntity) -> bool {
         let pos = expected.get_block_pos();
         if !self.is_in_valid_bounds(pos) {
             return false;

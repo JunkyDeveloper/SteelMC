@@ -52,6 +52,7 @@ use crate::world::{
 use crate::worldgen::{ChunkGeneratorType, EmptyChunkGenerator};
 
 mod connection;
+pub mod internals;
 mod living;
 mod player;
 pub mod server;

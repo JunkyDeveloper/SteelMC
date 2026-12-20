@@ -14,7 +14,7 @@ const COST_VARIATION: f32 = 0.15;
 const ADDITIONAL_ENCHANTMENT_RANDOM_BOUND: i32 = 50;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct EnchantmentInstance {
+pub struct EnchantmentInstance {
     pub enchantment: EnchantmentRef,
     pub level: u32,
 }
@@ -27,7 +27,7 @@ impl EnchantmentInstance {
 }
 
 /// Calculates the required level for an enchanting table offer
-pub(crate) fn get_enchantment_cost<R: Random>(
+pub fn get_enchantment_cost<R: Random>(
     random: &mut R,
     slot: usize,
     bookcases: i32,
@@ -49,7 +49,7 @@ pub(crate) fn get_enchantment_cost<R: Random>(
 }
 
 /// Selects enchantments for an enchanting table offer or a level-based loot roll.
-pub(crate) fn select_enchantment<R: Random + ?Sized>(
+pub fn select_enchantment<R: Random + ?Sized>(
     random: &mut R,
     stack: &ItemStack,
     enchantment_cost: i32,

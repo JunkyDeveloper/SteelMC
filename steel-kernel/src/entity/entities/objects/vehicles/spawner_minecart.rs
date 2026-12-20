@@ -13,7 +13,7 @@ use steel_utils::locks::SyncMutex;
 
 use super::abstract_minecart::{self, AbstractMinecartBase, AbstractMinecartProps};
 use super::vehicle_entity;
-use crate::block_entity::entities::BaseSpawner;
+use crate::block_entity::spawner::BaseSpawner;
 use crate::entity::EntityTable;
 use crate::entity::entities::objects::vehicles::abstract_minecart::AbstractMinecartTable;
 use crate::entity::prelude::*;

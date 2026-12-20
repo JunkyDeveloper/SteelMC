@@ -32,7 +32,7 @@ use steel_worldgen::density_functions::overworld::OverworldNoiseSettings;
 
 use super::prelude::*;
 use super::*;
-use crate::behavior::{BlockBehavior, blocks::WitherRoseBlock, init_behaviors};
+use crate::behavior::{BlockBehavior, init_behaviors};
 use crate::chunk_saver::ChunkStorage;
 use crate::entity::ExperienceOrbEntity;
 use crate::entity::component::Component;
@@ -858,11 +858,6 @@ impl LivingFluidTestEntity {
         self
     }
 
-    const fn rejecting_wither(mut self) -> Self {
-        self.rejects_wither = true;
-        self
-    }
-
     fn with_health(self, health: f32) -> Self {
         self.living().set_health(health);
         self
@@ -969,49 +964,7 @@ impl Has<LivingEntityBase> for LivingFluidTestEntity {
     }
 }
 
-fn apply_wither_rose_effect(world: &Arc<World>, entity: &dyn Entity) {
-    let behavior = WitherRoseBlock::new(&vanilla_blocks::WITHER_ROSE);
-    behavior.entity_inside(
-        vanilla_blocks::WITHER_ROSE.default_state(),
-        world,
-        BlockPos::ZERO,
-        entity,
-        &mut InsideBlockEffectCollector::new(),
-        false,
-    );
-}
 
-#[test]
-fn wither_rose_effect_ticks_vanilla_wither_damage() {
-    let world = test_world();
-    init_behaviors();
-    let entity = LivingFluidTestEntity::new_in_world(0.0, 0.0, true, world);
-
-    apply_wither_rose_effect(world, &entity);
-
-    let effect = entity
-        .living()
-        .mob_effect(vanilla_mob_effects::WITHER)
-        .expect("wither rose should apply Wither");
-    assert_eq!(effect.duration(), 40);
-    assert_eq!(effect.amplifier(), 0);
-
-    entity.living().tick_mob_effects();
-
-    assert_f32_close(entity.living().health(), 19.0);
-    assert_eq!(
-        entity.damage_type_keys(),
-        vec![vanilla_damage_types::WITHER.key.clone()]
-    );
-    assert_eq!(
-        entity
-            .living()
-            .mob_effect(vanilla_mob_effects::WITHER)
-            .expect("Wither should remain active")
-            .duration(),
-        39
-    );
-}
 
 #[test]
 fn wither_effect_only_damages_on_its_vanilla_interval() {
@@ -1042,38 +995,6 @@ fn wither_effect_only_damages_on_its_vanilla_interval() {
     );
 }
 
-#[test]
-fn wither_rose_respects_difficulty_invulnerability_and_effect_immunity() {
-    let peaceful_world_fixture = fresh_test_world("wither_rose_peaceful");
-    let peaceful_world = &peaceful_world_fixture.world;
-    peaceful_world.set_difficulty(Difficulty::Peaceful);
-    let peaceful_entity = LivingFluidTestEntity::new_in_world(0.0, 0.0, true, peaceful_world);
-    apply_wither_rose_effect(peaceful_world, &peaceful_entity);
-    assert!(
-        !peaceful_entity
-            .living()
-            .has_mob_effect(vanilla_mob_effects::WITHER)
-    );
-
-    let world = test_world();
-    let invulnerable = LivingFluidTestEntity::new_in_world(0.0, 0.0, true, world);
-    invulnerable.set_invulnerable(true);
-    apply_wither_rose_effect(world, &invulnerable);
-    assert!(
-        !invulnerable
-            .living()
-            .has_mob_effect(vanilla_mob_effects::WITHER)
-    );
-
-    let effect_immune =
-        LivingFluidTestEntity::new_in_world(0.0, 0.0, true, world).rejecting_wither();
-    apply_wither_rose_effect(world, &effect_immune);
-    assert!(
-        !effect_immune
-            .living()
-            .has_mob_effect(vanilla_mob_effects::WITHER)
-    );
-}
 
 #[test]
 fn default_mob_effect_eligibility_uses_vanilla_entity_type_tags() {

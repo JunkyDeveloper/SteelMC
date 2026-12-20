@@ -1,0 +1,31 @@
+//! Kernel tests that need vanilla content registered.
+
+mod behavior_item;
+mod block_entity_container_openers_counter_tests;
+mod chunk_chunk_map_tests_persistence_unloads;
+mod chunk_chunk_map_tests_tickets_generation_readiness;
+mod chunk_data;
+mod chunk_full_chunk_tests;
+mod chunk_saver_storage_tests_entities;
+mod entity_ai_walk_tests;
+mod entity_entities_mobs_passive_sheep_tests_core;
+mod entity_entities_objects_items_falling_block_tests;
+mod entity_entities_objects_projectiles_wind_charge;
+mod entity_entities_objects_vehicles_minecart_behavior_tests;
+mod entity_layer_projectile_tests;
+mod entity_layer_projectile_throwable_tests;
+mod fluid_collision;
+mod inventory_lock;
+mod inventory_menu_tests;
+mod loot_random_sequences_tests;
+mod maps_interaction_tests;
+mod player_game_mode_item_interaction;
+mod player_game_mode_item_interaction_use_on_tests;
+mod player_tests;
+mod server_tests_loot_containers;
+mod server_tests_loot_saves;
+mod world_block_event;
+mod world_explosion_server_block_rays_tests_gameplay;
+mod world_explosion_server_tests;
+mod world_signal_getter;
+mod world_tests;

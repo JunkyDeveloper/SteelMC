@@ -36,7 +36,6 @@ use crate::behavior::{
     InventoryAccess, UseOnContext,
 };
 use crate::block_entity::BlockEntity;
-use crate::block_entity::entities::SignBlockEntity;
 use crate::command::player_can_change_difficulty;
 use crate::enchantment_helper::{self, EnchantmentDamageContext, EnchantmentPostAttackContext};
 use crate::entity::attribute::{AttributeModifier, AttributeModifierOperation};
@@ -58,7 +57,7 @@ mod player_methods;
 mod raycast;
 mod swing;
 
-pub(crate) use adventure_mode::{can_break, predicate_matches};
+pub use adventure_mode::{can_break, predicate_matches};
 pub(super) use block_breaking::BlockBreakingManager;
 pub use item_interaction::{use_item, use_item_on};
 

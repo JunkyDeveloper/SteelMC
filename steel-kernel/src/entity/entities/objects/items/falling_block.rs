@@ -25,7 +25,6 @@ use steel_utils::locks::SyncMutex;
 use steel_utils::nbt::NbtValueInput as _;
 use steel_utils::{BlockPos, BlockStateId, types::UpdateFlags};
 
-use crate::behavior::blocks::{AnvilBlock, FallingBlock};
 use crate::behavior::{BLOCK_BEHAVIORS, BlockCollisionContext, BlockPlaceContext, Fallable};
 use crate::block_entity::block_state_nbt;
 use crate::entity::EntityProps;
@@ -40,6 +39,8 @@ use crate::fluid::fluid_state_to_block;
 use crate::physics::MoverType;
 use crate::player::Player;
 use crate::world::{ClipBlockShape, ClipFluid, World};
+use crate::behavior::block::anvil;
+use crate::behavior::block::falling;
 
 const DEFAULT_FALL_DAMAGE_PER_DISTANCE: f32 = 0.0;
 const DEFAULT_MAX_FALL_DAMAGE: i32 = 40;
@@ -302,7 +303,7 @@ impl FallingBlockEntity {
         block: BlockRef,
     ) {
         let carried_state = self.block_state();
-        let continue_falling = FallingBlock::is_free(world.get_block_state(pos.below()))
+        let continue_falling = falling::is_free(world.get_block_state(pos.below()))
             && (!self.is_concrete_powder() || !is_stuck_in_water);
         let survives = BLOCK_BEHAVIORS
             .get_behavior(carried_state.get_block())
@@ -471,7 +472,7 @@ impl FallingBlockEntity {
             && rand::random::<f32>() < 0.05 + fall_distance as f32 * 0.05
         {
             let mut state = self.state.lock();
-            if let Some(damaged) = AnvilBlock::damage(state.block_state) {
+            if let Some(damaged) = anvil::damage(state.block_state) {
                 state.block_state = damaged;
             } else {
                 state.cancel_drop = true;

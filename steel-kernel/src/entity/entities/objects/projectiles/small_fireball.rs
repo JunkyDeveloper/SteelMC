@@ -15,7 +15,6 @@ use steel_utils::TICKS_PER_SECOND;
 use steel_utils::locks::SyncMutex;
 use steel_utils::types::UpdateFlags;
 
-use crate::behavior::blocks::FireBlock;
 use crate::enchantment_helper::{self, EnchantmentPostAttackContext};
 use crate::entity::Mob;
 use crate::entity::damage::DamageSource;
@@ -27,6 +26,7 @@ use crate::entity::{
     ProjectileProps, RemovalReason, SharedEntity,
 };
 use crate::world::ClipHitResult;
+use crate::behavior::block::base_fire;
 
 const FIREBALL_DAMAGE: f32 = 5.0;
 const FIREBALL_IGNITE_TICKS: i32 = 5 * TICKS_PER_SECOND;
@@ -113,7 +113,7 @@ impl SmallFireballEntity {
         }
         world.set_block(
             pos,
-            FireBlock::get_state(world.as_ref(), pos),
+            base_fire::get_state(world.as_ref(), pos),
             UpdateFlags::UPDATE_ALL,
         );
     }

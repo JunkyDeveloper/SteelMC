@@ -30,8 +30,6 @@ use steel_utils::value_providers::IntProvider;
 use steel_utils::{BlockLocalAabb, BlockPos, BlockStateId, Identifier, WorldAabb, axis::Axis};
 
 use crate::behavior::BLOCK_BEHAVIORS;
-use crate::behavior::blocks::vegetation::GrowingPlantHeadBehavior;
-use crate::behavior::blocks::vegetation::bonemealable::Bonemealable;
 use crate::behavior::context::{BlockHitResult, BlockPlaceContext, InteractionResult};
 use crate::behavior::{InventoryAccess, PlacementSource};
 use crate::block_entity::{BlockEntity, BlockEntityTicker, SharedBlockEntity};
@@ -55,10 +53,7 @@ use crate::world::{
 /// Exclusive block-emission limit for the default mob spawn predicate.
 pub(crate) const MAX_MOB_SPAWN_LIGHT_EMISSION: u8 = 14;
 
-pub(crate) fn default_can_be_replaced(
-    state: BlockStateId,
-    context: &BlockPlaceContext<'_>,
-) -> bool {
+pub fn default_can_be_replaced(state: BlockStateId, context: &BlockPlaceContext<'_>) -> bool {
     state.is_replaceable()
         && context.with_item(|item| {
             item.is_empty() || item.item() != REGISTRY.items.by_block(state.get_block())
@@ -68,7 +63,7 @@ pub(crate) fn default_can_be_replaced(
 /// Gets random loot from a given loot table reference and other factors, and returns
 /// each item from it in a [`Vec`].
 #[must_use]
-pub(crate) fn drop_from_block_interact_loot_table(
+pub fn drop_from_block_interact_loot_table(
     key: LootTableRef,
     world: &World,
     pos: BlockPos,
@@ -114,7 +109,7 @@ pub(crate) fn drop_from_block_interact_loot_table(
 ///
 /// Mirrors vanilla `Block.tryDropExperience`. Mining experience is incidental
 /// live-gameplay randomness, so Steel samples it from an unseeded runtime source.
-pub(crate) fn try_drop_experience(
+pub fn try_drop_experience(
     world: &Arc<World>,
     pos: BlockPos,
     tool: &ItemStack,
@@ -154,14 +149,14 @@ mod waterlogging;
 
 #[cfg(test)]
 use waterlogging::{can_pick_up_drained_waterlogged_state, drained_waterlogged_state};
-pub(crate) use waterlogging::{
+pub use waterlogging::{
     pickup_waterlogged_block, place_simple_waterlogged_liquid, schedule_placed_liquid_tick,
     schedule_water_tick_if_waterlogged, simple_waterlogged_is_liquid_container,
 };
 
 mod collision;
 
-pub(crate) use collision::push_entities_up;
+pub use collision::push_entities_up;
 #[cfg(test)]
 use collision::world_aabb_bounds;
 
@@ -1422,8 +1417,32 @@ pub trait BlockBehavior: Send + Sync {
     }
 }
 
-mod registry;
+/// Shared behavior exposed by blocks in vanilla's `GrowingPlantHeadBlock` hierarchy.
+pub trait GrowingPlantHeadBehavior: Send + Sync {
+    /// Returns whether the block is at maximum growth age.
+    fn is_max_age(&self, state: BlockStateId) -> bool;
 
+    /// Returns the block state at maximum age.
+    fn get_max_age_state(&self, state: BlockStateId) -> BlockStateId;
+}
+
+pub mod abstract_candle;
+pub mod anvil;
+pub mod base_fire;
+pub mod base_rail;
+pub mod bed;
+mod bonemealable;
+pub mod campfire;
+pub mod chorus_plant;
+pub mod falling;
+pub mod mossy_carpet;
+pub mod multiface;
+pub mod powder_snow;
+mod registry;
+pub mod respawn_anchor;
+pub mod soul_fire;
+
+pub use bonemealable::{BonemealAction, Bonemealable};
 pub use registry::{BlockBehaviorRegistry, DefaultBlockBehavior};
 
 #[cfg(test)]

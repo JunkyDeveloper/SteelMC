@@ -10,7 +10,7 @@ use crate::{
 impl Player {
     /// Prepares every half at the original interaction, retaining event snapshots
     /// and stream request order. A later menu request supersedes a pending open.
-    pub(crate) fn open_loot_container_menu(
+    pub fn open_loot_container_menu(
         &self,
         owners: Vec<SharedBlockEntity>,
         ready: impl FnOnce(&Player) + Send + 'static,

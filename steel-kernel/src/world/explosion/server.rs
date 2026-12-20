@@ -7,6 +7,7 @@ use rustc_hash::FxHashMap;
 
 use steel_registry::vanilla_game_rules::MOB_GRIEFING;
 use steel_registry::{vanilla_entities, vanilla_game_events};
+use steel_utils::BlockPos;
 use steel_utils::random::{Random as _, legacy_random::LegacyRandom};
 
 use super::{
@@ -24,6 +25,9 @@ mod block_effects;
 mod block_rays;
 mod entity_effects;
 mod exposure;
+
+#[cfg(any(test, feature = "test-support"))]
+pub use exposure::{ExplosionExposureProbe, exposure_is_descending};
 
 const SMALL_EXPLOSION_RADIUS: f32 = 2.0;
 
@@ -162,6 +166,60 @@ impl Explosion for ServerExplosion<'_> {
         !is_wind_charge
             && (self.world.get_game_rule(&MOB_GRIEFING)
                 || self.block_interaction.should_affect_blocklike_entities())
+    }
+}
+
+/// Block positions one server explosion visited, in vanilla order.
+#[cfg(any(test, feature = "test-support"))]
+pub struct ExplosionBlockOrder {
+    /// Exploded positions in the order the rays produced them.
+    pub iteration: Vec<BlockPos>,
+    /// Exploded positions in the order block callbacks ran.
+    pub callbacks: Vec<BlockPos>,
+    /// For the immutable-ray path, whether the world had a complete block region for its rays.
+    pub immutable_region_complete: Option<bool>,
+}
+
+/// Runs only the block phase of a destroy-with-decay explosion, sampling ray
+/// jitter and drops from `random`.
+///
+/// Rays use `immutable_calculator` when given, otherwise `damage_calculator`.
+#[cfg(any(test, feature = "test-support"))]
+pub fn explode_blocks_in_order(
+    world: &Arc<World>,
+    source: Option<SharedEntity>,
+    damage_calculator: Option<&dyn ExplosionDamageCalculator>,
+    immutable_calculator: Option<&dyn ImmutableExplosionBlockCalculator>,
+    center: DVec3,
+    radius: f32,
+    random: &mut LegacyRandom,
+) -> ExplosionBlockOrder {
+    let explosion = ServerExplosion::new(
+        world,
+        source,
+        None,
+        damage_calculator,
+        immutable_calculator,
+        center,
+        radius,
+        false,
+        BlockInteraction::DestroyWithDecay,
+    );
+    let immutable_region_complete = immutable_calculator.map(|_| {
+        explosion
+            .immutable_ray_region_bounds(0)
+            .and_then(|bounds| {
+                world.try_with_block_region(bounds, |region| region.has_complete_data())
+            })
+            .unwrap_or(false)
+    });
+    let mut affected = explosion.calculate_exploded_positions(|| random.next_f32());
+    let iteration = affected.clone();
+    explosion.interact_with_blocks(&mut affected, random);
+    ExplosionBlockOrder {
+        iteration,
+        callbacks: affected,
+        immutable_region_complete,
     }
 }
 

@@ -24,48 +24,21 @@
 //! let behavior = BLOCK_BEHAVIORS.get_behavior(block);
 //! ```
 
-mod block;
-pub mod blocks;
+pub mod block;
+pub mod block_transformer;
 mod consume_effect;
 mod context;
+pub mod copper_chest_events;
+mod default_item;
 pub mod fluid;
 mod item;
-pub(crate) mod item_utils;
-pub mod items;
+pub mod item_utils;
 mod mob_effect;
-
-#[expect(warnings)]
-#[rustfmt::skip]
-#[path = "generated/blocks.rs"]
-pub mod block_behaviors;
-
-#[expect(warnings)]
-#[rustfmt::skip]
-#[path = "generated/candle_cakes.rs"]
-pub mod candle_cakes;
-
-#[allow(warnings)]
-#[rustfmt::skip]
-#[path = "generated/items.rs"]
-pub mod item_behaviors;
-
-#[expect(warnings)]
-#[rustfmt::skip]
-#[path = "generated/waxables.rs"]
-pub mod waxables;
-
-#[expect(warnings)]
-#[rustfmt::skip]
-#[path = "generated/weathering.rs"]
-pub mod weathering;
-
-#[expect(warnings)]
-#[rustfmt::skip]
-#[path = "generated/skull_types.rs"]
-pub mod skull_types;
 
 use std::ops::Deref;
 use std::sync::OnceLock;
+
+use linkme::distributed_slice;
 
 use steel_registry::blocks::BlockRef;
 use steel_registry::blocks::block_state_ext::BlockStateExt;
@@ -88,24 +61,23 @@ use crate::entity::mob_effect::{
 use crate::fluid::{FluidBehavior, LavaFluid, WaterFluid};
 pub use block::{
     BlockBehavior, BlockBehaviorRegistry, BlockCollisionBoxes, BlockCollisionContext,
-    BlockEntityCreation, BlockLootContext, BrushableData, DefaultBlockBehavior, EntityFallDamage,
-    EntityFallOnContext, EntityFallOnFacts, EntityLandingContext, Fallable, RailBehavior,
+    BlockEntityCreation, BlockLootContext, BonemealAction, Bonemealable, BrushableData,
+    DefaultBlockBehavior, EntityFallDamage, EntityFallOnContext, EntityFallOnFacts,
+    EntityLandingContext, Fallable, GrowingPlantHeadBehavior, RailBehavior,
 };
-pub(crate) use block::{pickup_waterlogged_block, try_drop_experience};
-use block_behaviors::register_block_behaviors;
+pub use block::{pickup_waterlogged_block, try_drop_experience};
 pub use consume_effect::{CONSUME_EFFECT_BEHAVIORS, ConsumeEffectBehaviorRegistry};
 pub use context::{
     BlockHitResult, BlockPlaceContext, InteractionResult, InventoryAccess, InventoryTickContext,
     PlacementOrientation, PlacementSource, UseItemContext, UseOnContext,
 };
+pub use default_item::DefaultItemBehavior;
 pub use fluid::{FLUID_BEHAVIORS, FluidBehaviorRegistry};
-pub use item::{ItemBehavior, ItemBehaviorRegistry, ItemUseAnimation, SignApplicator};
-pub(crate) use item::{apply_use_remainder, tick_consumable_use};
-use item_behaviors::register_item_behaviors;
-pub use items::{
-    BlockItem, BucketItem, DefaultItemBehavior, DoubleHighBlockItem, EnderEyeItem, HangingSignItem,
-    ScaffoldingBlockItem, ShieldItem, SolidBucketItem, StandingAndWallBlockItem,
+pub use item::{
+    ArrowItemBehavior, ItemBehavior, ItemBehaviorRegistry, ItemUseAnimation, ProjectileWeaponItem,
+    SignApplicator, SpawnEggBehavior, finish_consuming_stack,
 };
+pub(crate) use item::{apply_use_remainder, tick_consumable_use};
 pub use mob_effect::{MOB_EFFECT_BEHAVIORS, MobEffectBehaviorRegistry};
 
 /// Wrapper for the global block behavior registry that implements `Deref`.
@@ -210,13 +182,23 @@ pub static BLOCK_BEHAVIORS: BlockBehaviorLock = BlockBehaviorLock(OnceLock::new(
 /// Access behaviors directly via deref: `ITEM_BEHAVIORS.get_behavior(item)`
 pub static ITEM_BEHAVIORS: ItemBehaviorLock = ItemBehaviorLock(OnceLock::new());
 
+/// Block behavior sets linked into this build; `steel-blocks` provides the vanilla set.
+#[distributed_slice]
+pub static BLOCK_BEHAVIOR_REGISTRARS: [fn(&mut BlockBehaviorRegistry)];
+
+/// Item behavior sets linked into this build; `steel-blocks` provides the vanilla set.
+#[distributed_slice]
+pub static ITEM_BEHAVIOR_REGISTRARS: [fn(&mut ItemBehaviorRegistry)];
+
 /// Initializes the global behavior registries.
 ///
 /// This should be called after the main registry is frozen. Repeated calls are a no-op.
 pub fn init_behaviors() {
     BLOCK_BEHAVIORS.0.get_or_init(|| {
         let mut block_behaviors = BlockBehaviorRegistry::new();
-        register_block_behaviors(&mut block_behaviors);
+        for register in BLOCK_BEHAVIOR_REGISTRARS {
+            register(&mut block_behaviors);
+        }
         block_behaviors
     });
 
@@ -239,7 +221,9 @@ pub fn init_behaviors() {
 
     ITEM_BEHAVIORS.0.get_or_init(|| {
         let mut item_behaviors = ItemBehaviorRegistry::new();
-        register_item_behaviors(&mut item_behaviors);
+        for register in ITEM_BEHAVIOR_REGISTRARS {
+            register(&mut item_behaviors);
+        }
         item_behaviors
     });
 

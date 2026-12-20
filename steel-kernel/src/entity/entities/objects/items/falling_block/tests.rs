@@ -77,47 +77,6 @@ fn stacked_falling_blocks_settle_in_order_without_collapsing_into_one_state() {
     );
 }
 
-#[test]
-fn concrete_powder_distinguishes_dry_side_water_and_fast_water_entry_landings() {
-    let world_fixture = falling_test_world("concrete_powder_water_landings");
-    let world = &world_fixture.world;
-    let powder = vanilla_blocks::WHITE_CONCRETE_POWDER.default_state();
-
-    let dry_ground = BlockPos::new(3, 64, 3);
-    let side_ground = BlockPos::new(7, 64, 3);
-    for ground in [dry_ground, side_ground] {
-        set_test_block(world, ground, vanilla_blocks::STONE.default_state());
-    }
-    set_test_block(
-        world,
-        side_ground.above().relative(Direction::East),
-        vanilla_blocks::WATER.default_state(),
-    );
-    set_test_block(
-        world,
-        BlockPos::new(11, 70, 3),
-        vanilla_blocks::WATER.default_state(),
-    );
-
-    let dry = start_falling(world, BlockPos::new(3, 78, 3), powder);
-    let beside_water = start_falling(world, BlockPos::new(7, 78, 3), powder);
-    let enters_water = start_falling(world, BlockPos::new(11, 78, 3), powder);
-    // Cross the floating one-block water source in one movement. Without the
-    // vanilla fast-concrete raycast the entity ends below it and keeps falling.
-    enters_water.set_velocity(DVec3::new(0.0, -8.0, 0.0));
-
-    tick_until_settled(&[&dry, &beside_water, &enters_water]);
-
-    assert_eq!(world.get_block_state(dry_ground.above()), powder);
-    assert_eq!(
-        world.get_block_state(side_ground.above()),
-        vanilla_blocks::WHITE_CONCRETE.default_state()
-    );
-    assert_eq!(
-        world.get_block_state(BlockPos::new(11, 70, 3)),
-        vanilla_blocks::WHITE_CONCRETE.default_state()
-    );
-}
 
 #[test]
 fn falling_block_persistence_and_spawn_data_preserve_the_carried_state() {

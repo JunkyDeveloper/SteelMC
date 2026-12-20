@@ -32,12 +32,12 @@ impl Default for Properties {
 
 /// Name and lock state shared by block-container owners.
 #[derive(Default)]
-pub(crate) struct ContainerProperties {
+pub struct ContainerProperties {
     properties: SyncRwLock<Arc<Properties>>,
 }
 
 impl ContainerProperties {
-    pub(crate) fn load(&self, nbt: &BaseNbtCompound<'_>) {
+    pub fn load(&self, nbt: &BaseNbtCompound<'_>) {
         let nbt: BorrowedNbtCompound<'_, '_> = nbt.into();
         let name = nbt.get("CustomName").and_then(|tag| {
             let name = TextComponent::from_nbt(&tag.to_owned());
@@ -59,7 +59,7 @@ impl ContainerProperties {
         *self.properties.write() = Arc::new(Properties { name, lock });
     }
 
-    pub(crate) fn save(&self, nbt: &mut NbtCompound) {
+    pub fn save(&self, nbt: &mut NbtCompound) {
         let properties = self.properties.read();
         if let Some(name) = &properties.name {
             nbt.insert("CustomName", name.to_codec_nbt());
@@ -69,18 +69,18 @@ impl ContainerProperties {
         }
     }
 
-    pub(crate) fn apply_components(&self, components: &mut ImplicitComponentGetter<'_>) {
+    pub fn apply_components(&self, components: &mut ImplicitComponentGetter<'_>) {
         *self.properties.write() = Arc::new(Properties {
             name: components.get(CUSTOM_NAME),
             lock: components.get_or_default(LOCK, LockCode::NO_LOCK),
         });
     }
 
-    pub(crate) fn custom_name(&self) -> Option<TextComponent> {
+    pub fn custom_name(&self) -> Option<TextComponent> {
         self.properties.read().name.clone()
     }
 
-    pub(crate) fn can_open(&self, player: &Player) -> bool {
+    pub fn can_open(&self, player: &Player) -> bool {
         if player.is_spectator() {
             return true;
         }

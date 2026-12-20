@@ -1,7 +1,7 @@
 //! Shared types and helpers for block/item/entity behavior code generation.
 //!
-//! Used by the `blocks.rs`, `items.rs` and `entities.rs` build scripts to parse
-//! `#[json_arg]` attributes and generate constructor arguments from `classes.json`.
+//! Used by the steel-blocks `blocks.rs`/`items.rs` and the steel-kernel `entities.rs` build
+//! scripts to parse `#[json_arg]` attributes and generate constructor arguments from `classes.json`.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::{env, fs};
@@ -444,22 +444,16 @@ fn parse_behavior_args(attr: &syn::Attribute, attribute_name: &str) -> BehaviorA
 }
 
 /// Scans behavior source files for annotated structs (e.g. `#[block_behavior]`, `#[item_behavior]`).
+/// Scans `src/{folder}/**/*.rs` of the crate being built for structs carrying `attribute_name`.
 pub(crate) fn scan_object_behaviors(
     folder: &str,
     attribute_name: &str,
 ) -> HashMap<String, DiscoveredObject> {
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR not set");
-    let pattern = format!("{manifest_dir}/src/behavior/{folder}/**/*.rs");
-    scan_object_behaviors_with_pattern(&pattern, attribute_name)
-}
-
-pub(crate) fn scan_object_behaviors_with_pattern(
-    pattern: &str,
-    attribute_name: &str,
-) -> HashMap<String, DiscoveredObject> {
+    let pattern = format!("{manifest_dir}/src/{folder}/**/*.rs");
     let mut discovered: HashMap<String, DiscoveredObject> = HashMap::new();
 
-    for entry in glob::glob(pattern).unwrap_or_else(|_| panic!("Failed to glob {pattern}")) {
+    for entry in glob::glob(&pattern).unwrap_or_else(|_| panic!("Failed to glob {pattern}")) {
         let path = entry.expect("Failed to read glob entry");
         let content = fs::read_to_string(&path)
             .unwrap_or_else(|e| panic!("Failed to read {}: {e}", path.display()));

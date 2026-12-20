@@ -6,7 +6,7 @@ use steel_protocol::packet_traits::CompressionInfo;
 use steel_registry::{
     init_vanilla_registry,
     packets::play::{C_BLOCK_CHANGED_ACK, C_BLOCK_UPDATE},
-    vanilla_blocks,
+    vanilla_block_entity_types, vanilla_blocks,
     vanilla_dimension_types::OVERWORLD,
     vanilla_fluids,
 };
@@ -17,10 +17,7 @@ use steel_worldgen::structure::{StructureReferenceMap, StructureStartMap};
 
 use super::*;
 use crate::behavior::init_behaviors;
-use crate::block_entity::{
-    SharedBlockEntity,
-    entities::{ComparatorBlockEntity, SignBlockEntity},
-};
+use crate::block_entity::{SharedBlockEntity, UnimplementedBlockEntity};
 use crate::chunk::Chunk;
 use crate::chunk::full_chunk::FullChunkRef;
 use crate::chunk::heightmap::ChunkHeightmaps;
@@ -29,6 +26,9 @@ use crate::chunk::section::{ChunkSection, Sections};
 use crate::chunk_saver::RamOnlyStorage;
 use crate::player::connection::NetworkConnection;
 use crate::player::{PlayerConnection, ResetReason};
+use crate::test_support::internals::{
+    insert_active_full_holder, insert_active_full_holder_with_ticks,
+};
 use crate::test_support::{
     TestPlayerBuilder, fresh_test_world, insert_ready_full_chunk, insert_unready_full_chunk,
 };
@@ -122,84 +122,14 @@ fn add_test_comparator(full: FullChunkRef<'_>, pos: BlockPos) -> SharedBlockEnti
         (pos.z() & 15) as usize,
         state,
     );
-    let block_entity: SharedBlockEntity =
-        Arc::new(ComparatorBlockEntity::new(full.level_weak(), pos, state));
-    assert!(full.add_and_register_block_entity(Arc::clone(&block_entity)));
-    block_entity
-}
-
-fn add_test_sign(full: FullChunkRef<'_>, pos: BlockPos) -> SharedBlockEntity {
-    let Ok(relative_y) = usize::try_from(pos.y() - full.min_y()) else {
-        panic!("test sign position must be inside the chunk height");
-    };
-    let state = vanilla_blocks::OAK_SIGN.default_state();
-    full.common().sections.set_relative_block(
-        (pos.x() & 15) as usize,
-        relative_y,
-        (pos.z() & 15) as usize,
+    let block_entity: SharedBlockEntity = Arc::new(UnimplementedBlockEntity::new(
+        &vanilla_block_entity_types::COMPARATOR,
+        full.level_weak(),
+        pos,
         state,
-    );
-    let block_entity: SharedBlockEntity =
-        Arc::new(SignBlockEntity::new(full.level_weak(), pos, state));
+    ));
     assert!(full.add_and_register_block_entity(Arc::clone(&block_entity)));
     block_entity
-}
-
-fn insert_active_full_holder(
-    world: &Arc<World>,
-    pos: ChunkPos,
-    load_level: ChunkTicketLevel,
-    postprocessing: Vec<Vec<u16>>,
-) -> Arc<ChunkHolder> {
-    insert_active_full_holder_with_ticks(
-        world,
-        pos,
-        load_level,
-        postprocessing,
-        BlockTickList::new(),
-    )
-}
-
-fn insert_active_full_holder_with_ticks(
-    world: &Arc<World>,
-    pos: ChunkPos,
-    load_level: ChunkTicketLevel,
-    postprocessing: Vec<Vec<u16>>,
-    block_ticks: BlockTickList,
-) -> Arc<ChunkHolder> {
-    let min_y = world.chunk_map.world_gen_context.min_y();
-    let height = world.chunk_map.world_gen_context.height();
-    let sections = (0..height / 16)
-        .map(|_| ChunkSection::new_empty())
-        .collect::<Vec<_>>()
-        .into_boxed_slice();
-    let chunk = Chunk::from_full_disk(
-        Sections::from_owned(sections),
-        pos,
-        min_y,
-        height,
-        Arc::downgrade(world),
-        block_ticks,
-        FluidTickList::new(),
-        0,
-        ChunkHeightmaps::new(min_y, height),
-        postprocessing,
-        StructureStartMap::default(),
-        StructureReferenceMap::default(),
-        ChunkLightData::for_valid_world_height(min_y, height),
-    );
-    let simulation_level = load_level.is_entity_ticking().then_some(load_level);
-    let holder = Arc::new(ChunkHolder::new_with_full_publications(
-        pos,
-        load_level,
-        simulation_level,
-        min_y,
-        height,
-        Arc::downgrade(&world.chunk_map.full_publications),
-    ));
-    holder.insert_chunk(chunk, ChunkStatus::Full);
-    let _ = world.chunk_map.chunks.insert_sync(pos, Arc::clone(&holder));
-    holder
 }
 
 fn assert_postprocessing_drained(holder: &ChunkHolder) {

@@ -2,9 +2,8 @@ use smallvec::SmallVec;
 
 use steel_registry::vanilla_block_tags::BlockTag;
 
-use crate::behavior::blocks::multiface_face_property;
-use crate::behavior::blocks::vegetation::{
-    MultifaceSpreadPos, MultifaceSpreadType, multiface_spread_pos,
+use crate::behavior::block::multiface::{
+    MultifaceSpreadPos, MultifaceSpreadType, multiface_face_property, multiface_spread_pos,
 };
 use crate::worldgen::feature::prelude::*;
 use crate::worldgen::feature::runner::FeatureDecorationRunner;

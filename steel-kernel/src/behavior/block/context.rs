@@ -208,7 +208,7 @@ impl<'a> BlockLootContext<'a> {
         self.entity
     }
 
-    pub(crate) const fn block_entity(&self) -> Option<&'a dyn BlockEntity> {
+    pub const fn block_entity(&self) -> Option<&'a dyn BlockEntity> {
         self.block_entity
     }
 

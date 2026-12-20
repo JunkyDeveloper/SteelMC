@@ -35,7 +35,6 @@ use steel_utils::random::Random;
 use steel_utils::types::{Difficulty, InteractionHand};
 use steel_utils::{BlockPos, ChunkPos, Downcast as _, Identifier, WorldAabb, axis::Axis};
 
-use crate::behavior::items::SpawnEggItem;
 use crate::behavior::{BLOCK_BEHAVIORS, BlockCollisionContext, ITEM_BEHAVIORS, InteractionResult};
 use crate::enchantment_helper::{self, EnchantmentDamageContext, EnchantmentPostAttackContext};
 use crate::entity::Enemy;
@@ -777,11 +776,11 @@ impl<'a> Mob<'a> {
             }
         }
 
-        if ITEM_BEHAVIORS.get_behavior(item).as_spawn_egg().is_some() {
+        if let Some(spawn_egg) = ITEM_BEHAVIORS.get_behavior(item).as_spawn_egg() {
             let spawn_egg_result = {
                 let mut inventory = player.inventory.lock();
                 let item_stack = inventory.get_item_in_hand_mut(hand);
-                SpawnEggItem::interact_with_mob(item_stack, player, self)
+                spawn_egg.interact_with_mob(item_stack, player, self)
             };
             if spawn_egg_result.consumes_action() {
                 return spawn_egg_result;

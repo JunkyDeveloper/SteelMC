@@ -17,11 +17,11 @@ use steel_registry::vanilla_entities;
 use steel_utils::{BlockPos, Direction};
 
 use super::abstract_minecart::{AbstractMinecart, rail_exits};
-use crate::behavior::blocks::BaseRailBlock;
 use crate::entity::prelude::*;
 use crate::physics::MoverType;
 use crate::player::Player;
 use crate::world::{SignalGetter as _, World};
+use crate::behavior::block::base_rail;
 
 const RAIL_SHAPE: &EnumProperty<RailShape> = &BlockStateProperties::RAIL_SHAPE;
 const POWERED: &BoolProperty = &BlockStateProperties::POWERED;
@@ -62,7 +62,7 @@ impl MinecartBehavior {
         minecart.apply_gravity();
         let pos = minecart.current_block_pos_or_rail_below(world);
         let block_state = world.get_block_state(pos);
-        let on_rails = BaseRailBlock::is_rail_state(block_state);
+        let on_rails = base_rail::is_rail_state(block_state);
         minecart.set_on_rails(on_rails);
 
         if on_rails {
@@ -126,7 +126,7 @@ impl MinecartBehavior {
         clippy::too_many_lines,
         reason = "keeping it together makes it easier to audit"
     )]
-    fn move_along_track(minecart: &AbstractMinecart<'_>, world: &World) {
+    pub(crate) fn move_along_track(minecart: &AbstractMinecart<'_>, world: &World) {
         let pos = minecart.current_block_pos_or_rail_below(world);
         let state = world.get_block_state(pos);
         minecart.reset_fall_distance();
@@ -438,7 +438,7 @@ impl MinecartBehavior {
 
     /// Returns the minecart's position with the correct rail offset, if there is a rail.
     #[must_use]
-    fn get_pos(
+    pub(crate) fn get_pos(
         world: &World,
         x: f64,
         y: f64,
@@ -459,7 +459,7 @@ impl MinecartBehavior {
 
             let pos = BlockPos::new(xt, yt, zt);
             let state = world.get_block_state(pos);
-            if !BaseRailBlock::is_rail_state(state) {
+            if !base_rail::is_rail_state(state) {
                 return None;
             }
 

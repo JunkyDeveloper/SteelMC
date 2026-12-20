@@ -12,7 +12,7 @@ use steel_utils::{BlockStateId, Identifier};
 /// Default states use the compact bare block-ID tag, like vanilla's `BlockState.CODEC`.
 /// Other states carry an `id` and `properties` compound.
 #[must_use]
-pub(crate) fn save(state: BlockStateId) -> NbtTag {
+pub fn save(state: BlockStateId) -> NbtTag {
     let block = state.get_block();
     let name = block.key.to_string();
     if state == block.default_state() {
@@ -36,7 +36,7 @@ pub(crate) fn save(state: BlockStateId) -> NbtTag {
 
 /// Accepts both the compact block-ID string and the `id`/`properties` compound.
 #[must_use]
-pub(crate) fn load(encoded: BorrowedNbtTag<'_, '_>) -> Option<BlockStateId> {
+pub fn load(encoded: BorrowedNbtTag<'_, '_>) -> Option<BlockStateId> {
     let (name, properties) = if let Some(name) = encoded.string() {
         (name.to_str(), None)
     } else {

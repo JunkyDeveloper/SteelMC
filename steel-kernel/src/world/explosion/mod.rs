@@ -29,6 +29,11 @@ use server::ServerExplosion;
 pub use simple::SimpleExplosionDamageCalculator;
 
 mod server;
+
+#[cfg(any(test, feature = "test-support"))]
+pub use server::{
+    ExplosionBlockOrder, ExplosionExposureProbe, explode_blocks_in_order, exposure_is_descending,
+};
 mod simple;
 
 const MAX_PACKET_DISTANCE_SQUARED: f64 = 64.0 * 64.0;
@@ -134,7 +139,7 @@ pub trait ExplosionDamageCalculator: Send + Sync {
 ///
 /// Keeping this surface narrow prevents worker tasks from reaching mutable world,
 /// entity, block-entity, or general [`crate::world::LevelReader`] behavior.
-pub(crate) trait ExplosionBlockReader: Sync {
+pub trait ExplosionBlockReader: Sync {
     /// Returns `None` when `pos` is outside a bounded reader's stable view.
     fn block_state(&self, pos: BlockPos) -> Option<BlockStateId>;
 }
@@ -152,7 +157,7 @@ impl ExplosionBlockReader for World {
 /// sequential compatibility lane unless Steel can prove their implementation is
 /// immutable. Implementations may only inspect block states through
 /// [`ExplosionBlockReader`].
-pub(crate) trait ImmutableExplosionBlockCalculator: Send + Sync {
+pub trait ImmutableExplosionBlockCalculator: Send + Sync {
     /// Returns the greatest per-axis block offset (Chebyshev radius) this calculator reads from
     /// each ray position. Implementations opting in must never increase ray power through a
     /// returned resistance.
@@ -375,7 +380,7 @@ pub struct ExplosionOptions<'a> {
     /// Optional non-default damage calculator.
     pub damage_calculator: Option<&'a dyn ExplosionDamageCalculator>,
     /// Proven-immutable block-ray calculator for Steel-owned explosion sources.
-    pub(crate) immutable_block_calculator: Option<&'a dyn ImmutableExplosionBlockCalculator>,
+    pub immutable_block_calculator: Option<&'a dyn ImmutableExplosionBlockCalculator>,
     /// Exact explosion center.
     pub center: DVec3,
     /// Explosion radius.

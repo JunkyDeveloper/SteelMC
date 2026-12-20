@@ -22,7 +22,7 @@ mod trunk;
 pub(crate) type NestedFeaturePlacer<L> =
     fn(&mut L, &Registry, &mut WorldgenRandom, &ConfiguredFeatureKind, BlockPos, i64) -> bool;
 
-pub(crate) const fn no_nested_features<L>(
+pub const fn no_nested_features<L>(
     _level: &mut L,
     _registry: &Registry,
     _random: &mut WorldgenRandom,
@@ -34,7 +34,7 @@ pub(crate) const fn no_nested_features<L>(
 }
 
 impl FeatureDecorationRunner {
-    pub(crate) fn place_tree_feature<L: LevelAccessor>(
+    pub fn place_tree_feature<L: LevelAccessor>(
         region: &mut L,
         registry: &Registry,
         random: &mut WorldgenRandom,

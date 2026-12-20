@@ -105,7 +105,7 @@ impl ChunkMap {
     /// Returns the holder for every loaded level and `None` only when unloading, so every
     /// position granted a level owns a live holder before `ChunkGenerationTask::new` reads it.
     #[inline]
-    pub(super) fn update_chunk_level(
+    pub(crate) fn update_chunk_level(
         self: &Arc<Self>,
         pos: ChunkPos,
         new_level: Option<ChunkTicketLevel>,
@@ -232,8 +232,8 @@ impl ChunkMap {
         Ok(snapshot_changed)
     }
 
-    #[cfg(test)]
-    pub(super) fn reconcile_ticking_readiness(
+    #[cfg(any(test, feature = "test-support"))]
+    pub(crate) fn reconcile_ticking_readiness(
         &self,
         changed_positions: &[ChunkPos],
     ) -> Result<bool, FullNeighborhoodError> {

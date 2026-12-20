@@ -1,7 +1,7 @@
 //! Contains the Menu API
 
 mod behavior;
-mod builder;
+pub mod builder;
 mod grid;
 mod kind;
 pub mod kinds;

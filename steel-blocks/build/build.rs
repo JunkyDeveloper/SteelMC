@@ -1,0 +1,82 @@
+#![expect(missing_docs, reason = "internal build script")]
+#![expect(
+    clippy::disallowed_types,
+    reason = "build script lacks project type aliases"
+)]
+
+use std::{env, fs, path::Path};
+
+use heck::ToShoutySnakeCase;
+use proc_macro2::Span;
+use serde::Deserialize;
+use syn::Ident;
+
+mod blocks;
+mod candle_cakes;
+// The behavior scanner is shared with steel-kernel's entity generator.
+#[path = "../../steel-kernel/build/common.rs"]
+mod common;
+mod items;
+mod skull_type;
+mod waxables;
+mod weathering;
+
+/// Extracted class data shared with steel-kernel, which reads the entity part.
+const CLASSES_JSON: &str = "../steel-kernel/build/classes.json";
+
+#[derive(Debug, Deserialize)]
+struct Classes {
+    blocks: Vec<blocks::BlockClass>,
+    items: Vec<items::ItemClass>,
+}
+
+pub fn main() {
+    let manifest_dir = env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR not set");
+    let out_dir = format!("{manifest_dir}/src/generated");
+
+    let classes_json = fs::read_to_string(CLASSES_JSON).expect("Failed to read classes.json");
+    let classes: Classes =
+        serde_json::from_str(&classes_json).expect("Failed to parse classes.json");
+
+    fs::create_dir_all(&out_dir).expect("Failed to create generated output directory");
+
+    write_if_changed(
+        format!("{out_dir}/blocks.rs"),
+        blocks::build(&classes.blocks),
+    );
+    write_if_changed(format!("{out_dir}/candle_cakes.rs"), candle_cakes::build());
+    write_if_changed(format!("{out_dir}/items.rs"), items::build(&classes.items));
+    write_if_changed(format!("{out_dir}/waxables.rs"), waxables::build());
+    write_if_changed(format!("{out_dir}/weathering.rs"), weathering::build());
+    write_if_changed(format!("{out_dir}/skull_types.rs"), skull_type::build());
+
+    println!("cargo:rerun-if-changed={CLASSES_JSON}");
+    println!("cargo:rerun-if-changed=../steel-kernel/build/common.rs");
+    println!("cargo:rerun-if-changed={manifest_dir}/src/blocks");
+    println!("cargo:rerun-if-changed={manifest_dir}/src/items");
+}
+
+/// Items use `SCREAMING_SNAKE_CASE` statics (`vanilla_items::STONE`)
+#[must_use]
+fn to_item_ident(name: &str) -> Ident {
+    Ident::new(&name.to_shouty_snake_case(), Span::call_site())
+}
+
+/// Blocks use `SCREAMING_SNAKE_CASE` constants (`vanilla_blocks::STONE`)
+#[must_use]
+pub fn to_block_ident(name: &str) -> Ident {
+    Ident::new(&name.to_shouty_snake_case(), Span::call_site())
+}
+
+fn write_if_changed(path: impl AsRef<Path>, content: String) {
+    let path = path.as_ref();
+    if let Ok(existing) = fs::read_to_string(path)
+        && existing == content
+    {
+        return;
+    }
+
+    if let Err(error) = fs::write(path, content) {
+        panic!("Failed to write {}: {error}", path.display());
+    }
+}

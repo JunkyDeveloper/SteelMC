@@ -6,14 +6,25 @@ use glam::DVec3;
 
 use steel_protocol::packets::game::RelativeMovement;
 use steel_registry::vanilla_entities;
-use steel_utils::{BlockPos, ChunkPos, Downcast as _, SectionPos};
+use steel_utils::{BlockPos, ChunkPos, SectionPos};
 
 use crate::{
-    block_entity::entities::EndGatewayBlockEntity,
     entity::Entity,
     portal::{PortalTicketTarget, TeleportPostTransition, TeleportTransition},
     world::World,
 };
+
+/// Exit-position storage of vanilla `TheEndGatewayBlockEntity`, read by gateway teleports.
+pub trait EndGatewayExit {
+    /// Returns the stored exit position.
+    fn exit_portal(&self) -> Option<BlockPos>;
+
+    /// Returns whether the stored exit is used exactly instead of searched around.
+    fn exact_teleport(&self) -> bool;
+
+    /// Stores the exit position and whether it is used exactly.
+    fn set_exit_position(&self, exit: BlockPos, exact: bool);
+}
 
 const GATEWAY_HEIGHT_ABOVE_SURFACE: i32 = 10;
 const EXIT_PORTAL_SEARCH_DISTANCE: f64 = 1024.0;
@@ -131,7 +142,7 @@ pub(crate) fn calculate_transition(
 
 fn gateway_exit_state(world: &World, portal_pos: BlockPos) -> Option<GatewayExitState> {
     let block_entity = world.get_block_entity(portal_pos)?;
-    let gateway = block_entity.downcast_ref::<EndGatewayBlockEntity>()?;
+    let gateway = block_entity.as_end_gateway()?;
     Some(match gateway.exit_portal() {
         Some(exit) => GatewayExitState::Stored {
             exit,
@@ -152,7 +163,7 @@ fn set_gateway_exit_position(
     let Some(block_entity) = world.get_block_entity(portal_pos) else {
         return false;
     };
-    let Some(gateway) = block_entity.downcast_ref::<EndGatewayBlockEntity>() else {
+    let Some(gateway) = block_entity.as_end_gateway() else {
         return false;
     };
     gateway.set_exit_position(exit, exact);

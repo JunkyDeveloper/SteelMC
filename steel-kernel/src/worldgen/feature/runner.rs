@@ -14,7 +14,7 @@ use crate::worldgen::structure::piece_placer::StructurePiecePlacer;
 
 /// Runs the structure-piece and placed-feature decoration pass for a generator.
 #[derive(Debug)]
-pub(crate) struct FeatureDecorationRunner {
+pub struct FeatureDecorationRunner {
     pub(super) sorter: FeatureSorter,
     source_biome_lookup: Box<[bool]>,
 }

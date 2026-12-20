@@ -9,7 +9,7 @@ mod tnt_minecart;
 pub mod vehicle_entity;
 
 pub use abstract_minecart::{AbstractMinecart, AbstractMinecartBase, AbstractMinecartProps};
-pub(crate) use abstract_minecart::{CreateMinecartError, create_minecart};
+pub use abstract_minecart::{CreateMinecartError, create_minecart};
 pub use chest_minecart::ChestMinecartEntity;
 pub use minecart::MinecartEntity;
 pub use minecart_behavior::MinecartBehavior;

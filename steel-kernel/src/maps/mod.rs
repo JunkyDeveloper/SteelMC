@@ -10,6 +10,7 @@ mod structures;
 mod terrain;
 mod world;
 
+pub use banners::MapBannerSource;
 pub use data::{MapBanner, MapFrame, MapItemSavedData};
 pub(crate) use storage::{DomainMaps, MapStorage};
 

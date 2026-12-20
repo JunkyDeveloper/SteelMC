@@ -1,8 +1,8 @@
 use steel_registry::vanilla_block_tags::BlockTag;
 
-use crate::behavior::blocks::ChorusPlantBlock;
 use crate::worldgen::feature::prelude::*;
 use crate::worldgen::feature::runner::FeatureDecorationRunner;
+use crate::behavior::block::chorus_plant;
 
 impl FeatureDecorationRunner {
     pub(in crate::worldgen::feature) fn place_chorus_plant_feature(
@@ -30,7 +30,7 @@ impl FeatureDecorationRunner {
         max_horizontal_spread: i32,
     ) {
         let plant = vanilla_blocks::CHORUS_PLANT.default_state();
-        let state = ChorusPlantBlock::state_with_connections(region, target, plant);
+        let state = chorus_plant::state_with_connections(region, target, plant);
         let _ = region.set_block_state(target, state, UpdateFlags::UPDATE_CLIENTS);
         Self::grow_chorus_tree_recursive(region, random, target, target, max_horizontal_spread, 0);
     }
@@ -55,11 +55,11 @@ impl FeatureDecorationRunner {
                 return;
             }
 
-            let target_state = ChorusPlantBlock::state_with_connections(region, target, plant);
+            let target_state = chorus_plant::state_with_connections(region, target, plant);
             let _ = region.set_block_state(target, target_state, UpdateFlags::UPDATE_CLIENTS);
 
             let below = target.below();
-            let below_state = ChorusPlantBlock::state_with_connections(region, below, plant);
+            let below_state = chorus_plant::state_with_connections(region, below, plant);
             let _ = region.set_block_state(below, below_state, UpdateFlags::UPDATE_CLIENTS);
         }
 
@@ -83,11 +83,11 @@ impl FeatureDecorationRunner {
                 }
 
                 placed_stem = true;
-                let target_state = ChorusPlantBlock::state_with_connections(region, target, plant);
+                let target_state = chorus_plant::state_with_connections(region, target, plant);
                 let _ = region.set_block_state(target, target_state, UpdateFlags::UPDATE_CLIENTS);
 
                 let back = target.relative(direction.opposite());
-                let back_state = ChorusPlantBlock::state_with_connections(region, back, plant);
+                let back_state = chorus_plant::state_with_connections(region, back, plant);
                 let _ = region.set_block_state(back, back_state, UpdateFlags::UPDATE_CLIENTS);
 
                 Self::grow_chorus_tree_recursive(

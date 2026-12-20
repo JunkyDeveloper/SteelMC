@@ -106,39 +106,6 @@ fn sheep_saves_and_loads_wool() {
     assert!(loaded.is_sheared());
 }
 
-#[test]
-fn dye_recolors_an_unsheared_sheep_and_is_used_up() {
-    init_globals();
-    let world_fixture = fresh_test_world("sheep_dye");
-    let player = TestPlayerBuilder::new(Arc::clone(&world_fixture.world), "Dyer", 2).build();
-    let sheep = sheep(1);
-    let mut dye = ItemStack::new(&vanilla_items::RED_DYE);
-
-    let result = ITEM_BEHAVIORS
-        .get_behavior(&vanilla_items::RED_DYE)
-        .interact_living_entity(
-            &mut dye,
-            &player,
-            &sheep.living(),
-            InteractionHand::MainHand,
-        );
-    assert_eq!(result, InteractionResult::Success);
-    assert_eq!(sheep.color(), DyeColor::Red);
-    assert!(dye.is_empty());
-
-    sheep.set_sheared(true);
-    let mut blue = ItemStack::new(&vanilla_items::BLUE_DYE);
-    let result = ITEM_BEHAVIORS
-        .get_behavior(&vanilla_items::BLUE_DYE)
-        .interact_living_entity(
-            &mut blue,
-            &player,
-            &sheep.living(),
-            InteractionHand::MainHand,
-        );
-    assert_eq!(result, InteractionResult::Pass);
-    assert_eq!(sheep.color(), DyeColor::Red);
-}
 
 #[test]
 fn sheep_shear_loot_resolves_the_matching_color_table() {

@@ -148,42 +148,6 @@ fn doors_use_vanilla_mob_interactable_door_tag() {
     assert_eq!(classify(oak_open), PathType::DoorOpen);
 }
 
-#[test]
-fn block_state_pathfindable_uses_behavior_overrides() {
-    init_vanilla_registry();
-    init_behaviors();
-
-    let water = REGISTRY.blocks.get_default_state_id(&vanilla_blocks::WATER);
-    let lava = REGISTRY.blocks.get_default_state_id(&vanilla_blocks::LAVA);
-    let cactus = REGISTRY
-        .blocks
-        .get_default_state_id(&vanilla_blocks::CACTUS);
-    let cocoa = REGISTRY.blocks.get_default_state_id(&vanilla_blocks::COCOA);
-    let powder_snow = REGISTRY
-        .blocks
-        .get_default_state_id(&vanilla_blocks::POWDER_SNOW);
-    let shallow_snow = vanilla_blocks::SNOW
-        .default_state()
-        .set_value(&BlockStateProperties::LAYERS, 4);
-    let deep_snow = shallow_snow.set_value(&BlockStateProperties::LAYERS, 5);
-    let oak_closed = vanilla_blocks::OAK_DOOR
-        .default_state()
-        .set_value(&BlockStateProperties::OPEN, false);
-    let oak_open = oak_closed.set_value(&BlockStateProperties::OPEN, true);
-
-    assert!(water.is_pathfindable(PathComputationType::Land));
-    assert!(!lava.is_pathfindable(PathComputationType::Land));
-    assert!(!cactus.is_pathfindable(PathComputationType::Land));
-    assert!(!cocoa.is_pathfindable(PathComputationType::Land));
-    assert!(!cocoa.is_pathfindable(PathComputationType::Air));
-    assert!(!cocoa.is_pathfindable(PathComputationType::Water));
-    assert!(powder_snow.is_pathfindable(PathComputationType::Land));
-    assert!(shallow_snow.is_pathfindable(PathComputationType::Land));
-    assert!(!deep_snow.is_pathfindable(PathComputationType::Land));
-    assert!(!oak_closed.is_pathfindable(PathComputationType::Land));
-    assert!(oak_open.is_pathfindable(PathComputationType::Air));
-    assert!(!oak_open.is_pathfindable(PathComputationType::Water));
-}
 
 #[test]
 fn walk_node_evaluator_applies_vanilla_door_adjustments_for_mobs() {

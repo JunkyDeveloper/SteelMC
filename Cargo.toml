@@ -11,6 +11,7 @@ members = [
     "steel-core",
     "steel-kernel",
     "steel-commands",
+    "steel-blocks",
     "steel-crypto",
     "steel-math",
     "steel-flint",
@@ -27,6 +28,7 @@ default-members = [
     "steel-core",
     "steel-kernel",
     "steel-commands",
+    "steel-blocks",
     "steel-crypto",
     "steel-math",
 ]
@@ -42,6 +44,7 @@ license = "AGPL-3.0-or-later"
 steel-core = { path = "steel-core" }
 steel-kernel = { path = "steel-kernel" }
 steel-commands = { path = "steel-commands" }
+steel-blocks = { path = "steel-blocks" }
 steel-crypto = { path = "steel-crypto" }
 steel-login = { path = "steel-login" }
 steel-macros = { path = "steel-macros" }

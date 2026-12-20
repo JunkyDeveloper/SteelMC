@@ -7,7 +7,6 @@ use steel_registry::vanilla_block_tags::BlockTag;
 use steel_utils::Downcast as _;
 
 use super::{NestedFeaturePlacer, TreePlacement};
-use crate::block_entity::entities::BeehiveBlockEntity;
 use crate::java_block_pos_set::JavaBlockPosSet;
 use crate::worldgen::feature::prelude::*;
 use crate::worldgen::feature::runner::FeatureDecorationRunner;
@@ -703,7 +702,7 @@ impl FeatureDecorationRunner {
         let Some(block_entity) = region.get_block_entity(hive_pos) else {
             return;
         };
-        let Some(beehive) = block_entity.downcast_ref::<BeehiveBlockEntity>() else {
+        let Some(beehive) = block_entity.as_beehive() else {
             return;
         };
 

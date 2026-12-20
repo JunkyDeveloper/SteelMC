@@ -1316,7 +1316,7 @@ impl EntityBase {
     /// Sets position without consulting world lifecycle callbacks.
     ///
     /// Use this for construction, loading, proto-staged entities, and tests.
-    pub(crate) fn set_position_local(&self, pos: DVec3) {
+    pub fn set_position_local(&self, pos: DVec3) {
         let callback = self.level_callback.lock().clone();
         assert!(
             callback.allows_local_position_update(),

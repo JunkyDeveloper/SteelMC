@@ -574,7 +574,7 @@ mod tests {
     use steel_utils::{DowncastType, DowncastTypeKey, locks::SyncMutex};
 
     use super::*;
-    use crate::block_entity::{BlockEntity, BlockEntityBase, entities::SignBlockEntity};
+    use crate::block_entity::{BlockEntity, BlockEntityBase, UnimplementedBlockEntity};
 
     struct ReentrantLifecycleBlockEntity {
         base: BlockEntityBase,
@@ -617,7 +617,8 @@ mod tests {
     fn readding_the_same_entity_preserves_ownership_and_clears_the_marker() {
         init_vanilla_registry();
         let storage = BlockEntityStorage::new();
-        let entity: SharedBlockEntity = Arc::new(SignBlockEntity::new(
+        let entity: SharedBlockEntity = Arc::new(UnimplementedBlockEntity::new(
+            &vanilla_block_entity_types::SIGN,
             Weak::new(),
             BlockPos::new(1, 2, 3),
             vanilla_blocks::OAK_SIGN.default_state(),
@@ -642,7 +643,8 @@ mod tests {
     fn stale_removed_cleanup_cannot_delete_a_same_arc_revival() {
         init_vanilla_registry();
         let storage = BlockEntityStorage::new();
-        let entity: SharedBlockEntity = Arc::new(SignBlockEntity::new(
+        let entity: SharedBlockEntity = Arc::new(UnimplementedBlockEntity::new(
+            &vanilla_block_entity_types::SIGN,
             Weak::new(),
             BlockPos::new(1, 2, 3),
             vanilla_blocks::OAK_SIGN.default_state(),
@@ -665,8 +667,18 @@ mod tests {
         let storage = BlockEntityStorage::new();
         let pos = BlockPos::new(1, 2, 3);
         let state = vanilla_blocks::OAK_SIGN.default_state();
-        let owner: SharedBlockEntity = Arc::new(SignBlockEntity::new(Weak::new(), pos, state));
-        let challenger: SharedBlockEntity = Arc::new(SignBlockEntity::new(Weak::new(), pos, state));
+        let owner: SharedBlockEntity = Arc::new(UnimplementedBlockEntity::new(
+            &vanilla_block_entity_types::SIGN,
+            Weak::new(),
+            pos,
+            state,
+        ));
+        let challenger: SharedBlockEntity = Arc::new(UnimplementedBlockEntity::new(
+            &vanilla_block_entity_types::SIGN,
+            Weak::new(),
+            pos,
+            state,
+        ));
         storage.add_and_register(Arc::clone(&owner));
 
         let result = storage.insert_if_absent_staged(&challenger, state);

@@ -26,17 +26,17 @@ use steel_utils::BlockStateId;
 use steel_utils::translations::CHAT_SQUARE_BRACKETS;
 use steel_utils::types::{InteractionHand, SignTextSlot};
 
-use crate::behavior::items::{DefaultItemBehavior, SpawnEggItem, block_transformer};
+use crate::behavior::{DefaultItemBehavior, block_transformer};
 use crate::behavior::{
     ITEM_BEHAVIORS, InteractionResult, InventoryTickContext, UseItemContext, UseOnContext,
 };
-use crate::block_entity::entities::{SignBlockEntity, SignText};
+use crate::block_entity::{EditableSign, SignText};
 use crate::enchantment_helper;
 use crate::entity::consume_effect::apply_consume_effect;
 use crate::entity::damage::DamageSource;
 use crate::entity::prelude::*;
 use crate::entity::projectile::{Projectile, spawn_projectile};
-use crate::entity::{Entity, Living, LivingEntityRef, SharedEntity};
+use crate::entity::{Entity, Living, LivingEntityRef, Mob, SharedEntity};
 use crate::inventory::container::Container as _;
 use crate::player::player_inventory::Prediction;
 use crate::player::{Player, player_inventory::EquipmentSwapResult};
@@ -268,11 +268,22 @@ pub trait SignApplicator: Send + Sync {
     fn try_apply_to_sign(
         &self,
         world: &World,
-        sign: &SignBlockEntity,
+        sign: &dyn EditableSign,
         slot: SignTextSlot,
         item: &ItemStack,
         player: &Player,
     ) -> bool;
+}
+
+/// Item capability of vanilla `SpawnEggItem`, used when a player clicks a mob with the egg.
+pub trait SpawnEggBehavior: Send + Sync {
+    /// Spawns a baby of `parent`'s type when the egg in `stack` matches it.
+    fn interact_with_mob(
+        &self,
+        stack: &mut ItemStack,
+        player: &Player,
+        parent: &Mob<'_>,
+    ) -> InteractionResult;
 }
 
 /// Trait defining the behavior of an item.
@@ -542,8 +553,8 @@ pub trait ItemBehavior: Send + Sync {
         true
     }
 
-    /// Returns this item behavior as a `SpawnEggItem`.
-    fn as_spawn_egg(&self) -> Option<&SpawnEggItem> {
+    /// Returns the spawn-egg capability used by mob interactions.
+    fn as_spawn_egg(&self) -> Option<&dyn SpawnEggBehavior> {
         None
     }
 
@@ -596,7 +607,7 @@ fn emit_consume_particles_and_sounds(consumable: &Consumable, user: &Living<'_>)
 /// Applies vanilla `Consumable.onConsume`'s shared tail: runs
 /// `on_consume_effects`, plays the consume sound, then shrinks the stack by
 /// one (creative mode leaves it untouched).
-pub(crate) fn finish_consuming_stack(
+pub fn finish_consuming_stack(
     stack: &ItemStack,
     world: &Arc<World>,
     user: &Living<'_>,
@@ -796,32 +807,6 @@ mod tests {
     use crate::entity::prelude::*;
     use crate::inventory::container::Container as _;
     use crate::test_support::{TestPlayerBuilder, fresh_loaded_test_world};
-
-    #[test]
-    fn potion_items_default_to_their_vanilla_base_potion() {
-        init_vanilla_registry();
-        init_behaviors();
-
-        for item in [
-            &vanilla_items::POTION,
-            &vanilla_items::SPLASH_POTION,
-            &vanilla_items::LINGERING_POTION,
-        ] {
-            let stack = ITEM_BEHAVIORS.default_instance(item);
-            assert!(stack.is(item));
-            assert_eq!(stack.count(), 1);
-            let contents = stack
-                .get(vanilla_components::POTION_CONTENTS)
-                .expect("potion default instance carries potion contents");
-            assert!(contents.is(&vanilla_potions::WATER));
-        }
-
-        let arrow = ITEM_BEHAVIORS.default_instance(&vanilla_items::TIPPED_ARROW);
-        let contents = arrow
-            .get(vanilla_components::POTION_CONTENTS)
-            .expect("tipped arrow default instance carries potion contents");
-        assert!(contents.is(&vanilla_potions::POISON));
-    }
 
     #[test]
     fn items_without_an_override_default_to_a_plain_stack() {

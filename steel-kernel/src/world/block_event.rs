@@ -47,7 +47,7 @@ struct BlockEventKey {
 
 /// Insertion-ordered set matching Vanilla's `ObjectLinkedOpenHashSet<BlockEventData>`.
 #[derive(Default)]
-pub(super) struct BlockEventQueue {
+pub(crate) struct BlockEventQueue {
     events: VecDeque<BlockEventData>,
     members: FxHashSet<BlockEventKey>,
 }
@@ -68,8 +68,8 @@ impl BlockEventQueue {
         Some(event)
     }
 
-    #[cfg(test)]
-    const fn len(&self) -> usize {
+    #[cfg(any(test, feature = "test-support"))]
+    pub(crate) const fn len(&self) -> usize {
         self.events.len()
     }
 }
@@ -177,7 +177,6 @@ mod tests {
 
     use super::*;
     use crate::behavior::init_behaviors;
-    use crate::block_entity::entities::EndGatewayBlockEntity;
     use crate::chunk::chunk_ticket_manager::ChunkTicketLevel;
     use crate::test_support::{fresh_test_world, insert_ready_full_chunk};
 
@@ -218,71 +217,4 @@ mod tests {
         assert!(queue.pop_front().is_none());
     }
 
-    #[test]
-    fn server_queue_defers_then_dispatches_the_current_block_event() {
-        init_vanilla_registry();
-        init_behaviors();
-        let world_fixture = fresh_test_world("server_block_event_queue");
-        let world = &world_fixture.world;
-        let pos = BlockPos::new(1, 64, 1);
-        let holder = insert_ready_full_chunk(world, ChunkPos::from_block_pos(pos));
-        assert!(world.set_block(
-            pos,
-            vanilla_blocks::END_GATEWAY.default_state(),
-            UpdateFlags::UPDATE_NONE,
-        ));
-        let gateway = world
-            .get_block_entity(pos)
-            .expect("placing an end gateway should create its block entity");
-        assert!(
-            !gateway
-                .downcast_ref::<EndGatewayBlockEntity>()
-                .expect("the gateway should have its concrete block entity")
-                .is_cooling_down()
-        );
-
-        world.block_event(pos, &vanilla_blocks::STONE, 1, 0);
-        world.run_block_events();
-        assert_eq!(world.block_events.lock().len(), 0);
-        assert!(
-            !gateway
-                .downcast_ref::<EndGatewayBlockEntity>()
-                .expect("the gateway should remain concrete")
-                .is_cooling_down()
-        );
-
-        world.block_event(pos, &vanilla_blocks::END_GATEWAY, 2, 0);
-        world.run_block_events();
-        assert_eq!(world.block_events.lock().len(), 0);
-        assert!(
-            !gateway
-                .downcast_ref::<EndGatewayBlockEntity>()
-                .expect("the gateway should remain concrete")
-                .is_cooling_down()
-        );
-
-        holder.set_simulation_level(None);
-        world.block_event(pos, &vanilla_blocks::END_GATEWAY, 1, 0);
-        world.block_event(pos, &vanilla_blocks::END_GATEWAY, 1, 0);
-        assert_eq!(world.block_events.lock().len(), 1);
-        world.run_block_events();
-        assert_eq!(world.block_events.lock().len(), 1);
-        assert!(
-            !gateway
-                .downcast_ref::<EndGatewayBlockEntity>()
-                .expect("the gateway should remain concrete")
-                .is_cooling_down()
-        );
-
-        holder.set_simulation_level(Some(ChunkTicketLevel::BLOCK_TICKING_CHUNK));
-        world.run_block_events();
-
-        assert_eq!(world.block_events.lock().len(), 0);
-        assert!(
-            gateway
-                .downcast_ref::<EndGatewayBlockEntity>()
-                .expect("the gateway should remain concrete")
-                .is_cooling_down()
-        );
-    }
 }

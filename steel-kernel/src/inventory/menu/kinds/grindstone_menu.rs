@@ -23,7 +23,7 @@ use crate::player::player_inventory::Prediction;
 use crate::{
     inventory::{
         container::{ResultContainer, SimpleContainer},
-        menu::kinds::AnvilKind,
+        menu::kinds::anvil,
         prelude::*,
         slots::GrindstoneResultHandler,
     },
@@ -230,7 +230,7 @@ impl GrindstoneKind {
 
         let mut repair_cost = 0;
         for _ in 0..new_enchantments.len() {
-            repair_cost = AnvilKind::calculate_increased_repair_cost(repair_cost);
+            repair_cost = anvil::calculate_increased_repair_cost(repair_cost);
         }
 
         item.set(REPAIR_COST, repair_cost);

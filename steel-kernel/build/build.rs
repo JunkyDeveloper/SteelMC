@@ -13,32 +13,24 @@ use syn::Ident;
 
 use steel_utils as _;
 
-mod blocks;
-mod candle_cakes;
 mod common;
 mod entities;
-mod items;
 mod loot_tables;
-mod skull_type;
-mod waxables;
-mod weathering;
 mod worldgen_spawns;
 
 const DATAPACK_ROOT: &str = "../steel-utils/build_assets/builtin_datapacks/minecraft";
 
 mod permissions_group;
 
+/// The entity part of `classes.json`; steel-blocks reads the block and item parts.
 #[derive(Debug, Deserialize)]
 struct Classes {
-    blocks: Vec<blocks::BlockClass>,
-    items: Vec<items::ItemClass>,
     #[serde(default)]
     entities: Vec<entities::EntityClass>,
 }
 
 pub fn main() {
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR not set");
-    let behavior_out_dir = format!("{manifest_dir}/src/behavior/generated");
     let entity_out_dir = format!("{manifest_dir}/src/entity/generated");
     let permission_out_dir = format!("{manifest_dir}/src/permission/generated");
 
@@ -54,34 +46,12 @@ pub fn main() {
     let classes: Classes =
         serde_json::from_str(&classes_json).expect("Failed to parse classes.json");
 
-    fs::create_dir_all(&behavior_out_dir).expect("Failed to create behavior output directory");
     fs::create_dir_all(&entity_out_dir).expect("Failed to create entity output directory");
     fs::create_dir_all(&permission_out_dir).expect("Failed to create permission output directory");
 
     write_if_changed(
-        format!("{behavior_out_dir}/blocks.rs"),
-        blocks::build(&classes.blocks),
-    );
-    write_if_changed(
-        format!("{behavior_out_dir}/candle_cakes.rs"),
-        candle_cakes::build(),
-    );
-    write_if_changed(
-        format!("{behavior_out_dir}/items.rs"),
-        items::build(&classes.items),
-    );
-    write_if_changed(format!("{behavior_out_dir}/waxables.rs"), waxables::build());
-    write_if_changed(
-        format!("{behavior_out_dir}/weathering.rs"),
-        weathering::build(),
-    );
-    write_if_changed(
         format!("{entity_out_dir}/entities.rs"),
         entities::build(&classes.entities),
-    );
-    write_if_changed(
-        format!("{behavior_out_dir}/skull_types.rs"),
-        skull_type::build(),
     );
     write_if_changed(
         format!("{permission_out_dir}/collections.rs"),
@@ -89,8 +59,6 @@ pub fn main() {
     );
 
     println!("cargo:rerun-if-changed={manifest_dir}/build/classes.json");
-    println!("cargo:rerun-if-changed={manifest_dir}/src/behavior/blocks");
-    println!("cargo:rerun-if-changed={manifest_dir}/src/behavior/items");
     println!("cargo:rerun-if-changed={manifest_dir}/src/entity/entities");
 
     let git_hash = git_output(["rev-parse", "HEAD"]);

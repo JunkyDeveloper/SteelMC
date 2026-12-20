@@ -23,7 +23,7 @@ const MONSTER_SEARCH_XZ_RANGE: f64 = 8.0;
 const MONSTER_SEARCH_Y_RANGE: f64 = 5.0;
 
 #[derive(Debug)]
-pub(crate) enum BedSleepingProblem {
+pub enum BedSleepingProblem {
     OtherProblem,
     NotSafe(Box<TextComponent>),
     Message(Box<TextComponent>),
@@ -31,7 +31,7 @@ pub(crate) enum BedSleepingProblem {
 
 impl BedSleepingProblem {
     #[must_use]
-    pub(crate) fn message(&self) -> Option<&TextComponent> {
+    pub fn message(&self) -> Option<&TextComponent> {
         match self {
             Self::Message(message) | Self::NotSafe(message) => Some(message.as_ref()),
             Self::OtherProblem => None,
@@ -150,7 +150,7 @@ impl Player {
         self.sync_entity_data();
     }
 
-    pub(crate) fn start_sleep_in_bed(
+    pub fn start_sleep_in_bed(
         &self,
         pos: BlockPos,
         rule: &BedRule,

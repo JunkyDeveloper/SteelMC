@@ -309,69 +309,6 @@ mod tests {
         assert!(!player.connection.closed());
     }
 
-    #[test]
-    fn adventure_mode_requires_can_place_on_before_item_use() {
-        let world_fixture = fresh_test_world("adventure_mode_can_place_on");
-        let world = &world_fixture.world;
-        init_behaviors();
-        let pos = BlockPos::new(1, 64, 0);
-        insert_ready_full_chunk(world, ChunkPos::from_block_pos(pos));
-        assert!(world.set_block(
-            pos,
-            vanilla_blocks::STONE.default_state(),
-            UpdateFlags::UPDATE_ALL,
-        ));
-
-        let player = TestPlayerBuilder::new(Arc::clone(world), "TestPlayer", 1).build();
-        player.restore_game_modes(GameType::Adventure, None);
-        player
-            .abilities
-            .lock()
-            .update_for_game_mode(GameType::Adventure);
-
-        let hit_result = BlockHitResult {
-            location: DVec3::new(1.5, 64.5, 0.5),
-            direction: Direction::Up,
-            block_pos: pos,
-            miss: false,
-            inside: false,
-            world_border_hit: false,
-        };
-
-        player
-            .inventory
-            .lock()
-            .set_selected_item(ItemStack::new(&vanilla_items::DIRT));
-        assert!(
-            !use_item_on(&player, world, InteractionHand::MainHand, &hit_result).consumes_action()
-        );
-        assert_eq!(
-            world.get_block_state(pos.above()),
-            vanilla_blocks::AIR.default_state()
-        );
-        assert_eq!(player.inventory.lock().get_selected_item().count(), 1);
-
-        let predicate = BlockPredicate::new(
-            Some(RegistryHolderSet::Direct(vec![&vanilla_blocks::STONE])),
-            None,
-            None,
-            DataComponentMatchers::ANY,
-        );
-        let can_place_on =
-            AdventureModePredicate::new(vec![predicate]).expect("one block predicate is valid");
-        let mut dirt = ItemStack::new(&vanilla_items::DIRT);
-        dirt.set(CAN_PLACE_ON, can_place_on);
-        player.inventory.lock().set_selected_item(dirt);
-
-        assert!(
-            use_item_on(&player, world, InteractionHand::MainHand, &hit_result).consumes_action()
-        );
-        assert_eq!(
-            world.get_block_state(pos.above()),
-            vanilla_blocks::DIRT.default_state()
-        );
-        assert_eq!(player.inventory.lock().get_selected_item().count(), 0);
-    }
 
     /// A player at full hunger cannot start eating a normal food item —
     /// vanilla `Consumable.canConsume` fails and returns `Fail` without

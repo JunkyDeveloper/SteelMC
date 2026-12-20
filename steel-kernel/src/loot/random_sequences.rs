@@ -51,7 +51,7 @@ impl Default for PersistentRandomSequences {
 }
 
 /// Saved vanilla Xoroshiro streams for one domain, using its default world's seed.
-pub(crate) struct RandomSequences {
+pub struct RandomSequences {
     pub(super) lifecycle: Arc<LootLifecycle>,
     seed: i64,
     salt: i32,
@@ -140,7 +140,8 @@ impl RandomSequences {
         self.sequence(key).request()
     }
 
-    pub(crate) fn with_random<T>(
+    /// Runs `use_random` with the named sequence's stream, creating the stream on first use.
+    pub fn with_random<T>(
         &self,
         key: &Identifier,
         use_random: impl FnOnce(&mut RandomSource) -> OperationResult<T>,

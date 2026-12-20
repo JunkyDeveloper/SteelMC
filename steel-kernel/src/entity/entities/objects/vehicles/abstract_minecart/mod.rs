@@ -707,7 +707,7 @@ pub const fn rail_exits(shape: RailShape) -> ((i32, i32, i32), (i32, i32, i32)) 
 
 /// Why [`create_minecart`] produced no minecart.
 #[derive(Debug)]
-pub(crate) enum CreateMinecartError {
+pub enum CreateMinecartError {
     /// This minecart variant is not an [`AbstractMinecart`] in Steel yet.
     Unsupported,
     /// Creating the entity or applying the item's components failed.
@@ -716,7 +716,7 @@ pub(crate) enum CreateMinecartError {
 
 /// Vanilla `AbstractMinecart.createMinecart`: creates and configures a
 /// minecart without adding it to the world.
-pub(crate) fn create_minecart(
+pub fn create_minecart(
     world: &Arc<World>,
     position: DVec3,
     entity_type: EntityTypeRef,

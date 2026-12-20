@@ -15,7 +15,7 @@ use crate::{player::Player, world::World};
 impl Player {
     /// Can the player use the given item at the given position in the given direction?
     #[must_use]
-    pub(crate) fn may_use_item_at(
+    pub fn may_use_item_at(
         &self,
         pos: BlockPos,
         direction: Direction,
@@ -32,7 +32,7 @@ impl Player {
 
 /// Is it breakable=
 #[must_use]
-pub(crate) fn can_break(item: &ItemStack, world: &World, pos: BlockPos) -> bool {
+pub fn can_break(item: &ItemStack, world: &World, pos: BlockPos) -> bool {
     item.get(CAN_BREAK)
         .is_some_and(|predicate| predicate_matches(predicate, world, pos))
 }
@@ -46,7 +46,7 @@ pub(super) fn can_place_on(item: &ItemStack, world: &World, pos: BlockPos) -> bo
 
 /// Does any block predicate match the block at `pos`?
 #[must_use]
-pub(crate) fn predicate_matches(
+pub fn predicate_matches(
     predicate: &AdventureModePredicate,
     world: &World,
     pos: BlockPos,

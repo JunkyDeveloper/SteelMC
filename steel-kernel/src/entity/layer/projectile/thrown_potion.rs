@@ -13,7 +13,6 @@ use steel_registry::{level_events, vanilla_damage_types};
 use steel_utils::{BlockPos, BlockStateId, Direction, types::UpdateFlags};
 
 use crate::behavior::MOB_EFFECT_BEHAVIORS;
-use crate::behavior::blocks::{CampfireBlock, CandleBlock};
 use crate::entity::Living;
 use crate::entity::damage::DamageSource;
 use crate::entity::prelude::*;
@@ -23,6 +22,8 @@ use crate::entity::projectile::{Projectile, ProjectileProps, throwable};
 use crate::entity::{EntityProps, EntityTable, ProjectileHit, RemovalReason, SharedEntity};
 use crate::world::ClipHitResult;
 use crate::world::World;
+use crate::behavior::block::abstract_candle;
+use crate::behavior::block::campfire;
 
 /// Squared distance within which a splash reaches an entity.
 pub const SPLASH_RANGE_SQ: f64 = 16.0;
@@ -208,9 +209,9 @@ fn douse_fire(potion: &Projectile<'_>, world: &Arc<World>, pos: BlockPos) {
     let state = world.get_block_state(pos);
     if state.get_block().has_tag(BlockTag::FIRE) {
         world.destroy_block_by_entity(pos, false, potion.entity());
-    } else if CandleBlock::is_lit(state) {
-        CandleBlock::extinguish(None, state, world, pos);
-    } else if CampfireBlock::is_lit_campfire(state) {
+    } else if abstract_candle::is_lit(state) {
+        abstract_candle::extinguish(None, state, world, pos);
+    } else if campfire::is_lit_campfire(state) {
         douse_lit_campfire(world, pos, state, potion.owner());
     }
 }
@@ -233,7 +234,7 @@ fn douse_lit_campfire(
     owner: Option<SharedEntity>,
 ) {
     world.level_event(level_events::SOUND_EXTINGUISH_FIRE, pos, 0, None);
-    CampfireBlock::douse(owner.as_deref(), world, pos);
+    campfire::douse(owner.as_deref(), world, pos);
     world.set_block(
         pos,
         state.set_value(&BlockStateProperties::LIT, false),

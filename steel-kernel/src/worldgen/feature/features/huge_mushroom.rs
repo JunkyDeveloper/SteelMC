@@ -15,7 +15,7 @@ enum HugeMushroomKind {
 }
 
 impl FeatureDecorationRunner {
-    pub(crate) fn place_huge_brown_mushroom_feature(
+    pub fn place_huge_brown_mushroom_feature(
         level: &impl LevelAccessor,
         registry: &Registry,
         random: &mut WorldgenRandom,
@@ -32,7 +32,7 @@ impl FeatureDecorationRunner {
         )
     }
 
-    pub(crate) fn place_huge_red_mushroom_feature(
+    pub fn place_huge_red_mushroom_feature(
         level: &impl LevelAccessor,
         registry: &Registry,
         random: &mut WorldgenRandom,

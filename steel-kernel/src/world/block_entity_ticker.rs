@@ -287,12 +287,12 @@ impl WorldBlockEntityTickers {
         }
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn registered_len(&self) -> usize {
         self.state.lock().by_pos.len()
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn active_positions(&self) -> Vec<BlockPos> {
         self.state
             .lock()
@@ -318,7 +318,7 @@ mod tests {
 
     use super::*;
     use crate::{
-        block_entity::entities::SignBlockEntity,
+        block_entity::UnimplementedBlockEntity,
         chunk::{chunk_holder::ChunkHolder, chunk_ticket_manager::ChunkTicketLevel},
     };
 
@@ -333,8 +333,7 @@ mod tests {
     }
 
     fn sign(pos: BlockPos) -> SharedBlockEntity {
-        Arc::new(SignBlockEntity::new(
-            Weak::new(),
+        Arc::new(UnimplementedBlockEntity::new(&vanilla_block_entity_types::SIGN, Weak::new(),
             pos,
             vanilla_blocks::OAK_SIGN.default_state(),
         ))

@@ -37,10 +37,10 @@ mod selection;
 #[cfg(test)]
 mod explode_tests;
 
-pub(crate) use selection::{EnchantmentInstance, get_enchantment_cost, select_enchantment};
+pub use selection::{EnchantmentInstance, get_enchantment_cost, select_enchantment};
 
 #[derive(Debug, Clone, Copy)]
-pub(crate) struct EnchantmentDamageContext<'a> {
+pub struct EnchantmentDamageContext<'a> {
     this_entity_type: EntityTypeRef,
     attacker_entity_type: Option<EntityTypeRef>,
     direct_attacker_entity_type: Option<EntityTypeRef>,
@@ -49,7 +49,7 @@ pub(crate) struct EnchantmentDamageContext<'a> {
 
 impl<'a> EnchantmentDamageContext<'a> {
     #[must_use]
-    pub(crate) const fn new(
+    pub const fn new(
         this_entity_type: EntityTypeRef,
         attacker_entity_type: Option<EntityTypeRef>,
         direct_attacker_entity_type: Option<EntityTypeRef>,
@@ -130,7 +130,7 @@ impl<'a> EnchantmentPostAttackContext<'a> {
 /// Whether any of the item's enchantments is in `tag`.
 ///
 /// Vanilla parity: `EnchantmentHelper.hasTag`.
-pub(crate) fn has_tag(item: &ItemStack, tag: TagRef<Enchantment>) -> bool {
+pub fn has_tag(item: &ItemStack, tag: TagRef<Enchantment>) -> bool {
     item.get_enchantments().is_some_and(|enchantments| {
         enchantments.iter().any(|(key, _)| {
             REGISTRY
@@ -175,7 +175,7 @@ pub(crate) fn modify_armor_effectiveness(
     )
 }
 
-pub(crate) fn modify_smash_damage_per_fallen_block(
+pub fn modify_smash_damage_per_fallen_block(
     item: &ItemStack,
     context: &EnchantmentDamageContext<'_>,
     damage: f32,
@@ -578,7 +578,7 @@ fn apply_post_attack_effects(
 
 /// Applies projectile-spawned effects after the projectile has been handed to the
 /// world. Returns whether an effect broke the item.
-pub(crate) fn on_projectile_spawned(
+pub fn on_projectile_spawned(
     world: &World,
     weapon: &mut ItemStack,
     projectile: &dyn Entity,

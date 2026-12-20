@@ -476,173 +476,6 @@ fn block_state_outside_world_bounds_is_void_air() {
     );
 }
 
-#[test]
-#[expect(
-    clippy::too_many_lines,
-    reason = "one state sequence documents the Vanilla client-publication gates"
-)]
-fn set_block_matches_vanilla_update_limit_and_client_publication_gates() {
-    init_vanilla_registry();
-    init_behaviors();
-
-    let world_fixture = fresh_test_world("set_block_publication_gates");
-    let world = &world_fixture.world;
-    let pos = BlockPos::new(1_504, 64, 1_504);
-    let chunk_pos = ChunkPos::from_block_pos(pos);
-    let player_id = Uuid::from_u128(1);
-    let simulation_receipt = world
-        .chunk_map
-        .queue_test_player_ticket_add(chunk_pos, player_id);
-    advance_scheduling_until(world, || {
-        world
-            .chunk_map
-            .is_ticket_receipt_committed(simulation_receipt)
-            && world.chunk_map.with_full_chunk(chunk_pos, |_| ()).is_some()
-            && world
-                .chunk_map
-                .is_block_ticking_full_chunk_loaded(chunk_pos)
-    });
-
-    // Stop background generation and wait for in-flight setup work before
-    // measuring client-visible revisions. Chunk lighting can publish
-    // independently of the block updates exercised below.
-    world.chunk_map.stop_generation_refill_loop();
-    world.chunk_map.task_tracker.close();
-    world
-        .chunk_map
-        .chunk_runtime
-        .block_on(world.chunk_map.task_tracker.wait());
-
-    let holder = world
-        .chunk_map
-        .chunks
-        .read_sync(&chunk_pos, |_, holder| Arc::clone(holder))
-        .expect("loaded test chunk should have a holder");
-    assert!(
-        world
-            .chunk_map
-            .is_block_ticking_full_chunk_loaded(chunk_pos)
-    );
-
-    let pre_light_revision = holder.packet_content_revision();
-    assert!(world.set_block_with_limit(
-        pos,
-        vanilla_blocks::DIRT.default_state(),
-        UpdateFlags::UPDATE_NONE,
-        0,
-    ));
-    assert_eq!(
-        world.get_block_state(pos),
-        vanilla_blocks::DIRT.default_state()
-    );
-    assert_eq!(holder.packet_content_revision(), pre_light_revision);
-
-    // The first non-air block queues lighting independently of client updates.
-    // Settle it before measuring block-publication-only revisions.
-    world.chunk_map.broadcast_changed_chunks();
-    let publication_revision = holder.packet_content_revision();
-
-    assert!(world.set_block(
-        pos,
-        vanilla_blocks::STONE.default_state(),
-        UpdateFlags::UPDATE_NONE,
-    ));
-    assert_eq!(holder.packet_content_revision(), publication_revision);
-
-    assert!(world.set_block(
-        pos,
-        vanilla_blocks::DIRT.default_state(),
-        UpdateFlags::UPDATE_CLIENTS,
-    ));
-    assert_eq!(holder.packet_content_revision(), publication_revision + 1);
-
-    assert!(world.set_block(
-        pos,
-        vanilla_blocks::STONE.default_state(),
-        UpdateFlags::UPDATE_CLIENTS | UpdateFlags::UPDATE_INVISIBLE,
-    ));
-    assert_eq!(holder.packet_content_revision(), publication_revision + 2);
-
-    let unsupported_fire_pos = pos.offset(2, 0, 0);
-    assert!(world.get_block_state(unsupported_fire_pos).is_air());
-    assert!(world.set_block(
-        unsupported_fire_pos,
-        vanilla_blocks::FIRE.default_state(),
-        UpdateFlags::UPDATE_CLIENTS,
-    ));
-    assert!(world.get_block_state(unsupported_fire_pos).is_air());
-    assert_eq!(holder.packet_content_revision(), publication_revision + 3);
-
-    let loading_level = ChunkTicketLevel::BLOCK_TICKING_CHUNK;
-    let loading_receipt = world
-        .chunk_map
-        .acquire_chunk_request_leases(&[chunk_pos], loading_level)
-        .expect("one request lease should produce a receipt");
-    let removal_receipt = world
-        .chunk_map
-        .queue_test_player_ticket_remove(chunk_pos, player_id);
-    advance_scheduling_until(world, || {
-        world.chunk_map.is_ticket_receipt_committed(loading_receipt)
-            && world.chunk_map.is_ticket_receipt_committed(removal_receipt)
-    });
-
-    assert!(
-        world
-            .chunk_map
-            .is_block_ticking_full_chunk_loaded(chunk_pos),
-        "client publication should remain enabled for load-only BlockTicking chunks"
-    );
-    let load_only_revision = holder.packet_content_revision();
-    assert!(world.set_block(
-        pos,
-        vanilla_blocks::DIRT.default_state(),
-        UpdateFlags::UPDATE_CLIENTS,
-    ));
-    assert_eq!(holder.packet_content_revision(), load_only_revision + 1);
-
-    let full_only_level = ChunkTicketLevel::FULL_CHUNK;
-    let full_only_receipt = world
-        .chunk_map
-        .acquire_chunk_request_leases(&[chunk_pos], full_only_level)
-        .expect("one request lease should produce a receipt");
-    let loading_removal_receipt = world
-        .chunk_map
-        .release_chunk_request_leases(&[chunk_pos], loading_level)
-        .expect("one request lease release should produce a receipt");
-    advance_scheduling_until(world, || {
-        world
-            .chunk_map
-            .is_ticket_receipt_committed(full_only_receipt)
-            && world
-                .chunk_map
-                .is_ticket_receipt_committed(loading_removal_receipt)
-    });
-
-    assert!(
-        !world
-            .chunk_map
-            .is_block_ticking_full_chunk_loaded(chunk_pos)
-    );
-    let non_ticking_revision = holder.packet_content_revision();
-
-    assert!(world.set_block(
-        pos,
-        vanilla_blocks::STONE.default_state(),
-        UpdateFlags::UPDATE_CLIENTS,
-    ));
-    assert_eq!(holder.packet_content_revision(), non_ticking_revision);
-    world.send_block_updated(pos);
-    assert_eq!(holder.packet_content_revision(), non_ticking_revision);
-
-    let _ = world
-        .chunk_map
-        .release_chunk_request_leases(&[chunk_pos], full_only_level);
-    world.chunk_map.advance_scheduling();
-    world
-        .chunk_map
-        .chunk_runtime
-        .block_on(world.chunk_map.task_tracker.wait());
-}
 
 #[test]
 fn light_packet_tracking_border_matches_vanilla_pending_chunk_rule() {
@@ -862,4 +695,162 @@ fn removed_dead_players_continue_ticking_stats() {
         tick_count_before,
         "removed players skip commonTick, so tickCount stays frozen like vanilla"
     );
+}
+
+#[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one state sequence documents the Vanilla client-publication gates"
+)]
+fn set_block_matches_vanilla_update_limit_and_client_publication_gates() {
+    init_vanilla_registry();
+    init_behaviors();
+
+    let world_fixture = fresh_test_world("set_block_publication_gates");
+    let world = &world_fixture.world;
+    let pos = BlockPos::new(1_504, 64, 1_504);
+    let chunk_pos = ChunkPos::from_block_pos(pos);
+    let player_id = Uuid::from_u128(1);
+    let simulation_receipt = world
+        .chunk_map
+        .queue_test_player_ticket_add(chunk_pos, player_id);
+    advance_scheduling_until(world, || {
+        world
+            .chunk_map
+            .is_ticket_receipt_committed(simulation_receipt)
+            && world.chunk_map.with_full_chunk(chunk_pos, |_| ()).is_some()
+            && world
+                .chunk_map
+                .is_block_ticking_full_chunk_loaded(chunk_pos)
+    });
+
+    // Stop background generation and wait for in-flight setup work before
+    // measuring client-visible revisions. Chunk lighting can publish
+    // independently of the block updates exercised below.
+    world.chunk_map.stop_generation_refill_loop();
+    world.chunk_map.task_tracker.close();
+    world
+        .chunk_map
+        .chunk_runtime
+        .block_on(world.chunk_map.task_tracker.wait());
+
+    let holder = world
+        .chunk_map
+        .chunks
+        .read_sync(&chunk_pos, |_, holder| Arc::clone(holder))
+        .expect("loaded test chunk should have a holder");
+    assert!(
+        world
+            .chunk_map
+            .is_block_ticking_full_chunk_loaded(chunk_pos)
+    );
+
+    let pre_light_revision = holder.packet_content_revision();
+    assert!(world.set_block_with_limit(
+        pos,
+        vanilla_blocks::DIRT.default_state(),
+        UpdateFlags::UPDATE_NONE,
+        0,
+    ));
+    assert_eq!(
+        world.get_block_state(pos),
+        vanilla_blocks::DIRT.default_state()
+    );
+    assert_eq!(holder.packet_content_revision(), pre_light_revision);
+
+    // The first non-air block queues lighting independently of client updates.
+    // Settle it before measuring block-publication-only revisions.
+    world.chunk_map.broadcast_changed_chunks();
+    let publication_revision = holder.packet_content_revision();
+
+    assert!(world.set_block(
+        pos,
+        vanilla_blocks::STONE.default_state(),
+        UpdateFlags::UPDATE_NONE,
+    ));
+    assert_eq!(holder.packet_content_revision(), publication_revision);
+
+    assert!(world.set_block(
+        pos,
+        vanilla_blocks::DIRT.default_state(),
+        UpdateFlags::UPDATE_CLIENTS,
+    ));
+    assert_eq!(holder.packet_content_revision(), publication_revision + 1);
+
+    assert!(world.set_block(
+        pos,
+        vanilla_blocks::STONE.default_state(),
+        UpdateFlags::UPDATE_CLIENTS | UpdateFlags::UPDATE_INVISIBLE,
+    ));
+    assert_eq!(holder.packet_content_revision(), publication_revision + 2);
+
+    let loading_level = ChunkTicketLevel::BLOCK_TICKING_CHUNK;
+    let loading_receipt = world
+        .chunk_map
+        .acquire_chunk_request_leases(&[chunk_pos], loading_level)
+        .expect("one request lease should produce a receipt");
+    let removal_receipt = world
+        .chunk_map
+        .queue_test_player_ticket_remove(chunk_pos, player_id);
+    advance_scheduling_until(world, || {
+        world.chunk_map.is_ticket_receipt_committed(loading_receipt)
+            && world.chunk_map.is_ticket_receipt_committed(removal_receipt)
+    });
+
+    assert!(
+        world
+            .chunk_map
+            .is_block_ticking_full_chunk_loaded(chunk_pos),
+        "client publication should remain enabled for load-only BlockTicking chunks"
+    );
+    let load_only_revision = holder.packet_content_revision();
+    assert!(world.set_block(
+        pos,
+        vanilla_blocks::DIRT.default_state(),
+        UpdateFlags::UPDATE_CLIENTS,
+    ));
+    assert_eq!(holder.packet_content_revision(), load_only_revision + 1);
+
+    let full_only_level = ChunkTicketLevel::FULL_CHUNK;
+    let full_only_receipt = world
+        .chunk_map
+        .acquire_chunk_request_leases(&[chunk_pos], full_only_level)
+        .expect("one request lease should produce a receipt");
+    let loading_removal_receipt = world
+        .chunk_map
+        .release_chunk_request_leases(&[chunk_pos], loading_level)
+        .expect("one request lease release should produce a receipt");
+    advance_scheduling_until(world, || {
+        world
+            .chunk_map
+            .is_ticket_receipt_committed(full_only_receipt)
+            && world
+                .chunk_map
+                .is_ticket_receipt_committed(loading_removal_receipt)
+    });
+
+    assert!(
+        !world
+            .chunk_map
+            .is_block_ticking_full_chunk_loaded(chunk_pos)
+    );
+    let non_ticking_revision = holder.packet_content_revision();
+
+    assert!(world.set_block(
+        pos,
+        vanilla_blocks::STONE.default_state(),
+        UpdateFlags::UPDATE_CLIENTS,
+    ));
+    assert_eq!(holder.packet_content_revision(), non_ticking_revision);
+    world.send_block_updated(pos);
+    assert_eq!(holder.packet_content_revision(), non_ticking_revision);
+
+    let _ = world
+        .chunk_map
+        .release_chunk_request_leases(&[chunk_pos], full_only_level);
+    world.chunk_map.advance_scheduling();
+    world
+        .chunk_map
+        .chunk_runtime
+        .block_on(world.chunk_map.task_tracker.wait());
 }

@@ -51,7 +51,7 @@ impl RedstoneTorchToggleTracker {
 
 impl World {
     /// Removes torch toggles older than vanilla's 60-game-tick window.
-    pub(crate) fn prune_recent_redstone_torch_toggles(&self) {
+    pub fn prune_recent_redstone_torch_toggles(&self) {
         let game_time = self.game_time();
         self.redstone_torch_toggles.lock().prune(game_time);
     }
@@ -60,7 +60,7 @@ impl World {
     ///
     /// This bookkeeping and scheduled tick deadlines both use world game time,
     /// matching Vanilla's loaded-world timing model.
-    pub(crate) fn redstone_torch_toggled_too_frequently(&self, pos: BlockPos, add: bool) -> bool {
+    pub fn redstone_torch_toggled_too_frequently(&self, pos: BlockPos, add: bool) -> bool {
         let game_time = self.game_time();
         self.redstone_torch_toggles
             .lock()
