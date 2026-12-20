@@ -148,7 +148,6 @@ fn recursive_access_reports_an_error_without_waiting() {
     draw(&sequences, &key);
 }
 
-
 #[test]
 fn advancement_rewards_continue_the_named_loot_stream() {
     use steel_registry::advancement::AdvancementRewards;

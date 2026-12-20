@@ -17,9 +17,7 @@ use steel_utils::types::{GameType, InteractionHand, SignTextSlot, UpdateFlags};
 use steel_utils::{BlockPos, BlockStateId, ChunkPos, Direction, Downcast as _};
 
 use super::use_item_on;
-use crate::behavior::{
-    BlockHitResult, InteractionResult, init_behaviors,
-};
+use crate::behavior::{BlockHitResult, InteractionResult, init_behaviors};
 use crate::block_entity::SharedBlockEntity;
 use crate::entity::{Entity as _, entities::ItemEntity};
 use crate::inventory::container::Container as _;

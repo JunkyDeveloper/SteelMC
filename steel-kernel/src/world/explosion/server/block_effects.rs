@@ -8,9 +8,9 @@ use steel_utils::types::UpdateFlags;
 
 use super::ServerExplosion;
 use crate::behavior::BLOCK_BEHAVIORS;
+use crate::behavior::block::base_fire;
 use crate::chunk::gameplay_chunk_lookup_cache::LocalFullChunkHolderCache;
 use crate::entity::entities::ItemEntity;
-use crate::behavior::block::base_fire;
 
 const FIRE_CHANCE_DENOMINATOR: i32 = 3;
 const MAX_DROPS_PER_COMBINED_STACK: i32 = 16;

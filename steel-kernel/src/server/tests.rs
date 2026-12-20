@@ -31,8 +31,7 @@ use steel_protocol::utils::ConnectionProtocol;
 use steel_registry::entity_type::EntityTypeRef;
 use steel_registry::item_stack::ItemStack;
 use steel_registry::packets::play::{
-    C_ADD_ENTITY, C_GAME_EVENT, C_PLAYER_COMBAT_END, C_PLAYER_INFO_UPDATE,
-    C_UPDATE_ADVANCEMENTS,
+    C_ADD_ENTITY, C_GAME_EVENT, C_PLAYER_COMBAT_END, C_PLAYER_INFO_UPDATE, C_UPDATE_ADVANCEMENTS,
 };
 use steel_registry::vanilla_damage_types;
 use steel_registry::{
@@ -64,8 +63,8 @@ use super::{
 };
 use crate::behavior::init_behaviors;
 use crate::command::execution::{
-    CommandArgumentSource, CommandPermissionSource, CommandSource,
-    ExecutionCommandSource, parse_entity_selector_text,
+    CommandArgumentSource, CommandPermissionSource, CommandSource, ExecutionCommandSource,
+    parse_entity_selector_text,
 };
 use crate::command::sender::{CommandExecutionOwner, CommandSender};
 use crate::config::{ResolvedDomainConfig, RuntimeConfig, WorldsConfig};
@@ -88,8 +87,8 @@ use crate::player::{Player, PlayerConnection, PlayerRespawnConfig, ResetReason};
 use crate::portal::{WorldChangeRequest, WorldSelection};
 use crate::test_support::server::*;
 use crate::test_support::{
-    TestPlayerBuilder, fresh_test_derived_world, fresh_test_world,
-    fresh_test_world_in_domain, insert_ready_full_chunk,
+    TestPlayerBuilder, fresh_test_derived_world, fresh_test_world, fresh_test_world_in_domain,
+    insert_ready_full_chunk,
 };
 use crate::world::World;
 

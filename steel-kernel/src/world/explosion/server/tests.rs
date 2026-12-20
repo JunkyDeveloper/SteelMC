@@ -22,9 +22,7 @@ use super::block_rays::RAY_COUNT;
 use super::exposure::{EntityExplosionExposure, tests::seen_percent};
 use super::*;
 use crate::behavior::{BlockCollisionContext, init_behaviors};
-use crate::block_entity::{
-    SharedBlockEntity, init_block_entities,
-};
+use crate::block_entity::{SharedBlockEntity, init_block_entities};
 use crate::entity::EntityTable;
 use crate::entity::WeakSelf;
 use crate::entity::entities::{
@@ -475,7 +473,6 @@ fn exposure_cache_does_not_retain_air_from_a_missing_chunk() {
     assert!(!raycast.is_path_clear(from, to));
 }
 
-
 #[test]
 fn exposure_cache_is_cleared_before_block_mutating_entity_callbacks() {
     let fixture = ready_world("explosion_exposure_callback_mutation");
@@ -507,7 +504,6 @@ fn exposure_cache_is_cleared_before_block_mutating_entity_callbacks() {
     assert!(mutator.velocity().x > 0.0);
     assert_eq!(observer.velocity(), DVec3::ZERO);
 }
-
 
 #[test]
 fn non_destructive_explosion_ignores_blocklike_entities_without_mob_griefing() {
@@ -622,8 +618,6 @@ fn destructive_explosion_removes_stone_and_spawns_its_loot() {
             .is_some_and(|item| item.item().is(&vanilla_items::COBBLESTONE))
     }));
 }
-
-
 
 // TODO: Once the breeze wind charge entity exists, test that its trigger explosions
 // only trigger blocks while `mobGriefing` is enabled, and other sources stay ungated.

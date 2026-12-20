@@ -77,7 +77,6 @@ fn stacked_falling_blocks_settle_in_order_without_collapsing_into_one_state() {
     );
 }
 
-
 #[test]
 fn falling_block_persistence_and_spawn_data_preserve_the_carried_state() {
     init_vanilla_registry();

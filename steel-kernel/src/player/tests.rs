@@ -1615,7 +1615,6 @@ fn effect_visibility_refresh_preserves_spectator_invisibility() {
     assert!(!player.entity_data.is_base_invisible_flag());
 }
 
-
 #[test]
 fn block_action_restriction_is_rechecked_before_block_destruction() {
     init_vanilla_registry();
@@ -1892,7 +1891,6 @@ fn throttle_player_dropping_items_from_creative_menu() {
     check_drop_count(DROPS_ALLOWED_BEFORE_THROTTLE + 2);
 }
 
-
 #[test]
 fn sword_does_not_destroy_blocks_in_creative() {
     init_vanilla_registry();
@@ -1946,7 +1944,6 @@ fn mace_landing_burst_waits_for_a_landing_with_fall_distance() {
 }
 
 const NIGHT_TIME: i64 = 18_000;
-
 
 #[test]
 fn player_melee_attack_plays_sound_packets() {

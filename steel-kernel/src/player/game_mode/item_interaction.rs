@@ -309,7 +309,6 @@ mod tests {
         assert!(!player.connection.closed());
     }
 
-
     /// A player at full hunger cannot start eating a normal food item —
     /// vanilla `Consumable.canConsume` fails and returns `Fail` without
     /// starting active use.

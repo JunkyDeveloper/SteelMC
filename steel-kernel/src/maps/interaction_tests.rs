@@ -30,11 +30,6 @@ use crate::{
     },
 };
 
-
-
-
-
-
 fn map_item_fixture(name: &'static str) -> (TestWorld, Arc<Player>) {
     init_vanilla_registry();
     init_behaviors();
@@ -42,7 +37,6 @@ fn map_item_fixture(name: &'static str) -> (TestWorld, Arc<Player>) {
     let player = TestPlayerBuilder::new(Arc::clone(&fixture.world), "Cartographer", 1).build();
     (fixture, player)
 }
-
 
 #[test]
 fn exploration_saved_data_keeps_the_original_item_type_and_count() {

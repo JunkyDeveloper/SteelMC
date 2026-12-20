@@ -13,6 +13,8 @@ use steel_registry::{level_events, vanilla_damage_types};
 use steel_utils::{BlockPos, BlockStateId, Direction, types::UpdateFlags};
 
 use crate::behavior::MOB_EFFECT_BEHAVIORS;
+use crate::behavior::block::abstract_candle;
+use crate::behavior::block::campfire;
 use crate::entity::Living;
 use crate::entity::damage::DamageSource;
 use crate::entity::prelude::*;
@@ -22,8 +24,6 @@ use crate::entity::projectile::{Projectile, ProjectileProps, throwable};
 use crate::entity::{EntityProps, EntityTable, ProjectileHit, RemovalReason, SharedEntity};
 use crate::world::ClipHitResult;
 use crate::world::World;
-use crate::behavior::block::abstract_candle;
-use crate::behavior::block::campfire;
 
 /// Squared distance within which a splash reaches an entity.
 pub const SPLASH_RANGE_SQ: f64 = 16.0;

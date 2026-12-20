@@ -25,6 +25,8 @@ use steel_utils::locks::SyncMutex;
 use steel_utils::nbt::NbtValueInput as _;
 use steel_utils::{BlockPos, BlockStateId, types::UpdateFlags};
 
+use crate::behavior::block::anvil;
+use crate::behavior::block::falling;
 use crate::behavior::{BLOCK_BEHAVIORS, BlockCollisionContext, BlockPlaceContext, Fallable};
 use crate::block_entity::block_state_nbt;
 use crate::entity::EntityProps;
@@ -39,8 +41,6 @@ use crate::fluid::fluid_state_to_block;
 use crate::physics::MoverType;
 use crate::player::Player;
 use crate::world::{ClipBlockShape, ClipFluid, World};
-use crate::behavior::block::anvil;
-use crate::behavior::block::falling;
 
 const DEFAULT_FALL_DAMAGE_PER_DISTANCE: f32 = 0.0;
 const DEFAULT_MAX_FALL_DAMAGE: i32 = 40;

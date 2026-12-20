@@ -216,5 +216,4 @@ mod tests {
         assert_eq!(requeued_first.key(), first.key());
         assert!(queue.pop_front().is_none());
     }
-
 }

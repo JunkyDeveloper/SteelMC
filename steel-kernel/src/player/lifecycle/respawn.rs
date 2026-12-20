@@ -8,6 +8,8 @@ use steel_registry::blocks::{
 use steel_registry::{REGISTRY, sound_events, vanilla_blocks};
 
 use super::*;
+use crate::behavior::block::bed;
+use crate::behavior::block::respawn_anchor;
 use crate::entity::PendingWorldChangeToken;
 use crate::entity::living_entity::yaw_towards_spawn_block;
 use crate::entity::prelude::*;
@@ -21,8 +23,6 @@ use crate::{
     permission::PermissionExpr,
     player::Player,
 };
-use crate::behavior::block::bed;
-use crate::behavior::block::respawn_anchor;
 
 // Bed candidates reach two blocks out and collision checks read one block farther.
 const PERSONAL_RESPAWN_SEARCH_BLOCK_RADIUS: i32 = 3;

@@ -17,11 +17,11 @@ use steel_registry::vanilla_entities;
 use steel_utils::{BlockPos, Direction};
 
 use super::abstract_minecart::{AbstractMinecart, rail_exits};
+use crate::behavior::block::base_rail;
 use crate::entity::prelude::*;
 use crate::physics::MoverType;
 use crate::player::Player;
 use crate::world::{SignalGetter as _, World};
-use crate::behavior::block::base_rail;
 
 const RAIL_SHAPE: &EnumProperty<RailShape> = &BlockStateProperties::RAIL_SHAPE;
 const POWERED: &BoolProperty = &BlockStateProperties::POWERED;

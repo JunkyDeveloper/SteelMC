@@ -15,12 +15,7 @@ use crate::{player::Player, world::World};
 impl Player {
     /// Can the player use the given item at the given position in the given direction?
     #[must_use]
-    pub fn may_use_item_at(
-        &self,
-        pos: BlockPos,
-        direction: Direction,
-        item: &ItemStack,
-    ) -> bool {
+    pub fn may_use_item_at(&self, pos: BlockPos, direction: Direction, item: &ItemStack) -> bool {
         if self.abilities.lock().may_build {
             return true;
         }
@@ -46,11 +41,7 @@ pub(super) fn can_place_on(item: &ItemStack, world: &World, pos: BlockPos) -> bo
 
 /// Does any block predicate match the block at `pos`?
 #[must_use]
-pub fn predicate_matches(
-    predicate: &AdventureModePredicate,
-    world: &World,
-    pos: BlockPos,
-) -> bool {
+pub fn predicate_matches(predicate: &AdventureModePredicate, world: &World, pos: BlockPos) -> bool {
     predicate
         .predicates()
         .iter()

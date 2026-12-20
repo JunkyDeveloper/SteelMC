@@ -10,15 +10,11 @@ use std::{
 use tokio::runtime::Builder;
 
 use steel_registry::{
-    RegistryExt,
-    data_components::vanilla_components::SeededContainerLoot, vanilla_blocks,
+    RegistryExt, data_components::vanilla_components::SeededContainerLoot, vanilla_blocks,
 };
 use steel_utils::{BlockPos, ChunkPos, Identifier, types::UpdateFlags};
 
-use super::{
-    test_connection, test_player_with_connection,
-    test_server,
-};
+use super::{test_connection, test_player_with_connection, test_server};
 use crate::{
     bootstrap::init_globals,
     entity::EntityMethods as _,

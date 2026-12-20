@@ -1,8 +1,8 @@
 use steel_registry::vanilla_block_tags::BlockTag;
 
+use crate::behavior::block::chorus_plant;
 use crate::worldgen::feature::prelude::*;
 use crate::worldgen::feature::runner::FeatureDecorationRunner;
-use crate::behavior::block::chorus_plant;
 
 impl FeatureDecorationRunner {
     pub(in crate::worldgen::feature) fn place_chorus_plant_feature(

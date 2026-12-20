@@ -124,11 +124,7 @@ impl<T: LevelReader> SignalGetter for T {
     }
 }
 
-pub fn is_redstone_conductor(
-    level: &dyn LevelReader,
-    state: BlockStateId,
-    pos: BlockPos,
-) -> bool {
+pub fn is_redstone_conductor(level: &dyn LevelReader, state: BlockStateId, pos: BlockPos) -> bool {
     BLOCK_BEHAVIORS
         .get_behavior(state.get_block())
         .is_redstone_conductor(state, level, pos)

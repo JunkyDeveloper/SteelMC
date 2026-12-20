@@ -1,6 +1,6 @@
+use crate::behavior::block::mossy_carpet;
 use crate::worldgen::feature::prelude::*;
 use crate::worldgen::feature::runner::FeatureDecorationRunner;
-use crate::behavior::block::mossy_carpet;
 
 impl FeatureDecorationRunner {
     pub(in crate::worldgen::feature) fn place_simple_block_feature(
@@ -136,8 +136,7 @@ impl FeatureDecorationRunner {
             let no_base_state = vanilla_blocks::PALE_MOSS_CARPET
                 .default_state()
                 .set_value(&BlockStateProperties::BOTTOM, false);
-            let mut above_state =
-                mossy_carpet::updated_state(no_base_state, region, above, true);
+            let mut above_state = mossy_carpet::updated_state(no_base_state, region, above, true);
 
             for direction in mossy_carpet::HORIZONTAL_DIRECTIONS {
                 let property = mossy_carpet::wall_property(direction);

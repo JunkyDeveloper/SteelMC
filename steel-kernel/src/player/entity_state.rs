@@ -8,11 +8,11 @@ use steel_utils::WorldAabb;
 use steel_utils::types::GameType;
 
 use crate::behavior::BlockCollisionContext;
+use crate::behavior::block::powder_snow;
 use crate::entity::prelude::*;
 use crate::entity::{Entity, EntitySyncedData};
 use crate::physics::{CollisionWorld, WorldCollisionProvider};
 use crate::player::Player;
-use crate::behavior::block::powder_snow;
 
 const POSE_COLLISION_EPSILON: f64 = 1.0E-7;
 const PLAYER_VEHICLE_ATTACHMENT: [EntityAttachmentPoint; 1] =
@@ -106,9 +106,7 @@ impl Player {
                 .bounding_box_for_pose(pose)
                 .deflate(POSE_COLLISION_EPSILON),
             BlockCollisionContext::entity(self.position().y, self.is_descending())
-                .with_can_walk_on_powder_snow(powder_snow::can_entity_walk_on_powder_snow(
-                    self,
-                )),
+                .with_can_walk_on_powder_snow(powder_snow::can_entity_walk_on_powder_snow(self)),
         )
     }
 

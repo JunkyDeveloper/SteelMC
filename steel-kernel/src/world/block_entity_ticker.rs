@@ -333,7 +333,9 @@ mod tests {
     }
 
     fn sign(pos: BlockPos) -> SharedBlockEntity {
-        Arc::new(UnimplementedBlockEntity::new(&vanilla_block_entity_types::SIGN, Weak::new(),
+        Arc::new(UnimplementedBlockEntity::new(
+            &vanilla_block_entity_types::SIGN,
+            Weak::new(),
             pos,
             vanilla_blocks::OAK_SIGN.default_state(),
         ))

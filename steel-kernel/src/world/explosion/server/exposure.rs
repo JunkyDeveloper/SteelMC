@@ -6,12 +6,12 @@ use steel_registry::vanilla_entities;
 use steel_utils::{BlockPos, WorldAabb};
 
 use crate::behavior::BlockCollisionContext;
+use crate::behavior::block::powder_snow;
 use crate::chunk::paletted_container::BlockPalette;
 use crate::entity::Entity;
 use crate::entity::prelude::*;
 use crate::world::raycast::{ExplosionExposureRaycast, collision_path_axis_block_bounds};
 use crate::world::{BlockRegionBounds, MAX_BLOCK_REGION_WORKSET_SLOTS};
-use crate::behavior::block::powder_snow;
 
 const EXPOSURE_SAMPLE_DENSITY: f64 = 2.0;
 const EXPOSURE_SAMPLE_OFFSET_DIVISOR: f64 = 2.0;
@@ -38,9 +38,7 @@ impl EntityExplosionExposure {
         let collision_context =
             BlockCollisionContext::entity(entity.position().y, entity.is_descending())
                 .with_fall_distance(entity.fall_distance())
-                .with_can_walk_on_powder_snow(powder_snow::can_entity_walk_on_powder_snow(
-                    entity,
-                ))
+                .with_can_walk_on_powder_snow(powder_snow::can_entity_walk_on_powder_snow(entity))
                 .with_falling_block(entity.entity_type() == &vanilla_entities::FALLING_BLOCK);
 
         Self {

@@ -306,7 +306,6 @@ fn firework_deflects_without_exploding_on_deflecting_entity() {
     }
 }
 
-
 #[test]
 fn deflected_arrow_leaves_an_invulnerable_creative_player() {
     init_vanilla_registry();

@@ -160,7 +160,6 @@ mod tests {
     use crate::test_support::{fresh_test_world, insert_ready_full_chunk};
     use crate::world::{LevelReader as _, World};
 
-
     #[test]
     fn deflection_is_refused_while_fresh_and_attacks_restore_acceleration() {
         init_vanilla_registry();
@@ -246,7 +245,6 @@ mod tests {
         );
         assert_eq!(pig.living().health(), health);
     }
-
 
     #[test]
     fn non_player_owner_restricts_block_breaking_to_can_break_predicate() {

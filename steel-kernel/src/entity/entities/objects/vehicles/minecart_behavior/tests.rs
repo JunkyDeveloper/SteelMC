@@ -35,9 +35,6 @@ fn known_movement_handles_nan_and_infinity_like_vanilla() {
     );
 }
 
-
-
-
 #[test]
 fn rotation_flip_boundaries_are_asymmetric() {
     init_vanilla_registry();

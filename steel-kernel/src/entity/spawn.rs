@@ -160,10 +160,7 @@ pub fn create_entity_instance(
 }
 
 /// Inserts a fully initialized entity into the live world entity manager.
-pub fn add_spawned_entity(
-    world: &Arc<World>,
-    entity: SharedEntity,
-) -> Result<(), AddEntityError> {
+pub fn add_spawned_entity(world: &Arc<World>, entity: SharedEntity) -> Result<(), AddEntityError> {
     world.try_add_entity(entity)
 }
 

@@ -145,7 +145,6 @@ fn swap_locks_player_inventory_when_menu_has_no_inventory_slots() {
     );
 }
 
-
 #[test]
 fn one_slot_creative_clone_drag_is_a_vanilla_noop() {
     init_vanilla_registry();

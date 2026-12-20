@@ -122,8 +122,6 @@ fn cancelling_a_queued_operation_releases_random_ownership_and_save_admission() 
     });
 }
 
-
-
 #[test]
 fn shutdown_finishes_required_loot_before_saving_player_inventory() {
     let fixture = fresh_test_world("loot_shutdown_snapshot");

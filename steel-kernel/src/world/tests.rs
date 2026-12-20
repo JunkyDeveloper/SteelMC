@@ -476,7 +476,6 @@ fn block_state_outside_world_bounds_is_void_air() {
     );
 }
 
-
 #[test]
 fn light_packet_tracking_border_matches_vanilla_pending_chunk_rule() {
     let view = PlayerChunkView::new(ChunkPos::new(0, 0), 2);

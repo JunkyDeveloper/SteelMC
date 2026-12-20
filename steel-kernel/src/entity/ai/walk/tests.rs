@@ -148,7 +148,6 @@ fn doors_use_vanilla_mob_interactable_door_tag() {
     assert_eq!(classify(oak_open), PathType::DoorOpen);
 }
 
-
 #[test]
 fn walk_node_evaluator_applies_vanilla_door_adjustments_for_mobs() {
     init_vanilla_registry();

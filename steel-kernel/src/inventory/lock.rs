@@ -493,11 +493,7 @@ mod tests {
 
     use super::{ContainerId, ContainerLockGuard, ContainerRef};
     use crate::behavior::{BLOCK_BEHAVIORS, init_behaviors};
-    use crate::block_entity::{
-        SharedBlockEntity,
-        UnimplementedBlockEntity,
-        init_block_entities,
-    };
+    use crate::block_entity::{SharedBlockEntity, UnimplementedBlockEntity, init_block_entities};
     use crate::inventory::container::{Container, CraftingContainer, ResultContainer};
     use crate::inventory::slots::{NormalSlot, Slot as _};
     use crate::loot::OperationError;
@@ -539,7 +535,6 @@ mod tests {
         assert!(guard.get_typed_mut::<CraftingContainer>(id).is_some());
     }
 
-
     #[test]
     fn non_container_block_entity_ref_is_rejected() {
         init_vanilla_registry();
@@ -572,5 +567,4 @@ mod tests {
         assert!(guard.get(crafting_ref.container_id()).is_some());
         assert!(guard.get(result_ref.container_id()).is_some());
     }
-
 }

@@ -964,8 +964,6 @@ impl Has<LivingEntityBase> for LivingFluidTestEntity {
     }
 }
 
-
-
 #[test]
 fn wither_effect_only_damages_on_its_vanilla_interval() {
     let world = test_world();
@@ -994,7 +992,6 @@ fn wither_effect_only_damages_on_its_vanilla_interval() {
         38
     );
 }
-
 
 #[test]
 fn default_mob_effect_eligibility_uses_vanilla_entity_type_tags() {

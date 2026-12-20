@@ -174,8 +174,8 @@ use portals::{
 };
 pub use raycast::{ClipBlockShape, ClipFluid, ClipHitResult, RaytraceAction};
 pub use signal_getter::get_best_neighbor_signal;
-pub use signal_getter::{SignalGetter, SignalQueryContext};
 pub use signal_getter::{MAX_REDSTONE_SIGNAL, MIN_REDSTONE_SIGNAL};
+pub use signal_getter::{SignalGetter, SignalQueryContext};
 pub use signal_getter::{get_control_input_signal, get_signal, is_redstone_conductor};
 pub use tick_scheduler::ScheduledTick;
 

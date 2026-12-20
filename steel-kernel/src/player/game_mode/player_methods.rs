@@ -9,8 +9,8 @@ use super::{
     Player, SSpectatorAction, WorldAabb, WorldCollisionProvider, player_can_change_difficulty,
     shapes, vanilla_attributes,
 };
-use crate::entity::prelude::*;
 use crate::behavior::block::powder_snow;
+use crate::entity::prelude::*;
 
 impl Player {
     /// Default reach distance for block interactions, in blocks.
@@ -87,9 +87,7 @@ impl Player {
         let collision_context =
             BlockCollisionContext::entity(self.position().y, self.is_descending())
                 .with_fall_distance(self.fall_distance())
-                .with_can_walk_on_powder_snow(powder_snow::can_entity_walk_on_powder_snow(
-                    self,
-                ));
+                .with_can_walk_on_powder_snow(powder_snow::can_entity_walk_on_powder_snow(self));
 
         if collision_world.has_collision_with_context(&bounding_box, collision_context) {
             return false;

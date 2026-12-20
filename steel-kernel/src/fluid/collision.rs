@@ -160,5 +160,4 @@ mod tests {
             &vanilla_fluids::FLOWING_WATER
         ));
     }
-
 }

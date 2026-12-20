@@ -106,7 +106,6 @@ fn sheep_saves_and_loads_wool() {
     assert!(loaded.is_sheared());
 }
 
-
 #[test]
 fn sheep_shear_loot_resolves_the_matching_color_table() {
     init_vanilla_registry();
